@@ -363,8 +363,11 @@ body.pcmode{display:block;padding:0;background:var(--surface)}
 .nrow{display:flex;gap:10px;align-items:center;width:100%;padding:9px 0;border-top:.5px solid var(--line2)}
 .nrow .thumb{border-radius:10px}
 /* PC 홈 */
-.phero{display:flex;justify-content:space-between;align-items:flex-start;gap:40px;padding:40px 0 10px}
-.pcroot .phero .t-title{font-size:32px}
+/* 왼쪽 글을 오른쪽 카드 높이 가운데에 두고 크게 — 「이렇게 써요」를 한 줄로 줄인 뒤 왼쪽 아래가 비어 보였음 */
+.phero{display:flex;justify-content:space-between;align-items:center;gap:40px;padding:40px 0 10px}
+.pcroot .phero .t-title{font-size:clamp(32px,3vw,42px)!important;line-height:1.3;margin-top:10px!important}   /* !important: 제목에 모바일용 크기가 직접 적혀 있음 */
+.pcroot .phero .t-cap:first-child{font-size:15px}
+.pcroot .phero .t-title+.t-sub{font-size:17px;margin-top:14px}
 .pcroot .mids{grid-template-columns:repeat(10,minmax(0,1fr));margin-top:14px}
 .pcroot .mid{min-height:64px;font-size:14px}
 .hgrid{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:40px}
@@ -1726,7 +1729,7 @@ const homeBody=()=>{const h=homeParts(),sub=rankSub(),first=!h.favs.length&&!h.r
 /* PC 홈 */
 const pcHome=()=>{const h=homeParts(),sub=rankSub(),first=!h.favs.length&&!h.recent.length,pr=pairs(h.dom);
  return pcProto()+pcGnb({sub:null,mid:null})+`<div class="wrap" style="padding-bottom:60px">
- <div class="phero"><div style="padding-top:12px">${heroText(h.st).replace('<br>',' ')}
+ <div class="phero"><div>${heroText(h.st)}
    ${first?`<div style="margin-top:26px">${stepsStrip()}</div>`:''}</div>
   <div style="width:400px;flex-shrink:0">${funnelCard(h.st)}</div></div>
  ${!first?`<div class="h2col" style="margin-top:28px">${h.favs.length?newsBox(h.favs,h.news):'<div></div>'}
