@@ -1141,9 +1141,9 @@ const howBlock=p=>{const L=LAB(p),r=rateOf(p),max=Math.max(...p.exclWhy.map(x=>x
  <div style="margin-top:18px;font-size:15px;font-weight:700">제외한 이유</div>
  <div style="margin-top:4px">${p.exclWhy.map(([t,c])=>`<div class="why"><div style="flex:1;min-width:0;padding-right:14px"><div>${t}</div>
    <div class="w" style="width:${Math.max(4,c/max*100)}%"></div></div><span class="num" style="color:var(--sub)">${nf(c)}건</span></div>`).join('')}</div>
- <div style="margin-top:18px;font-size:15px;font-weight:700">${L==='표본 부족'?'아직 결과를 정하지 않았어요':`이렇게 「${L}」${J(L,'이','가')} 됐어요`}</div>
+ <div style="margin-top:18px;font-size:15px;font-weight:700">${L==='표본 부족'?'아직 후기지수를 매기지 않았어요':`이렇게 「${L}」${J(L,'이','가')} 됐어요`}</div>
  <div class="t-body" style="margin-top:6px;color:var(--ink2)">${L==='표본 부족'
-   ?`제품 이야기가 30건이 안 돼서 아직 정하지 않았어요. 몇 건만 더 들어와도 결과가 뒤집힐 수 있어서요.`
+   ?`제품 이야기가 30건이 안 돼서 아직 매기지 않았어요. 몇 건만 더 들어와도 숫자가 크게 달라져서요.`
    :bySent(`제품 이야기를 한 후기 ${nf(p.evalN)}건 중 문제를 말한 후기가 ${nf(p.probN)}건, <b class="num">${(r*100).toFixed(1)}%</b>예요. 그래서 후기지수는 <b class="num">${idxR(r)}</b>이고, ${idxR(r)>=85?'85 이상':idxR(r)>=65?'65 이상 85 미만':'65 미만'}이라 ${Q(L)}${J(L,'이에요','예요')}.`)}</div>
  <div class="t-cap" style="margin-top:4px">코팅처럼 시간이 지나야 알 수 있는 이야기는 한 달 써 본 후기에서만 셌어요.</div>
  <button class="more" data-a="sheet:method">기준표 전체 보기 ${ic('chev',14,'var(--brand)',2.2)}</button>
@@ -1165,8 +1165,8 @@ const SAFETY='안전 인증(KC) 여부는 후기지수가 확인하지 않아요
 const footer=p=>`${moaLine(p)}<div class="foot">
  ${p.dom==='육아용품'?`<div class="t-cap" style="color:var(--ink2);margin-bottom:6px">${SAFETY}</div>`:''}
  <div class="t-cap">별점과 리뷰 수는 네이버 쇼핑에서 그대로 옮겨 왔어요.</div>
- <div class="t-cap">고친 자리 · ${p.fix||'아직 없어요'}</div>
- <div class="t-cap">사람이 본 날 · ${p.seen} · 이번 주 표본 감사 5건 확인 · 1건 고침</div>
+ <div class="t-cap">고친 기록 · ${p.fix||'아직 없어요'}</div>
+ <div class="t-cap">사람이 확인한 날 · ${p.seen} · 이번 주 무작위 5건 확인 · 1건 고침</div>
  <div class="t-cap" style="margin-top:8px">프로토타입 · 이 화면의 제품과 숫자는 모두 가상이에요</div></div>`;
 
 const body=p=>`<div class="scr" id="scr">
@@ -1279,8 +1279,8 @@ const pcHow=p=>{const L=LAB(p),r=rateOf(p),max=Math.max(...p.exclWhy.map(x=>x[1]
    <div class="ln t-body"><span style="color:var(--sub)">찾은 후기</span><span class="num">${nf(p.found)}건</span></div>
    <div class="ln t-body"><span style="color:var(--sub)">제외한 후기</span><span class="num">-${nf(p.excl)}건</span></div>
    <div class="ln" style="border-top:1px solid var(--line);margin-top:6px;padding-top:10px"><span class="t-body" style="font-weight:700">모은 후기</span><span class="num" style="font-size:22px;font-weight:700;color:var(--brand)">${nf(p.n)}건</span></div></div>
-  <div style="margin-top:20px;font-size:16px;font-weight:700">${L==='표본 부족'?'아직 결과를 정하지 않았어요':`이렇게 「${L}」${J(L,'이','가')} 됐어요`}</div>
-  <div class="t-body" style="margin-top:6px;color:var(--ink2)">${L==='표본 부족'?'제품 이야기가 30건이 안 돼서 아직 정하지 않았어요. 몇 건만 더 들어와도 결과가 뒤집힐 수 있어서요.'
+  <div style="margin-top:20px;font-size:16px;font-weight:700">${L==='표본 부족'?'아직 후기지수를 매기지 않았어요':`이렇게 「${L}」${J(L,'이','가')} 됐어요`}</div>
+  <div class="t-body" style="margin-top:6px;color:var(--ink2)">${L==='표본 부족'?'제품 이야기가 30건이 안 돼서 아직 매기지 않았어요. 몇 건만 더 들어와도 숫자가 크게 달라져서요.'
    :bySent(`제품 이야기를 한 후기 ${nf(p.evalN)}건 중 문제를 말한 후기가 ${nf(p.probN)}건, <b class="num">${(r*100).toFixed(1)}%</b>예요. 그래서 후기지수는 <b class="num">${idxR(r)}</b>이고, ${idxR(r)>=85?'85 이상':idxR(r)>=65?'65 이상 85 미만':'65 미만'}이라 ${Q(L)}${J(L,'이에요','예요')}.`)}</div>
   <div class="t-cap" style="margin-top:4px">코팅처럼 시간이 지나야 알 수 있는 이야기는 한 달 써 본 후기에서만 셌어요.</div>
   <button class="more" data-a="sheet:method">기준표 전체 보기 ${ic('chev',14,'var(--brand)',2.2)}</button></div>
@@ -1384,7 +1384,7 @@ const listBody=sub=>{const all=allIn(sub),key=S.lsort,items=sortItems(filt(all),
  <div class="ltool pad"><button class="tbtn" data-a="sheet:sort" style="flex:1;min-width:0">${ic('list',17,'var(--ink2)',2)}<span>${sortName(sub,key)}</span></button>
   <button class="tbtn" data-a="sheet:filter" style="flex-shrink:0;${filtN()?'color:var(--brand);border-color:var(--brand)':''}">필터${filtN()?` <b class="num">${filtN()}</b>`:''}</button></div>
  <div class="t-cap pad" style="padding-top:2px;padding-bottom:4px;display:flex;align-items:center;gap:8px;min-height:32px">${items.length}개 제품${filtN()?` · 전체 ${all.length}개 중 <button data-a="freset" style="color:var(--brand);font-weight:700;font-size:13px;min-height:32px">필터 풀기</button>`:''}</div>
- ${items.length?main.map(x=>lcard(x,key)).join('')+(thin.length?`<div class="thinh pad"><div style="font-size:15px;font-weight:700">아직 후기를 모으는 중</div><div class="t-cap">제품 이야기를 한 후기가 30건이 되면 결과를 보여드려요.</div></div>`+thin.map(x=>lcard(x,key)).join(''):'')
+ ${items.length?main.map(x=>lcard(x,key)).join('')+(thin.length?`<div class="thinh pad"><div style="font-size:15px;font-weight:700">아직 후기를 모으는 중</div><div class="t-cap">제품 이야기를 한 후기가 30건이 되면 후기지수를 보여드려요.</div></div>`+thin.map(x=>lcard(x,key)).join(''):'')
  :`<div class="pad" style="padding-top:30px;padding-bottom:30px;text-align:center"><div class="t-body">조건에 맞는 제품이 없어요</div><button class="more" data-a="freset" style="margin:6px auto 0">필터 풀기</button></div>`}
  <div class="pad" style="padding-top:26px;padding-bottom:10px"><div style="background:var(--surface2);border-radius:16px;padding:18px">
   <div style="font-size:15px;font-weight:700">찾는 ${sub}이 없나요?</div><div class="t-sub" style="margin-top:3px">알려주시면 후기를 모아 둘게요.</div>
@@ -1687,7 +1687,7 @@ const whySrc=()=>{const favN=Object.keys(S.fav).filter(k=>S.fav[k]).length,src=[
  return src.length?src.join(' · ')+J(src[src.length-1],'을','를')+' 바탕으로':''};
 const whyLine=I=>S.pOff?`<span>맞춤을 껐어요 · 모든 분께 같은 기준으로 보여드려요</span><button data-a="poff" class="plink">맞춤 켜기</button>`
  :I.has?`<span>${S.entry&&!S.recent.length&&!Object.keys(S.fav).length?`「${S.entry.kw}」 검색으로 오셔서`:whySrc()} 골랐어요.</span><span>새로고침하면 다른 제품이 나와요.</span><button data-a="poff" class="plink">맞춤 끄기</button>`
- :`<span>새로고침하면 다른 제품이 나와요</span>`;
+ :`<span>새로고침하면 다른 제품이 나와요.</span>`;
 const forYouSec=(I,pc)=>{const xs=forYou(I);if(!xs.length)return '';const t=topSubs(I)[0],entryOnly=S.entry&&!S.recent.length&&!Object.keys(S.fav).filter(k=>S.fav[k]).length;
  const title=entryOnly?`「${S.entry.kw}」 찾아 오셨죠?`:`최근 ${S.recent.length||Object.keys(S.fav).filter(k=>S.fav[k]).length?'보신':'찾아보신'} ${t}${J(t,'과','와')} 비슷한 제품`;
  const sub2=entryOnly?`진짜 후기로 모은 ${t} ${subCount(t)}종을 나란히 비교해 보세요.`:'모아보니 「대체로 만족」인 제품 중에서, 아직 안 보신 것만 골랐어요.';
@@ -1841,7 +1841,7 @@ function rangeLive(inp){const w=inp.closest('.rng'),lo=+w.dataset.lo,hi=+w.datas
 
 /* 목록용 창: 정렬 · 필터 */
 const listSheet=sub=>{if(S.sheet==='sort')return `<div class="pad"><div class="t-h">정렬</div><div style="margin-top:8px">${SORTS(sub).map(([k,t])=>`<button class="srow" data-a="lsort:${k}"><span>${t}</span>${S.lsort===k?ic('check',20,'var(--brand)',2.6):''}</button>`).join('')}</div>
-  <div class="t-cap" style="margin-top:10px">「무엇이 가장 중요하세요?」에서 고른 기준도 정렬이에요. 여기서 다른 순서를 고르면 풀려요.</div></div>`;
+  <div class="t-cap" style="margin-top:10px">「무엇이 가장 중요하세요?」에서 고른 기준으로 세워 뒀어요. 여기서 다른 순서를 고르면 그 기준은 풀려요.</div></div>`;
  const all=allIn(sub),brands=[...new Set(all.map(x=>x.brand))].sort((a,b)=>a.localeCompare(b,'ko'));
  return `<div class="pad"><div class="t-h">필터</div>
   <button class="srow" data-a="fgood"><span>「대체로 만족」만 보기</span><span class="sw ${S.f.good?'on':''}"><i></i></span></button>
@@ -1912,7 +1912,7 @@ const sugHTML=q=>{const r=searchAll(q),items=r.loose?[]:r.items.slice(0,5);
  <button class="sall" data-a="sgo:${escA(q)}">${ic('search',16,'var(--brand)',2.2)}<span style="text-wrap:balance"><span style="white-space:nowrap">「${escA(q)}」</span> 검색 결과 <span style="white-space:nowrap">${r.items.length?`<b class="num">${r.items.length}개</b> `:''}모두 보기</span></span></button></div>`};
 
 const reqBlock=(q,big)=>{const done=!!S.requested[q],n=reqCount(q)+(done?1:0);
- return `<div class="reqb ${big?'big':''}"><div style="font-size:${big?17:15}px;font-weight:700;letter-spacing:-.02em">${big?`「${escA(q)}」${J(q,'은','는')} 아직 후기를 모은 제품이 아니에요`:'찾는 제품이 없나요?'}</div>
+ return `<div class="reqb ${big?'big':''}"><div style="font-size:${big?17:15}px;font-weight:700;letter-spacing:-.02em">${big&&q?`「${escA(q)}」${J(q,'은','는')} 아직 후기를 모은 제품이 아니에요`:'찾는 제품이 없나요?'}</div>
  <div class="t-sub" style="margin-top:4px">${big?'알려주시면 브랜드 공식 스토어의 후기를 모아 둘게요.':'알려주시면 후기를 모아 둘게요.'} <span class="num">지금까지 ${n}명이 찾으셨어요.</span></div>
  ${done?`<div class="t-body" style="margin-top:12px;color:var(--brand);font-weight:700;display:flex;align-items:center;gap:6px">${ic('check',18,'var(--brand)',2.6)}요청했어요. 후기가 모이면 찜 탭에서 알려드릴게요</div>`
   :`<button class="tbtn" style="margin-top:12px;background:var(--surface)" data-a="sreq:${escA(q)}">「${escA(q)}」 후기 모아주세요</button>`}</div>`};
@@ -1959,7 +1959,7 @@ function submitSearch(q){q=String(q||'').trim();if(!q)return;
    찜은 연결 없이 됨(기기에 저장) · 알림을 받으려면 그때만 연결 */
 const favItems=()=>Object.keys(S.fav).filter(k=>S.fav[k]).map(itemOf).filter(Boolean);
 const chName=()=>S.user&&S.user.ch==='kakao'?'카카오톡':'네이버';   // 「카카오톡으로」 · 「네이버로」
-const NOTI=[['price','가격이 내리면'],['month','한 달 써 본 후기가 늘면'],['label','후기지수가 5 이상 바뀌거나 라벨이 바뀌면'],['req','요청한 제품의 후기가 모이면']];
+const NOTI=[['price','가격이 내리면'],['month','한 달 써 본 후기가 늘면'],['label','후기지수가 크게 달라지면'],['req','요청한 제품의 후기가 모이면']];
 const notiBox=pc=>S.user?`<div class="notib on">${ic('check',18,'var(--brand)',2.6)}<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">알림을 받고 있어요</div>
   <div class="t-cap">${chName()}${J(chName(),'으로','로')} · ${NOTI.filter(([k])=>S.notiPref[k]).length}가지 알림</div></div><button class="tbtn" data-a="sheet:noti">설정</button></div>`
  :`<div class="notib"><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">${S.moaOn?'찜하거나 참여한 제품이 달라지면 알려드릴까요?':'찜한 제품이 달라지면 알려드릴까요?'}</div>
@@ -2037,7 +2037,7 @@ const storyParts=(p,k,pc)=>{const c=p.cats.find(x=>x.k===k),d=storyData(p,c),st=
    ${tier&&!S.month?`<span class="tier" style="margin-left:auto">${p.sub} ${subCount(p.sub)}종 중 ${tier}</span>`:''}</div>
   <div class="bar" style="height:10px;border-radius:5px"><i class="g" style="width:${st.g/st.m*100}%"></i><i class="b" style="width:${st.b/st.m*100}%"></i></div>
   ${c.time?'':`<button class="mtog" style="width:100%;padding:14px 0 0" data-a="month" aria-pressed="${S.month}"><span>한 달 써 본 분 이야기만 보기 <span class="num" style="color:var(--meta)">(${p.month}건)</span></span><span class="sw ${S.month?'on':''}"><i></i></span></button>`}`;
- const points=`<section class="stsec"><div class="t-h">나온 이야기 전부</div><div class="t-sub" style="margin-top:2px">이 이야기를 한 후기 중 몇 %가 말했는지예요. 한 후기가 여러 이야기를 할 수 있어요.</div>
+ const points=`<section class="stsec"><div class="t-h">나온 이야기 전부</div><div class="t-sub" style="margin-top:2px">이 이야기를 한 후기 가운데 그렇게 말한 비율이에요. 한 후기가 여러 이야기를 할 수 있어요.</div>
   <div class="sgh" style="margin-top:14px">좋다는 이야기</div>${ptRows(good,'+')}
   <div class="sgh" style="margin-top:14px">아쉽다는 이야기</div>${ptRows(bad,'-')}</section>`;
  const month=`<section class="stsec"><div class="t-h">한 달 뒤에도 그럴까요?</div>
@@ -2281,7 +2281,7 @@ const endKey=d=>canBuy(d)?leftMs(d):1e15;
 const msortF={end:(a,b)=>endKey(a)-endKey(b),hot:(a,b)=>dCount(b)-dCount(a),near:(a,b)=>nearKey(a)-nearKey(b),off:(a,b)=>dOff(b)-dOff(a),price:(a,b)=>dPrice(a)-dPrice(b),new:(a,b)=>a.at-b.at};
 
 /* ── 그대로 쓰는 부분 (카테고리 메뉴 · 리뷰 요약 · 화면 틀) ── */
-const FEE='모아 사기로 후기지수는 브랜드에게 수수료를 받아요. 결제는 브랜드 페이지에서 해요.';
+const FEE='모아 사기로 후기지수는 브랜드에서 수수료를 받아요. 결제는 브랜드 페이지에서 해요.';
 const dealOf=id=>DEALS.find(d=>d.id===id);
 const dItem=d=>itemOf(d.pid);
 const dPaused=d=>d.state==='gathering'&&labOf(dItem(d))!=='대체로 만족';   // 2-8: 라벨이 바뀌면 새 모집 멈춤
@@ -2462,7 +2462,7 @@ const dealParts=(d,pc)=>{const x=dItem(d),st=dStatus(d),L=labOf(x);
  const rev=`<section class="dsec"><div class="t-h">이 제품, 살 만할까요?</div><div style="margin-top:10px">${reviewMini(x)}</div></section>`;
  const how=`<section class="dsec"><div class="t-h">이렇게 진행돼요</div>
   <div class="hsteps">${['참여하기','모집 마감','후기지수가 브랜드에 제안','열리면 참여하신 분께 먼저 알림','구매 기간 동안 누구나 브랜드 페이지에서 구매'].map((t,i)=>`<div><span class="sn num">${i+1}</span>${t}</div>`).join('')}</div>
-  <div class="mrules">${[['브랜드 가격','다른 가격을 내면 후기지수가 판단해요'],['거절 기준','20% 미만 할인 · 세일 때보다 비싼 가격'],['가격 공개','바뀐 가격은 제품 페이지에 그대로 밝혀요'],['결제','브랜드 페이지에서 해요'],['수수료','후기지수는 브랜드에게 수수료를 받아요']]
+  <div class="mrules">${[['브랜드 가격','다른 가격을 내면 후기지수가 판단해요'],['거절 기준','20% 미만 할인 · 세일 때보다 비싼 가격'],['가격 공개','바뀐 가격은 제품 페이지에 그대로 밝혀요'],['결제','브랜드 페이지에서 해요'],['수수료','후기지수는 브랜드에서 수수료를 받아요']]
    .map(([k,v])=>`<div class="srw"><span class="sk">${k}</span><span class="sv">${v}</span></div>`).join('')}</div></section>`;
  const mid=midOf(x.sub).mid,rel=DEALS.filter(o=>o.id!==d.id&&midOf(dItem(o).sub).mid===mid&&(['gathering','proposing'].includes(o.state)||canBuy(o))).sort(msortF.hot).slice(0,4);
  const related=rel.length?`<section class="dsec"><div class="t-h">${mid}의 다른 모아 사기</div><div class="mgrid2" style="margin-top:6px">${rel.map(mcard).join('')}</div></section>`:'';
