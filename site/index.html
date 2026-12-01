@@ -807,7 +807,8 @@ const thumb=(p,w,h,cls='thumb')=>`<div class="${cls}" style="width:${w}px;height
 const idxR=rate=>Math.floor(100*(1-rate)+1e-9);
 const label_of=(n,rate)=>n<30?'표본 부족':idxR(rate)>=85?'대체로 만족':idxR(rate)>=65?'의견 갈림':'대체로 불만';
 const rateOf=p=>p.evalN?p.probN/p.evalN:0;
-const LAB=p=>label_of(p.n,rateOf(p));
+const LAB=p=>label_of(p.evalN,rateOf(p));
+const SOFT=x=>x.evalN<100;   // 분모 30~99건: 숫자는 보여주되 「더 모이면 바뀔 수 있어요」
 const LCOL=l=>l==='대체로 만족'?'var(--brand)':l==='의견 갈림'?'var(--accent)':l==='대체로 불만'?'var(--ink2)':'var(--sub)';
 const LDOT=l=>l==='대체로 만족'?'var(--brand)':l==='의견 갈림'?'var(--accent)':l==='대체로 불만'?'var(--bad)':'var(--faint)';
 
@@ -953,7 +954,7 @@ const norm=p=>({...p,full:1,cs:Object.fromEntries(p.cats.filter(c=>!c.defect).ma
 const itemOf=id=>{const p=byId(id);if(p)return norm(p);const m=MINIS.find(x=>x.id===id);return m&&{...m,full:0,dom:midOf(m.sub).dom,mid:midOf(m.sub).mid}};
 const allIn=sub=>[...P.filter(p=>p.sub===sub).map(p=>p.id),...MINIS.filter(m=>m.sub===sub).map(m=>m.id)].map(itemOf);
 const subCount=sub=>allIn(sub).length;
-const labOf=x=>label_of(x.n,x.evalN?x.probN/x.evalN:0);
+const labOf=x=>label_of(x.evalN,x.evalN?x.probN/x.evalN:0);
 const rateX=x=>x.evalN?x.probN/x.evalN:0;
 const tplOf=sub=>P.find(p=>p.sub===sub).cats.filter(c=>!c.defect);   // 이 소분류의 후기 카테고리 틀
 const shareK=(x,k)=>{const v=x.cs[k];return v&&v[0]?v[1]/v[0]:null};
@@ -1037,7 +1038,7 @@ const header=p=>`<div class="pad">
 const indexCard=p=>{const L=LAB(p),thin=L==='표본 부족',bad=L==='대체로 불만',split=L==='의견 갈림';
  const gap=(bad||split)&&p.nv.r>=4.5;
  const b=bestCat(p),w=worstCat(p),s=splitCat(p);
- const msg=thin?`후기가 30건 모이면 어느 쪽으로 모였는지 보여드려요.`
+ const msg=thin?`제품 이야기를 한 후기가 30건 모이면 후기지수를 보여드려요.`
   :split?`${Q(s.name)}에서 의견이 갈려요. 좋다는 후기가 ${pct(s.g,s.m)}%예요.`
   :bad?`${Q(w.name)}에서 아쉽다는 이야기가 많아요. 아쉽다는 후기가 ${pct(w.b,w.m)}%예요.`
   :`가장 좋다는 이야기가 많은 곳은 ${Q(b.name)}${J(b.name,'이에요','예요')}.`;
@@ -1046,11 +1047,11 @@ const indexCard=p=>{const L=LAB(p),thin=L==='표본 부족',bad=L==='대체로 �
   <div class="dcol">
    <div class="dk"><span>후기지수</span></div>
    ${thin?`<div class="t-title" style="margin-top:8px;color:var(--sub);font-size:20px">아직 모으는 중</div>
-     <div class="prog" role="img" aria-label="30건 중 ${p.n}건"><i style="width:${Math.min(100,p.n/30*100)}%"></i></div>
-     <div class="t-sub num" style="margin-top:6px">모은 후기 ${p.n} / 30건</div>`
+     <div class="prog" role="img" aria-label="30건 중 ${p.evalN}건"><i style="width:${Math.min(100,p.evalN/30*100)}%"></i></div>
+     <div class="t-sub num" style="margin-top:6px">제품 이야기 ${p.evalN} / 30건</div>`
    :`<div class="num" style="margin-top:6px;font-size:30px;font-weight:700;line-height:1.1;color:${LCOL(L)}">${idxR(rateOf(p))}</div>
      <div class="t-body" style="margin-top:2px;font-weight:700;color:${LCOL(L)}">${L}</div>
-     <div class="t-sub num" style="margin-top:2px">모은 후기 ${nf(p.n)}건</div>`}
+     <div class="t-sub num" style="margin-top:2px">모은 후기 ${nf(p.n)}건</div>${SOFT(p)?`<div class="t-cap" style="margin-top:2px">후기가 더 모이면 바뀔 수 있어요</div>`:''}`}
   </div>
   <div class="dcol">
    <div class="dk" style="font-weight:600">네이버 쇼핑</div>
@@ -1062,6 +1063,7 @@ const indexCard=p=>{const L=LAB(p),thin=L==='표본 부족',bad=L==='대체로 �
  <div class="dmsg">
   ${gap?`<div class="t-body" style="font-weight:700">별점은 높은데 모은 후기에서는 ${split?'의견이 갈려요':'아쉬움이 많아요'}.</div>`:''}
   <div class="t-body" style="${gap?'margin-top:2px;':''}color:var(--ink2)">${bySent(msg)}</div>
+  ${thin?'':`<div class="t-sub num" style="margin-top:6px;white-space:nowrap">제품 이야기 ${nf(p.evalN)}건 중 문제 언급 ${nf(p.probN)}건</div>`}
  </div></div></div>`};
 
 const ptRow=(p,c,x,withDen)=>`<div class="pt">${mk(x[0])}
@@ -1133,7 +1135,7 @@ const howBlock=p=>{const L=LAB(p),r=rateOf(p),max=Math.max(...p.exclWhy.map(x=>x
    <div class="w" style="width:${Math.max(4,c/max*100)}%"></div></div><span class="num" style="color:var(--sub)">${nf(c)}건</span></div>`).join('')}</div>
  <div style="margin-top:18px;font-size:15px;font-weight:700">${L==='표본 부족'?'아직 결과를 정하지 않았어요':`이렇게 「${L}」${J(L,'이','가')} 됐어요`}</div>
  <div class="t-body" style="margin-top:6px;color:var(--ink2)">${L==='표본 부족'
-   ?`모은 후기가 30건이 안 돼서 아직 정하지 않았어요. 몇 건만 더 들어와도 결과가 뒤집힐 수 있어서요.`
+   ?`제품 이야기가 30건이 안 돼서 아직 정하지 않았어요. 몇 건만 더 들어와도 결과가 뒤집힐 수 있어서요.`
    :bySent(`제품 이야기를 한 후기 ${nf(p.evalN)}건 중 문제를 말한 후기가 ${nf(p.probN)}건, <b class="num">${(r*100).toFixed(1)}%</b>예요. 그래서 후기지수는 <b class="num">${idxR(r)}</b>이고, ${idxR(r)>=85?'85 이상':idxR(r)>=65?'65 이상 85 미만':'65 미만'}이라 ${Q(L)}${J(L,'이에요','예요')}.`)}</div>
  <div class="t-cap" style="margin-top:4px">코팅처럼 시간이 지나야 알 수 있는 이야기는 한 달 써 본 후기에서만 셌어요.</div>
  <button class="more" data-a="sheet:method">기준표 전체 보기 ${ic('chev',14,'var(--brand)',2.2)}</button>
@@ -1195,10 +1197,10 @@ const sheet=p=>{if(!S.sheet)return'';
    <div class="t-sub" style="margin-top:3px">후기지수는 좋고 나쁨을 정하지 않아요. 문제를 말한 후기 비율로 숫자를 매기고, 아래 기준대로 나눌 뿐이에요.</div>
    <div class="t-body" style="margin-top:10px;font-weight:700">후기지수 = 100 − 문제를 말한 후기 비율(%)</div>
    <div class="t-cap" style="margin-top:2px">소수점 아래는 버려요. 좋게 반올림하지 않아요.</div>
-   <div style="margin-top:12px">${[['모은 후기 30건 미만','표본 부족'],['후기지수 85 이상','대체로 만족'],['65 이상 85 미만','의견 갈림'],['65 미만','대체로 불만']]
+   <div style="margin-top:12px">${[['제품 이야기를 한 후기 30건 미만','표본 부족'],['후기지수 85 이상','대체로 만족'],['65 이상 85 미만','의견 갈림'],['65 미만','대체로 불만']]
     .map(([a,l])=>`<div class="ln t-body" style="padding:10px 0;border-bottom:.5px solid var(--line)"><span style="color:var(--sub)">${a}</span>
      <span style="display:flex;align-items:center;gap:6px;font-weight:700;color:${LCOL(l)}"><span class="dot" style="background:${LDOT(l)}"></span>${l}</span></div>`).join('')}</div>
-   <div class="t-sub" style="margin-top:12px">배송·가격·응대 이야기는 빼고, 제품 이야기를 한 후기로만 계산해요. 모은 후기가 30건이 안 되면 숫자를 보여주지 않아요.</div></div>`;
+   <div class="t-sub" style="margin-top:12px">배송·가격·응대 이야기는 빼고, 제품 이야기를 한 후기로만 계산해요. 그 후기가 30건이 안 되면 숫자를 보여주지 않고, 100건이 안 되면 「후기가 더 모이면 바뀔 수 있어요」를 함께 적어요.</div></div>`;
  return `<div class="veil" data-a="close"><div class="sheet" data-stop><div class="grab"></div>${inner}</div></div>`};
 
 /* ════ PC 레이아웃 ════ */
@@ -1270,7 +1272,7 @@ const pcHow=p=>{const L=LAB(p),r=rateOf(p),max=Math.max(...p.exclWhy.map(x=>x[1]
    <div class="ln t-body"><span style="color:var(--sub)">제외한 후기</span><span class="num">-${nf(p.excl)}건</span></div>
    <div class="ln" style="border-top:1px solid var(--line);margin-top:6px;padding-top:10px"><span class="t-body" style="font-weight:700">모은 후기</span><span class="num" style="font-size:22px;font-weight:700;color:var(--brand)">${nf(p.n)}건</span></div></div>
   <div style="margin-top:20px;font-size:16px;font-weight:700">${L==='표본 부족'?'아직 결과를 정하지 않았어요':`이렇게 「${L}」${J(L,'이','가')} 됐어요`}</div>
-  <div class="t-body" style="margin-top:6px;color:var(--ink2)">${L==='표본 부족'?'모은 후기가 30건이 안 돼서 아직 정하지 않았어요. 몇 건만 더 들어와도 결과가 뒤집힐 수 있어서요.'
+  <div class="t-body" style="margin-top:6px;color:var(--ink2)">${L==='표본 부족'?'제품 이야기가 30건이 안 돼서 아직 정하지 않았어요. 몇 건만 더 들어와도 결과가 뒤집힐 수 있어서요.'
    :bySent(`제품 이야기를 한 후기 ${nf(p.evalN)}건 중 문제를 말한 후기가 ${nf(p.probN)}건, <b class="num">${(r*100).toFixed(1)}%</b>예요. 그래서 후기지수는 <b class="num">${idxR(r)}</b>이고, ${idxR(r)>=85?'85 이상':idxR(r)>=65?'65 이상 85 미만':'65 미만'}이라 ${Q(L)}${J(L,'이에요','예요')}.`)}</div>
   <div class="t-cap" style="margin-top:4px">코팅처럼 시간이 지나야 알 수 있는 이야기는 한 달 써 본 후기에서만 셌어요.</div>
   <button class="more" data-a="sheet:method">기준표 전체 보기 ${ic('chev',14,'var(--brand)',2.2)}</button></div>
@@ -1323,7 +1325,7 @@ const sibSubs=sub=>{const {dom,mid}=midOf(sub);return TAX[dom].find(m=>m[0]===mi
 const hasSub=sub=>P.some(p=>p.sub===sub);
 
 // 목록 카드 가운데 줄 — 고른 정렬 기준의 숫자를 보여줌
-const keyLine=(x,key)=>{if(isThin(x))return `<span style="color:var(--sub)">모은 후기 ${x.n} / 30건 · 아직 모으는 중</span>`;
+const keyLine=(x,key)=>{if(isThin(x))return `<span style="color:var(--sub)">제품 이야기 ${x.evalN} / 30건 · 아직 모으는 중</span>`;
  if(key.startsWith('cat:')){const k=key.slice(4),c=tplOf(x.sub).find(c=>c.k===k),v=x.cs[k];
   if(!v||v[0]<30)return `<span style="color:var(--sub)">「${c.name}」 이야기 ${v?v[0]:0}건 · 아직 적어요</span>`;
   const t=tierOf(x,k);return `「${c.name}」 좋다 <b class="num">${pct(v[1],v[0])}%</b>${t?` <span class="tier" style="margin-left:4px">${t}</span>`:''}`}
@@ -1374,7 +1376,7 @@ const listBody=sub=>{const all=allIn(sub),key=S.lsort,items=sortItems(filt(all),
  <div class="ltool pad"><button class="tbtn" data-a="sheet:sort" style="flex:1;min-width:0">${ic('list',17,'var(--ink2)',2)}<span>${sortName(sub,key)}</span></button>
   <button class="tbtn" data-a="sheet:filter" style="flex-shrink:0;${filtN()?'color:var(--brand);border-color:var(--brand)':''}">필터${filtN()?` <b class="num">${filtN()}</b>`:''}</button></div>
  <div class="t-cap pad" style="padding-top:2px;padding-bottom:4px;display:flex;align-items:center;gap:8px;min-height:32px">${items.length}개 제품${filtN()?` · 전체 ${all.length}개 중 <button data-a="freset" style="color:var(--brand);font-weight:700;font-size:13px;min-height:32px">필터 풀기</button>`:''}</div>
- ${items.length?main.map(x=>lcard(x,key)).join('')+(thin.length?`<div class="thinh pad"><div style="font-size:15px;font-weight:700">아직 후기를 모으는 중</div><div class="t-cap">모은 후기가 30건이 되면 결과를 보여드려요.</div></div>`+thin.map(x=>lcard(x,key)).join(''):'')
+ ${items.length?main.map(x=>lcard(x,key)).join('')+(thin.length?`<div class="thinh pad"><div style="font-size:15px;font-weight:700">아직 후기를 모으는 중</div><div class="t-cap">제품 이야기를 한 후기가 30건이 되면 결과를 보여드려요.</div></div>`+thin.map(x=>lcard(x,key)).join(''):'')
  :`<div class="pad" style="padding-top:30px;padding-bottom:30px;text-align:center"><div class="t-body">조건에 맞는 제품이 없어요</div><button class="more" data-a="freset" style="margin:6px auto 0">필터 풀기</button></div>`}
  <div class="pad" style="padding-top:26px;padding-bottom:10px"><div style="background:var(--surface2);border-radius:16px;padding:18px">
   <div style="font-size:15px;font-weight:700">찾는 ${sub}이 없나요?</div><div class="t-sub" style="margin-top:3px">알려주시면 후기를 모아 둘게요.</div>
@@ -1421,7 +1423,7 @@ const pcList=sub=>{const all=allIn(sub),key=S.lsort,items=sortItems(filt(all),ke
     <td><div style="display:flex;align-items:center;gap:12px">${thumb(x,60,60)}<div style="min-width:0"><div class="t-cap" style="color:var(--sub)">${x.brand}</div>
      <div style="font-weight:600;letter-spacing:-.02em">${x.name}</div>${isThin(x)?'':`<div class="lpc pc"><span>${mk('+')}${x.pro}</span><span>${mk('-')}${x.con}</span></div>`}</div></div></td>
     <td><span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-weight:600;color:${LCOL(L)}"><span class="dot" style="background:${LDOT(L)}"></span>${idxLab(x,L)}</span>
-     <div class="t-cap num" style="margin-top:2px;white-space:nowrap">모은 후기 ${nf(x.n)}건${isThin(x)?' / 30':''}</div></td>
+     <div class="t-cap num" style="margin-top:2px;white-space:nowrap">${isThin(x)?`제품 이야기 ${x.evalN} / 30건`:`모은 후기 ${nf(x.n)}건`}</div></td>
     ${catCol?`<td class="r num">${v&&v[0]>=30&&!isThin(x)?`<b>${pct(v[1],v[0])}%</b>${t?`<div class="t-cap">${t}</div>`:''}`:'<span class="t-cap">아직 적어요</span>'}</td>`:''}
     <td class="r num" style="white-space:nowrap"><b>${won(x.price)}</b>${x.vol?`<div class="t-cap">${unitPrice(x)}</div>`:''}</td>
     <td class="r" data-stop><div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">${cmpBtn(x)}${favBtn(x,20)}</div></td></tr>`}).join('')}
@@ -1698,14 +1700,14 @@ const homeBody=()=>{const h=homeParts(),sub=rankSub(),first=!h.favs.length&&!h.r
  ${first?`<div style="margin-top:10px">${stepsStrip()}</div>`:''}
  <div style="margin-top:20px">${domSeg(h.dom)}</div>
  ${midTiles(h.dom)}</div>
+ ${h.gaps.length?`<section class="hsec"><div class="pad"><div class="t-h">별점만 보면 놓치는 이야기</div>
+  <div class="t-sub" style="margin-top:2px">별점은 4.5 이상인데, 진짜 후기를 모아 보니 의견이 갈리거나 아쉽다는 이야기가 많은 제품이에요.</div>
+  <div style="margin-top:10px">${h.gaps.map(gapCard).join('')}</div></div></section>`:''}
  <section class="hsec"><div class="pad"><div class="t-h">모아보니 「대체로 만족」인 제품</div><div class="t-sub" style="margin-top:2px">모은 후기가 많은 순이에요.</div>
   <div style="margin-top:12px">${rankTabs(sub)}</div><div style="margin-top:4px">${rankBlock(sub,3)}</div></div></section>
  ${homeMoa(false)}
  <section class="hsec"><div class="pad"><div class="t-h">고민별로 찾아보기</div><div class="t-sub" style="margin-top:2px">후기에서 많이 나온 이야기로 줄 세워 뒀어요.</div>
   <div style="margin-top:12px">${themeCards(h.dom)}</div>${h.I.has?'':`<div class="why2">${whyLine(h.I)}</div>`}</div></section>
- ${h.gaps.length?`<section class="hsec"><div class="pad"><div class="t-h">별점만 보면 놓치는 이야기</div>
-  <div class="t-sub" style="margin-top:2px">별점은 4.5 이상인데, 진짜 후기를 모아 보니 의견이 갈리거나 아쉽다는 이야기가 많은 제품이에요.</div>
-  <div style="margin-top:10px">${h.gaps.map(gapCard).join('')}</div></div></section>`:''}
  <section class="hsec"><div class="pad"><div class="t-h">${sub} 살 때 사람들이 가장 많이 말한 것</div><div class="t-sub" style="margin-top:2px">모든 ${sub}의 진짜 후기에서 가장 많이 나온 이야기예요.</div>
   <div style="margin-top:8px">${guideBlock(sub)}</div></div></section>
  ${pr.length?`<section class="hsec"><div class="pad"><div class="t-h">나란히 보면 달라요</div><div class="t-sub" style="margin-top:2px">같은 결과여도 들여다보면 다른 곳이 있어요.</div></div>
@@ -1727,16 +1729,16 @@ const pcHome=()=>{const h=homeParts(),sub=rankSub(),first=!h.favs.length&&!h.rec
  ${h.I.has?forYouSec(h.I,true):''}
  <div style="display:flex;align-items:center;gap:16px;margin-top:36px">${domSeg(h.dom)}<div class="t-sub">원하는 종류를 골라 보세요</div></div>
  ${midTiles(h.dom)}
+ <div class="hgrid">
+  <section><div class="t-h">별점만 보면 놓치는 이야기</div><div class="t-sub" style="margin-top:2px">별점은 4.5 이상인데, 진짜 후기를 모아 보니 의견이 갈리거나 아쉽다는 이야기가 많은 제품이에요.</div>
+   <div style="margin-top:8px">${h.gaps.map(gapCard).join('')||'<div class="t-sub">지금은 없어요</div>'}</div></section>
+  <section><div class="t-h">고민별로 찾아보기</div><div class="t-sub" style="margin-top:2px">후기에서 많이 나온 이야기로 줄 세워 뒀어요.</div>
+   <div style="margin-top:14px">${themeCards(h.dom)}</div>${h.I.has?'':`<div class="why2">${whyLine(h.I)}</div>`}</section>
+ </div>
  <section style="margin-top:44px"><div style="display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap">
    <div><div class="t-h">모아보니 「대체로 만족」인 제품</div><div class="t-sub" style="margin-top:2px">모은 후기가 많은 순이에요.</div></div>${rankTabs(sub)}</div>
   <div class="rgrid">${rankBlock(sub,6).replace(/<button class="more"/,'</div><button class="more"').replace(/^/,'<div class="rcols">')}</div></section>
  ${homeMoa(true)}
- <div class="hgrid">
-  <section><div class="t-h">고민별로 찾아보기</div><div class="t-sub" style="margin-top:2px">후기에서 많이 나온 이야기로 줄 세워 뒀어요.</div>
-   <div style="margin-top:14px">${themeCards(h.dom)}</div>${h.I.has?'':`<div class="why2">${whyLine(h.I)}</div>`}</section>
-  <section><div class="t-h">별점만 보면 놓치는 이야기</div><div class="t-sub" style="margin-top:2px">별점은 4.5 이상인데, 진짜 후기를 모아 보니 의견이 갈리거나 아쉽다는 이야기가 많은 제품이에요.</div>
-   <div style="margin-top:8px">${h.gaps.map(gapCard).join('')||'<div class="t-sub">지금은 없어요</div>'}</div></section>
- </div>
  <div class="hgrid">
   <section><div class="t-h">${sub} 살 때 사람들이 가장 많이 말한 것</div><div class="t-sub" style="margin-top:2px">모든 ${sub}의 진짜 후기에서 가장 많이 나온 이야기예요.</div>
    <div style="margin-top:8px">${guideBlock(sub)}</div></section>
@@ -1949,7 +1951,7 @@ function submitSearch(q){q=String(q||'').trim();if(!q)return;
    찜은 연결 없이 됨(기기에 저장) · 알림을 받으려면 그때만 연결 */
 const favItems=()=>Object.keys(S.fav).filter(k=>S.fav[k]).map(itemOf).filter(Boolean);
 const chName=()=>S.user&&S.user.ch==='kakao'?'카카오톡':'네이버';   // 「카카오톡으로」 · 「네이버로」
-const NOTI=[['price','가격이 내리면'],['month','한 달 써 본 후기가 늘면'],['label','후기지수 라벨이 바뀌면'],['req','요청한 제품의 후기가 모이면']];
+const NOTI=[['price','가격이 내리면'],['month','한 달 써 본 후기가 늘면'],['label','후기지수가 5 이상 바뀌거나 라벨이 바뀌면'],['req','요청한 제품의 후기가 모이면']];
 const notiBox=pc=>S.user?`<div class="notib on">${ic('check',18,'var(--brand)',2.6)}<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">알림을 받고 있어요</div>
   <div class="t-cap">${chName()}${J(chName(),'으로','로')} · ${NOTI.filter(([k])=>S.notiPref[k]).length}가지 알림</div></div><button class="tbtn" data-a="sheet:noti">설정</button></div>`
  :`<div class="notib"><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">${S.moaOn?'찜하거나 참여한 제품이 달라지면 알려드릴까요?':'찜한 제품이 달라지면 알려드릴까요?'}</div>
@@ -1957,7 +1959,7 @@ const notiBox=pc=>S.user?`<div class="notib on">${ic('check',18,'var(--brand)',2
 const favRow=x=>{const L=labOf(x);return `<div class="frow"><button class="lmain" data-a="open:${x.id}">${thumb(x,64,64)}
  <div style="min-width:0;flex:1"><div class="t-cap" style="color:var(--sub)">${x.brand}</div><div class="lname">${x.name}</div>
   <div style="display:flex;align-items:center;gap:6px;margin-top:3px;font-size:13px"><span class="dot" style="background:${LDOT(L)}"></span><span style="font-weight:700;color:${LCOL(L)}">${L}</span><span class="num" style="color:var(--sub)">· 모은 후기 ${nf(x.n)}건</span></div>
-  ${NEWS[x.id]?`<div class="fnews">${NEWS[x.id]}</div>`:`<div class="t-cap" style="margin-top:3px">${isThin(x)?`후기가 30건 모이면 알려드릴게요 (지금 ${x.n}건)`:'지난주와 달라진 게 없어요'}</div>`}</div></button>
+  ${NEWS[x.id]?`<div class="fnews">${NEWS[x.id]}</div>`:`<div class="t-cap" style="margin-top:3px">${isThin(x)?`제품 이야기가 30건 모이면 알려드릴게요 (지금 ${x.evalN}건)`:'지난주와 달라진 게 없어요'}</div>`}</div></button>
  <div class="lfoot" style="padding-left:78px"><div><span class="num" style="font-size:15px;font-weight:700">${won(x.price)}</span>${x.vol?` <span class="t-cap num">${unitPrice(x)}</span>`:''}</div>
   <div style="display:flex;gap:6px;align-items:center">${favBtn(x)}${cmpBtn(x)}</div></div></div>`};
 const favGroups=()=>{const xs=favItems();return [...new Set([...LSUBS,...xs.map(x=>x.sub)])].map(sub=>[sub,sortItems(xs.filter(x=>x.sub===sub),'default')]).filter(g=>g[1].length)};
@@ -2157,7 +2159,7 @@ const WHEN=['오늘','오늘','어제','2일 전','3일 전','5일 전','8일 �
 const whenGroup=w=>w==='오늘'?'오늘':['어제','2일 전','3일 전','5일 전'].includes(w)?'이번 주':'지난주';
 function notiList(){const L=[];
  favItems().filter(x=>NEWS[x.id]).forEach(x=>L.push({id:'n-'+x.id,kind:'찜',x,t:NEWS[x.id],a:'open:'+x.id}));
- favItems().filter(x=>isThin(x)).forEach(x=>L.push({id:'n-thin-'+x.id,kind:'찜',x,t:`후기가 ${x.n}건 모였어요. 30건이 되면 결과를 보여드려요`,a:'open:'+x.id}));
+ favItems().filter(x=>isThin(x)).forEach(x=>L.push({id:'n-thin-'+x.id,kind:'찜',x,t:`제품 이야기를 한 후기가 ${x.evalN}건 모였어요. 30건이 되면 후기지수를 보여드려요`,a:'open:'+x.id}));
  reqList().forEach(q=>L.push({id:'n-req-'+q,kind:'요청',q,t:`요청하신 「${q}」 후기를 모으기 시작했어요`,a:'sgo:'+q}));
  Object.keys(S.follow).filter(b=>S.follow[b]).forEach(b=>{const x=sortItems(brandItems(b),'n')[0];if(x)L.push({id:'n-br-'+b,kind:'브랜드',x,b,t:`${b}의 ${x.sub} 후기를 새로 모았어요`,a:'brand:'+b})});
  // 모아 사기 — 참여하신 분께만 (열리자마자 먼저)
