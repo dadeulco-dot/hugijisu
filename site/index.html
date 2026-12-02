@@ -1174,6 +1174,7 @@ const footer=p=>`${moaLine(p)}<div class="foot">
  <div class="t-cap">별점과 리뷰 수는 네이버 쇼핑에서 그대로 옮겨 왔어요.</div>
  <div class="t-cap">고친 기록 · ${p.fix||'아직 없어요'}</div>
  <div class="t-cap">사람이 확인한 날 · ${p.seen} · 이번 주 무작위 5건 확인 · 1건 고침</div>
+ <div class="t-cap">분류 기준을 고친 날 · ${OPS_TPL_DAY}</div>
  <div class="t-cap" style="margin-top:8px">프로토타입 · 이 화면의 제품과 숫자는 모두 가상이에요</div></div>`;
 
 const body=p=>`<div class="scr" id="scr">
@@ -2577,7 +2578,7 @@ function opsPast(){const ds=DEALS.filter(d=>dSt(d)==='past');if(!ds.length)retur
    아래 OPS_* 는 모두 가상 예시 — 실제로는 수집 장부 · 분류 결과 · 이용 기록에서 나옴 */
 const OPS_PENDING=[{brand:'온담',name:'세라믹 궁중팬 28cm',sub:'궁중팬·웍',rv:1284},{brand:'루미',name:'스텐 전골냄비 24cm',sub:'전골냄비',rv:612},{brand:'수아',name:'약산성 클렌징폼 150ml',sub:'클렌징폼',rv:3105}];
 const OPS_FEW=[{brand:'한울',name:'주물 미니팬 16cm',sub:'프라이팬',rv:84},{brand:'도담',name:'실리콘 뒤집개',sub:'조리도구',rv:41}];
-const OPS_WARN={m12:'리뷰 수가 지난주보다 31% 줄었어요 (1,033 → 713건) — 수집기를 확인해 주세요',m20:'「한달사용」 배지가 한 건도 안 잡혔어요'};
+const OPS_WARN={m12:'리뷰 수가 지난주보다 31% 줄었어요 (1,033 → 713건) — 수집기를 확인해 주세요',m20:'분석 대상인데 「한달사용」 배지가 한 건도 안 잡혔어요'};
 const OPS_PTS=[{id:'pt1',tpl:'조리팬·냄비',cat:'손잡이',sign:'-',text:'손잡이 나사가 풀려요',n:41,why:'「손잡이」에서 기타로 남은 후기 6.2%'},
  {id:'pt2',tpl:'스킨케어',cat:'용기·사용 편의',sign:'-',text:'펌프가 고장 났다는 후기',n:28,why:'「용기·사용 편의」에서 기타로 남은 후기 5.4%'},
  {id:'pt3',tpl:'수유·식기',cat:'눈금·사용 편의',sign:'+',text:'밤에도 눈금이 잘 보여요',n:19,why:'「눈금·사용 편의」에서 기타로 남은 후기 5.1%'}];
@@ -2586,9 +2587,12 @@ const OPS_AUDIT=[{id:'a1',pid:'p1',body:'석 달 썼는데 계란은 아직 안 
  {id:'a3',pid:'m4',body:'바르고 나면 붉은 기가 좀 가라앉는 느낌이에요.',pts:[['+','붉은 기가 가라앉았다는 후기']]},
  {id:'a4',pid:'p5',body:'배송이 빨랐고 상자도 멀쩡했어요.',pts:[['+','빨리 왔어요 (구매 경험)']]},
  {id:'a5',pid:'m14',body:'한 달 만에 가운데가 눌어붙기 시작했어요.',pts:[['-','음식이 자꾸 눌어붙어요']]}];
-const OPS_MOVES=[{id:'mv1',pid:'m10',from:88,to:82,why:'한 달 써 본 후기 22건이 더 모였어요',label:'대체로 만족 → 의견 갈림'},{id:'mv2',pid:'m16',from:81,to:87,why:'새 후기 31건이 더 모였어요',label:'의견 갈림 → 대체로 만족'}];
+const OPS_MOVES=[{id:'mv1',pid:'m10',from:88,to:82,why:'한 달 써 본 후기 22건이 더 모였어요',label:'대체로 만족 → 의견 갈림'},{id:'mv2',pid:'m16',from:81,to:87,why:'새 후기 31건이 더 모였어요',label:'의견 갈림 → 대체로 만족'},{id:'mv3',pid:'m3',from:90,to:84,why:'분류 기준을 고쳐서 달라졌어요 (후기는 그대로)',label:'대체로 만족 → 의견 갈림',tpl:1}];
 const OPS_REQS=[['에어프라이어 5L','에어프라이어'],['스텐 궁중팬','궁중팬·웍'],['아기 빨대컵','빨대컵'],['무기자차 선크림','선크림'],['전기포트','전기포트'],['실리콘 도마','도마']];
 const OPS_WEEKS=[['11월 2주',4120,31,118,17.6,402],['11월 3주',4388,32,131,18.1,455],['11월 4주',4702,34,124,18.4,471],['이번 주',5015,35,142,18.3,498]];   // 찜 · 알림 연결률 · 결과 없는 검색 · 통과율 · 비교함 사용
+const OPS_TPL_DAY='2026.11.03';   // 분류 틀 · 지침을 마지막으로 고친 날 — 이 때문에 생긴 지수 변동은 찜 알림에서 빠짐 (가상)
+const OPS_RUN_WARN='이번 수집에서 분석 대상 제품의 93%가 「한달사용」 배지 0건이에요. 화면 구조가 바뀐 것 같아 수집을 멈췄어요.';   // 수집 단위 경고 (가상) — 제품 90% 이상이 배지 0건이면 수집 중단
+const opsRunWarn=()=>opsDone('run')?'':`<div class="opsbox" style="margin:0 0 18px;border-color:var(--ink2)"><div class="opsrow" style="margin-top:0"><b>수집이 멈췄어요</b><span class="t-sub" style="flex:1;min-width:0">${OPS_RUN_WARN}</span><button class="tbtn" data-a="opsdone:run:확인했어요. 고친 뒤 다시 수집을 걸어 주세요">확인했어요</button></div></div>`;
 const opsDone=id=>S.opsDone&&S.opsDone[id];
 const opsWarns=()=>Object.keys(OPS_WARN).filter(id=>!opsDone('w-'+id));
 const opsLeft=xs=>xs.filter(x=>!opsDone(x.id));
@@ -2603,7 +2607,7 @@ const opsStat=(t,n,d)=>`<div class="opstile"><span class="opsk">${t}</span><b cl
 
 /* 오늘 할 일 */
 function opsTodo(){const soon=DEALS.filter(d=>d.state==='gathering'&&dNext(d)&&dNext(d).need-dCount(d)<=dNext(d).need*.2).length;
- return `<div class="opsh" style="font-size:20px">오늘 할 일</div><div class="t-sub" style="margin-top:2px">건수를 누르면 그 화면으로 가요.</div>
+ return `${opsRunWarn()}<div class="opsh" style="font-size:20px">오늘 할 일</div><div class="t-sub" style="margin-top:2px">건수를 누르면 그 화면으로 가요.</div>
  ${opsSecH('리뷰 운영')}<div class="opstiles">
   ${opsTile('check','확인 대기',opsRevCount('check'),'새 포인트 · 지수 변동 등')}${opsTile('prods','수집 이상',opsWarns().length,'리뷰 수 급감 · 배지 안 잡힘')}
   ${opsTile('reqs','새 요청',opsReqs().length,'「후기 모아주세요」')}${opsTile('prods','후기 분석 중',OPS_PENDING.length,'등록했지만 분석 전인 제품')}</div>
@@ -2614,7 +2618,7 @@ function opsTodo(){const soon=DEALS.filter(d=>d.state==='gathering'&&dNext(d)&&d
 /* 제품 · 수집 */
 function opsProds(){const xs=ALL(),warn=opsWarns();const st=x=>isThin(x)?'표본 부족':'후기지수 있음';
  const rows=[...warn.map(itemOf),...xs.filter(x=>!warn.includes(x.id))];
- return `<div class="opstiles">${opsStat('등록한 제품',nf(xs.length+OPS_PENDING.length+OPS_FEW.length),'화면에 보이는 제품')}${opsStat('후기지수 있음',nf(xs.filter(x=>!isThin(x)).length),'제품 이야기 30건 이상')}
+ return `${opsRunWarn()}<div class="opstiles">${opsStat('등록한 제품',nf(xs.length+OPS_PENDING.length+OPS_FEW.length),'화면에 보이는 제품')}${opsStat('후기지수 있음',nf(xs.filter(x=>!isThin(x)).length),'제품 이야기 30건 이상')}
   ${opsStat('후기 분석 중',OPS_PENDING.length,'분석을 기다리는 제품')}${opsStat('후기가 아직 적어요',OPS_FEW.length+xs.filter(isThin).length,'리뷰 200건 미만 · 표본 부족')}</div>
  ${opsSecH('후기 분석 중 · 후기가 아직 적어요','리뷰 200건 미만은 분석하지 않고 「후기가 아직 적어요」로 보여줘요.')}
  <div class="opsw"><table class="opst"><thead><tr><th>제품</th><th>소분류</th><th class="r">네이버 리뷰</th><th>상태</th></tr></thead><tbody>
@@ -2636,10 +2640,10 @@ function opsChk(){const pts=opsLeft(OPS_PTS),au=opsLeft(OPS_AUDIT),mv=opsLeft(OP
  ${au.length?`<div class="opsw"><table class="opst"><thead><tr><th>제품</th><th>후기 원문 (운영자만 봄)</th><th>AI가 고른 포인트</th><th></th></tr></thead><tbody>
   ${au.map(a=>`<tr><td>${opsProd(itemOf(a.pid))}</td><td style="max-width:340px">${a.body}</td><td>${a.pts.map(([s,t])=>`<div style="display:flex;align-items:center;gap:6px;margin:2px 0">${mk(s)}<span>${t}</span></div>`).join('')}</td>
    <td class="r"><div style="display:flex;gap:6px;justify-content:flex-end"><button class="tbtn" data-a="opsdone:${a.id}:고칠 건으로 적어 뒀어요">고쳐야 해요</button><button class="tbtn opsgo" data-a="opsdone:${a.id}:확인했어요">맞아요</button></div></td></tr>`).join('')}</tbody></table></div>`:opsEmpty('이번 주 확인을 마쳤어요')}
- ${opsSecH('후기지수가 크게 달라진 제품','5 이상 바뀌거나 라벨이 바뀌면 올라와요. 확인한 뒤에 찜한 분께 알림이 나가요.',mv.length)}
+ ${opsSecH('후기지수가 크게 달라진 제품','5 이상 바뀌거나 라벨이 바뀌면 올라와요. 확인한 뒤에 찜한 분께 알림이 나가요. 분류 기준을 고쳐서 달라진 건 알림을 보내지 않아요.',mv.length)}
  ${mv.length?`<div class="opsw"><table class="opst"><thead><tr><th>제품</th><th>후기지수</th><th>라벨</th><th>달라진 이유</th><th></th></tr></thead><tbody>
   ${mv.map(m=>`<tr><td>${opsProd(itemOf(m.pid))}</td><td class="num"><span class="hidx" style="font-size:18px">${m.from}</span> → <span class="hidx" style="font-size:18px">${m.to}</span></td><td>${m.label}</td><td class="t-cap">${m.why}</td>
-   <td class="r"><div style="display:flex;gap:6px;justify-content:flex-end"><button class="tbtn" data-a="opsdone:${m.id}:알림을 보류했어요">보류</button><button class="tbtn opsgo" data-a="opsdone:${m.id}:찜한 분께 알림을 보냈어요">알림 보내기</button></div></td></tr>`).join('')}</tbody></table></div>`:opsEmpty('지금은 없어요')}`}
+   <td class="r"><div style="display:flex;gap:6px;justify-content:flex-end">${m.tpl?`<button class="tbtn opsgo" data-a="opsdone:${m.id}:확인했어요. 분류 기준 변경이라 알림은 보내지 않아요">확인했어요</button>`:`<button class="tbtn" data-a="opsdone:${m.id}:알림을 보류했어요">보류</button><button class="tbtn opsgo" data-a="opsdone:${m.id}:찜한 분께 알림을 보냈어요">알림 보내기</button>`}</div></td></tr>`).join('')}</tbody></table></div>`:opsEmpty('지금은 없어요')}`}
 
 /* 요청함 */
 function opsReqTab(){const rs=opsReqs();
