@@ -2849,6 +2849,7 @@ const navId=()=>{const c=S.screen;return [c,c==='detail'||c==='story'?S.pid:'',c
 // (스크롤 이벤트로 재면 창이 가려져 있을 때 이벤트가 안 와서 놓침)
 let navPop=false,navLast=null,navY=0,navBack=0;const navYs={};   // navYs: 화면마다 마지막으로 보던 위치 — 화면 안 뒤로 버튼이 씀
 const scrY=()=>S.view==='pc'?window.scrollY:((document.getElementById('scr')||{}).scrollTop||0);
+try{history.scrollRestoration='manual'}catch(e){}   // 브라우저가 스스로 위치를 되돌리면 우리가 맞춘 위치를 덮음
 const setY=y=>{if(S.view==='pc')window.scrollTo(0,y);else{const sc=document.getElementById('scr');if(sc)sc.scrollTop=y}navY=scrY()};
 function navSync(){const id=navId(),leaveY=navY,moved=navLast!==null&&id!==navLast;   // leaveY: 떠나는 화면에서 보던 위치
  if(moved)navYs[navLast]=leaveY;
