@@ -2916,6 +2916,15 @@ function draw(){navY=scrY();
  const sc=document.getElementById('scr');if(sc)sc.scrollTop=S.keepTop?top:(S.resetTop?0:top);S.keepTop=0;S.resetTop=0;bindChips();bindCats();focusQ();goAfterDraw();navSync()}
 
 const goList=sub=>{S.prev=null;S.cq='';S.screen='list';S.lsub=sub;S.lsort='default';S.f={good:false,pmin:null,pmax:null,brands:[]};S.sheet=null;S.mega=null;S.crowXs={};S.resetTop=1;draw()};
+// 모바일 홈: 맨 위에서 아래로 당기면 새로고침 (안쪽 칸이 스크롤돼 브라우저의 당겨서 새로고침이 듣지 않음) — 로고 · 홈 탭을 다시 누른 것과 같은 동작
+let ptrY=null;
+document.addEventListener('touchstart',e=>{const sc=document.getElementById('scr');ptrY=S.view==='mo'&&S.screen==='home'&&!S.sheet&&sc&&sc.scrollTop<=0&&e.target.closest('#scr')?e.touches[0].clientY:null},{passive:true});
+document.addEventListener('touchmove',e=>{if(ptrY===null)return;const sc=document.getElementById('scr'),d=e.touches[0].clientY-ptrY;
+ if(!sc||sc.scrollTop>0||d<0){ptrY=null;if(sc)sc.style.transform='';return}
+ sc.style.transform=`translateY(${Math.min(64,d*.4)}px)`},{passive:true});
+document.addEventListener('touchend',e=>{if(ptrY===null)return;const sc=document.getElementById('scr'),d=e.changedTouches[0].clientY-ptrY;ptrY=null;
+ if(sc){sc.style.transition='transform .18s ease-out';sc.style.transform='';setTimeout(()=>{sc.style.transition=''},200)}
+ if(d>=110){const l=document.querySelector('.logo[data-a="home"]');if(l)setTimeout(()=>l.click(),180)}},{passive:true});
 document.addEventListener('click',e=>{
  if(e.target.closest('[data-stop]')&&!e.target.closest('[data-a]'))return;
  const el=e.target.closest('[data-a]');
@@ -3054,7 +3063,7 @@ document.addEventListener('click',e=>{
   case'cjump':catJump(v,true);break;
   /* 홈 */
   // 이미 홈에서 로고 · 홈 탭을 다시 누르면 맨 위로 + 새로고침(다시 섞기). 다른 화면에서 오면 보던 홈 그대로 (CLAUDE.md 2-7)
-  case'home':if(S.screen==='home'&&!el.closest('.pfp')){SEED=Math.floor(Math.random()*2147483647);S.sheet=null;S.mega=null;S.sOpen=false;S.resetTop=1;draw();say('새로 고쳤어요');break}
+  case'home':if(S.screen==='home'&&!el.closest('.pfp')){SEED=Math.floor(Math.random()*2147483647);S.heroN++;S.sheet=null;S.mega=null;S.sOpen=false;S.resetTop=1;draw();say('새로 고쳤어요');break}
    if(el.closest('.pfp'))Object.assign(S,{fav:{},recent:[],recentSubs:[],cmp:{},lastSub:null,entry:null,hdomSet:false,hrank:null,pOff:false});S.screen='home';S.sheet=null;S.mega=null;S.crowXs={};S.resetTop=1;draw();break;
   case'heronext':S.heroN++;S.keepTop=1;draw();break;
   case'hdom':S.hdom=v;S.hdomSet=true;S.hrank=null;S.keepTop=1;draw();break;
