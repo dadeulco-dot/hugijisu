@@ -733,6 +733,9 @@ button.opstile:hover{border-color:var(--ink2)}
 .opsok{font-size:12px;font-weight:700;color:var(--brand)}
 .opsprep td{background:var(--surface2);padding:12px}
 .opsbox{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:14px 16px}
+.opsdoc{margin-top:12px;padding:20px 22px;border-radius:12px;background:var(--surface2);font-size:14px;line-height:1.65;max-width:760px}
+.opsdoc b{font-size:16px}.opsdoc p{margin-top:8px;text-wrap:pretty}.opsdoc h4{margin-top:16px;font-size:14px;font-weight:700}
+.opsdoc table{margin-top:10px;border-collapse:collapse;width:100%}.opsdoc th,.opsdoc td{text-wrap:balance;text-align:left;vertical-align:top;padding:7px 0;border-top:1px solid var(--line)}.opsdoc th{width:92px;color:var(--sub);font-weight:600}
 .opsh{font-size:15px;font-weight:800}
 .opstiers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:10px}
 .opstier{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:10px;padding:10px}
@@ -1151,7 +1154,7 @@ const validateAll=()=>[...P.flatMap(p=>validate(p).map(e=>p.id+': '+e)),...MINIS
 /* ── 상태 ── */
 const PCW=1024; // 이 폭 이상이면 PC 화면
 const S={pid:'f1',month:false,fav:{},cmp:{},sheet:null,toast:null,view:window.innerWidth>=PCW?'pc':'mo',mega:null,act:null,crowXs:{},spyHold:0,
- screen:'home',favSeg:'fav',bdom:null,bsub:null,bsort:'default',bf:{good:false,pmin:null,pmax:null},opsTab:'todo',opsDone:{},opsSold:{},opsMemo:{},opsGroup:'brand',opsEx:false,opsBig:{},opsOpen:null,opsDraft:{},opsOffer:{},opsEndDays:{},opsLink:{},moaOn:true,moaSeg:'live',moaDom:'전체',mcat:{dom:null,mid:null,sub:null},mf:{states:['gathering','talking','open'],pmin:null,pmax:null,off:0,soon:false,brands:[],mine:false},msort:'hot',   /* mf 초기값은 MF0() 와 같게 — 상태를 만들 때는 MF0 가 아직 정의 전 */
+ screen:'home',favSeg:'fav',bdom:null,bsub:null,bsort:'default',bf:{good:false,pmin:null,pmax:null},opsTab:'todo',opsDone:{},opsSold:{},opsMemo:{},opsCon:{},opsDocOpen:null,opsGroup:'brand',opsEx:false,opsBig:{},opsOpen:null,opsDraft:{},opsOffer:{},opsEndDays:{},opsLink:{},moaOn:true,moaSeg:'live',moaDom:'전체',mcat:{dom:null,mid:null,sub:null},mf:{states:['gathering','talking','open'],pmin:null,pmax:null,off:0,soon:false,brands:[],mine:false},msort:'hot',   /* mf 초기값은 MF0() 와 같게 — 상태를 만들 때는 MF0 가 아직 정의 전 */
  joins:{},moaNext:{},did:null,mPrev:null,pendJoin:null,dPrev:null,readNoti:{},nPrev:null,brand:null,follow:{},bPrev:null,storyK:null,goAfter:null,user:null,notiPref:{price:true,month:true,label:true,req:true},q:'',sqDone:false,recentQ:[],sOpen:false,requested:{},sPrev:null,focusSearch:false,hdom:'뷰티',hdomSet:false,pOff:false,entry:null,hrank:null,recent:[],phI:0,moaReq:{},hmDom:'전체',heroN:Math.floor(Math.random()*12),heroN0:0,cdom:'뷰티',cq:'',recentSubs:[],prev:null,catFocus:null,crTop:null,lsub:'프라이팬',lsort:'default',csub:'프라이팬',cpair:[],cdiff:true,lastSub:null,protoOpen:false,f:{good:false,pmin:null,pmax:null,brands:[]}};
 S.heroN0=S.heroN;
 let toastT=0;
@@ -2691,14 +2694,14 @@ function opsCheck(x){const low90=opsLow90(x),tmp={pid:x.id,low90},tiers=tiersOf(
  r.push(['가격 여지',tiers.length>=2]);
  return {checks:r,ok:r.every(c=>c[1]),tiers,low90}}
 const opsCands=()=>ALL().filter(x=>!DEALS.some(d=>d.pid===x.id));   // 「대체로 만족」은 자동 등록되므로 여기 남는 건 요청으로만 열 수 있는 제품
-const OPS_TABS=[['cand','요청'],['gather','모으는 중'],['propose','브랜드 답변'],['open','열림'],['past','지난']];
-const opsCount=k=>k==='cand'?opsCands().filter(x=>opsCheck(x).ok).length:k==='gather'?DEALS.filter(d=>d.state==='gathering').length:k==='propose'?DEALS.filter(d=>d.state==='proposing').length:k==='open'?DEALS.filter(canBuy).length:DEALS.filter(d=>dSt(d)==='past').length;
+const OPS_TABS=[['cand','요청'],['gather','모으는 중'],['propose','브랜드 답변'],['open','열림'],['past','지난'],['contract','계약서 초안']];
+const opsCount=k=>k==='contract'?0:k==='cand'?opsCands().filter(x=>opsCheck(x).ok).length:k==='gather'?DEALS.filter(d=>d.state==='gathering').length:k==='propose'?DEALS.filter(d=>d.state==='proposing').length:k==='open'?DEALS.filter(canBuy).length:DEALS.filter(d=>dSt(d)==='past').length;
 const opsProd=x=>`<button class="opsp" data-a="${x.full?'pick:'+x.id:'say:프로토타입에서는 샘플 '+P.length+'개만 상세가 있어요'}">${thumb(x,40,40)}<span><span class="t-cap" style="color:var(--sub)">${x.brand}</span><b>${x.name}</b></span></button>`;
 const opsLab=x=>{const L=labOf(x);return `<span class="opsl" style="color:${LCOL(L)}"><span class="dot" style="background:${LDOT(L)}"></span>${L}</span>`};
 const opsVd={open:['열어도 됨','ok'],review:['다시 협상','opsrev'],reject:['거절','no']};   // 'mid' 는 홈 중분류 버튼(.mid)과 겹쳐 쓰지 않음
 const opsDays=n=>{const t=new Date(Date.now()+n*864e5);return `${t.getMonth()+1}월 ${t.getDate()}일`};
-// 첫 단계 인원은 가격대에 따라 낮춤 (처음 값 · 8장 ⑥): 10만 원 이상 30명부터 · 5만 원 이상 50명부터 · 그 밖은 100명부터
-const autoTierN=price=>price>=100000?[30,60,100,150,250]:price>=50000?[50,100,150,250,400]:TIER_N0.slice();
+// 첫 단계 인원 (2026-12-04 대표 확정): 10만 원 이상은 50명부터 · 그 밖은 100명부터
+const autoTierN=price=>price>=100000?[50,100,150,250,400]:TIER_N0.slice();
 // 자동 등록 (2026-12-04 대표 결정): 「대체로 만족」 + 표본 충분한 제품은 사람이 고르지 않고 모두 「모으는 중」에 — 대기업 포함
 // 실제 제품(프라이팬)은 참여 인원을 꾸며 내지 않고 0명에서 시작
 ALL().filter(x=>labOf(x)==='대체로 만족'&&!DEALS.some(d=>d.pid===x.id)).forEach(x=>{const low90=opsLow90(x);
@@ -2739,6 +2742,40 @@ function opsGather(){const ds=DEALS.filter(d=>d.state==='gathering');if(!ds.leng
 function opsVerdictHtml(d,price){const v=offerVerdict(d,price),r=dReached(d),off=Math.round((1-price/dPrice(d))*100),[t,c]=opsVd[v];
  const why=v==='reject'?(!guardOk(d,price)?(price>d.low90?'90일 최저가보다 비싸요':'20% 미만 할인이에요'):'제안할 단계가 없어요'):price===r.p?'제안가 그대로예요':off>r.off?`제안보다 ${off-r.off}%p 더 할인 (브랜드 ${off}%)`:`제안 ${r.off}% → 브랜드 ${off}% · ${r.off-off}%p 적게 할인${v==='review'?' (한 단계 넘음)':''}`;
  return `<span class="opsv ${c}">${t}</span><span class="t-cap">${why}</span>`}
+/* 브랜드 제안서(자동) · 연락 기록 · 계약서 초안 — docs/moa-buy.md 6장 (2026-12-04) */
+const FEE_RATE=12,ANS_DAYS=7,WEEK_CAP=5;   // 수수료율(부가세 별도) · 답변 기한 · 한 주에 제안할 건수 (처음 값)
+const opsProposal=d=>{const x=dItem(d),r=dReached(d),L=labOf(x),pros=x.full?topPts(byId(x.id),'+').slice(0,3).map(o=>o.x[1]):[x.pro].filter(Boolean);
+ return `<div class="opsdoc"><b>${x.brand} 담당자님께 드리는 모아 사기 제안</b>
+ <p>후기지수는 네이버 브랜드스토어의 후기를 모두 읽고 제품 이야기가 담긴 후기만 정리하는 서비스입니다. 아래 제품을 사려는 분들이 모여 제안드립니다.</p>
+ <table><tr><th>제품</th><td>${x.name} (소비자가 ${won(x.price)})</td></tr>
+ <tr><th>모인 인원</th><td class="num">${nf(dCount(d))}명 (알림을 연결한 분만 셌습니다)</td></tr>
+ <tr><th>제안 가격</th><td class="num">${won(r.p)} (${r.off}% 할인)</td></tr>
+ <tr><th>후기지수</th><td>${idxR(rateX(x))} ‘${L}’, 모은 후기 ${nf(x.n)}건${pros.length?`. 좋다는 이야기: ${pros.join(', ')}`:''}</td></tr>
+ <tr><th>판매 방식</th><td>귀사 판매 페이지에서 구매 기간 동안 누구나 구매. 판매 수량 확인 방법은 협의(전용 쿠폰 코드 · 전용 상품 · 기간 판매 내역 중)</td></tr>
+ <tr><th>수수료</th><td>모아 사기로 팔린 금액의 ${FEE_RATE}% (부가세 별도)</td></tr>
+ <tr><th>답변 기한</th><td>받으신 날부터 ${ANS_DAYS}일</td></tr></table>
+ <p class="t-cap">후기지수의 라벨과 순위는 이 제안의 수락 여부와 관계없이 후기로만 정해집니다. 참여 대비 구매 기록은 ${DEALS.some(o=>o.state==='done')?'지난 진행 건의 값을 함께 드립니다':'첫 진행이라 아직 없습니다'}.</p></div>`};
+const opsContact=d=>{const c=S.opsCon[d.id]||{},n=(c.sent||[]).length,ch=c.ch||'톡톡';
+ return `<div class="opsrow" style="margin-top:14px;align-items:center;flex-wrap:wrap"><span class="opsk" style="margin:0">연락</span>
+  <div class="dseg">${['톡톡','메일'].map(k=>`<button class="${ch===k?'on':''}" data-a="opsch:${d.id}:${k}">${k==='톡톡'?'브랜드스토어 문의':'입점 담당 메일'}</button>`).join('')}</div>
+  <span class="t-sub num">${n?c.sent.map((t,i)=>`${i+1}차 ${t} 보냄`).join(', ')+` → 답변 기한 ${opsDays(ANS_DAYS)}`:'아직 보내지 않았어요'}</span>
+  <span style="margin-left:auto;display:flex;gap:8px"><button class="tbtn" data-a="opsdoc:${d.id}">${S.opsDocOpen===d.id?'제안서 접기':'제안서 보기'}</button>
+   ${n<2?`<button class="tbtn opsgo" data-a="opssent:${d.id}">${n?'한 번 더 보냈어요':'보냈어요'}</button>`:`<button class="tbtn" data-a="opsnoans:${d.id}">답 없음으로 닫기</button>`}</span></div>
+  ${S.opsDocOpen===d.id?opsProposal(d):''}`};
+const opsContract=()=>`<div class="opsbar"><span class="t-sub">브랜드와 맺을 계약서의 초안이에요. 법률 검토 전이라 그대로 쓰면 안 돼요. 첫 성사 전에 전문가 확인을 받아요.</span></div>
+ <div class="opsdoc" style="margin-top:14px"><b>모아 사기 판매 협약서 (초안 · 2026-12-04)</b>
+ ${[['제1조 목적','후기지수(이하 ‘갑’)가 모은 구매 희망자에게 브랜드(이하 ‘을’)가 정한 기간 동안 합의한 가격으로 제품을 판매하는 일(이하 ‘모아 사기’)의 조건을 정한다.'],
+ ['제2조 대상과 가격','대상 제품, 판매 가격, 구매 기간, 준비 수량은 건마다 별지에 적는다. 판매 가격은 소비자가에서 20% 이상 할인한 가격이어야 하고, 최근 90일 동안 을이 판 가장 낮은 가격보다 높지 않아야 한다.'],
+ ['제3조 판매 방식','판매와 결제는 을의 판매 페이지에서 한다. 구매 기간에는 누구나 살 수 있다. 갑은 참여자에게 열림을 먼저 알린다.'],
+ ['제4조 판매 수량 확인','다음 중 건마다 합의한 방법으로 확인한다. ① 모아 사기 전용 쿠폰 코드의 사용 내역 ② 모아 사기 전용 상품의 판매 내역 ③ 구매 기간의 해당 제품 판매 내역(합의한 가격으로 팔린 수량). 을은 구매 기간이 끝난 뒤 7일 안에 내역 화면이나 파일을 갑에게 준다.'],
+ [`제5조 수수료`,`을은 모아 사기로 팔린 금액(취소 · 반품 제외, 부가세 포함 판매가 기준)의 ${FEE_RATE}%를 수수료로 갑에게 지급한다. 부가가치세는 따로 더한다.`],
+ ['제6조 정산','갑은 내역을 받은 뒤 세금계산서를 발행하고, 을은 발행일부터 14일 안에 지급한다. 구매 기간 뒤 반품 가능 기간에 취소된 건은 다음 정산에서 뺀다.'],
+ ['제7조 후기의 중립','갑이 보여 주는 후기지수 · 라벨 · 순위는 후기로만 정해지고, 이 협약의 체결 · 조건 · 수수료와 관계가 없다. 을은 이를 조건으로 요구하지 않는다. 진행 중 제품의 라벨이 ‘대체로 만족’에서 벗어나면 갑은 새 모집을 멈출 수 있다.'],
+ ['제8조 표시','갑은 모아 사기 화면에 을에게서 수수료를 받는다는 사실을 밝힌다. 을은 갑의 이름 · 후기지수 · 라벨을 광고에 쓰려면 갑의 서면 동의를 받는다.'],
+ ['제9조 책임','제품의 품질 · 배송 · 교환 · 환불 · 고객 응대는 을이 맡는다. 갑은 통신판매의 당사자가 아니다.'],
+ ['제10조 개인정보','갑은 참여자의 개인정보를 을에게 주지 않는다. 을에게 주는 것은 참여 인원 등 숫자뿐이다.'],
+ ['제11조 기간과 해지','이 협약은 맺은 날부터 1년이고, 어느 쪽이든 30일 전에 알리면 해지할 수 있다. 이미 열린 모아 사기는 구매 기간이 끝날 때까지 이 협약을 따른다.'],
+ ['별지','제품 · 소비자가 · 판매 가격 · 구매 기간 · 준비 수량 · 판매 수량 확인 방법 · 담당자 연락처']].map(([h,t])=>`<h4>${h}</h4><p>${t}</p>`).join('')}</div>`;
 function opsPropose(){const ds=DEALS.filter(d=>d.state==='proposing');if(!ds.length)return '<div class="t-sub" style="padding:30px 0">브랜드 답변을 기다리는 모아 사기가 없어요</div>';
  return ds.map(d=>{const x=dItem(d),r=dReached(d),pin=S.opsOffer[d.id]??r.p,v=offerVerdict(d,pin);return `<div class="opsbox" style="margin-top:14px">
   <div style="display:flex;align-items:center;gap:12px">${opsProd(x)}<span class="t-sub num" style="margin-left:auto">${nf(dCount(d))}명 · 모집 ${dU(d)?d.until+'에 마감':'마감 전(첫 단계 미달)'}</span></div>
@@ -2748,6 +2785,7 @@ function opsPropose(){const ds=DEALS.filter(d=>d.state==='proposing');if(!ds.len
     <div class="opsvd" data-vd="${d.id}">${opsVerdictHtml(d,pin)}</div></div>
    <div><div class="opsk">구매 기간</div><span class="opsin"><input type="number" min="1" max="30" value="${S.opsEndDays[d.id]??5}" data-ops="end:${d.id}">일</span><div class="t-cap">열면 그날부터 · D-day로 보여요</div></div></div>
   <div class="opsrow" style="margin-top:14px"><label class="opsf" style="flex:1">메모 <input class="opslink" style="flex:1;width:auto" type="text" placeholder="연락한 날 · 담당자 · 주고받은 이야기" value="${escA(S.opsMemo[x.brand]||'')}" data-ops="memo:${escA(x.brand)}" aria-label="${escA(x.brand)} 메모"></label></div>
+  ${opsContact(d)}
   <div class="opsrow"><span class="t-cap">판단 기준 — 20% 미만 · 90일 최저가보다 비싸면 거절 · 제안 단계에서 한 단계(5%p) 이내면 열기 · 그 밖은 다시 협상</span>
    <span style="margin-left:auto;display:flex;gap:8px"><button class="tbtn" data-a="opsreject:${d.id}">거절됨 (성사 안 됨)</button><button class="tbtn opsgo" data-a="opsgoopen:${d.id}" data-oo="${d.id}" ${v==='open'?'':'aria-disabled="true"'}>이 가격으로 열기</button></span></div></div>`}).join('')}
 
@@ -2875,7 +2913,7 @@ const opsPage=()=>`<div class="opshead"><div class="wrap opshw"><b>후기지수 
  <div class="wrap opslay" style="padding-bottom:80px"><aside class="opsside">
   <div class="opsk">리뷰 운영</div><nav class="opsrv">${OPS_REV.map(x=>opsNavBtn(x,opsRevCount(x[0]))).join('')}</nav>
   <div class="opsk" style="margin-top:22px">모아 사기</div><nav class="opsrv">${opsNavBtn(['mstat','현황'])}</nav><nav class="opsnav">${OPS_TABS.map(x=>opsNavBtn(x,opsCount(x[0]))).join('')}</nav></aside>
- <div><div class="opsmain">${{todo:opsTodo,prods:opsProds,check:opsChk,reqs:opsReqTab,stats:opsStats,mstat:opsMstat,cand:opsCand,gather:opsGather,propose:opsPropose,open:opsOpen,past:opsPast}[S.opsTab]()}</div>
+ <div><div class="opsmain">${{todo:opsTodo,prods:opsProds,check:opsChk,reqs:opsReqTab,stats:opsStats,mstat:opsMstat,cand:opsCand,gather:opsGather,propose:opsPropose,open:opsOpen,past:opsPast,contract:opsContract}[S.opsTab]()}</div>
  <div class="foot" style="padding-left:0"><div class="t-cap">프로토타입 안내: 콘솔에서 바꾼 내용은 이 화면을 닫기 전까지 소비자 화면에 그대로 반영돼요. 콘솔의 찜 수 · 90일 최저가 · 수집 현황 · 지표는 가상이에요.</div></div></div></div>`;
 
 
@@ -3006,6 +3044,10 @@ document.addEventListener('click',e=>{
    const id='d'+(DEALS.length+1+Math.floor(Math.random()*900));DEALS.push({id,pid:v,at:0,low90:c.low90,n:0,state:'gathering',until:opsDays(dr.days),tierN:N.slice(),...(labOf(x)==='의견 갈림'?{byReq:reqN(x)}:{})});
    S.opsOpen=null;S.keepTop=1;draw();say(`‘${x.name}’ 모아 사기를 열었어요 — 모아 사기 탭에 바로 보여요`);break}
   case'opsclose':{const d=dealOf(v);if(dReached(d)){d.state='proposing';say('마감했어요. 브랜드 답변 칸으로 옮겼어요')}else{d.state='failed';d.why='모집 마감까지 첫 단계 인원이 모이지 않았어요';say('첫 단계에 못 미쳐 성사 안 됨으로 마감했어요')}S.keepTop=1;draw();break}
+  case'opsch':{const [id,k]=v.split(':');(S.opsCon[id]=S.opsCon[id]||{}).ch=k;S.keepTop=1;draw();break}
+  case'opsdoc':S.opsDocOpen=S.opsDocOpen===v?null:v;S.keepTop=1;draw();break;
+  case'opssent':{const c=S.opsCon[v]=S.opsCon[v]||{};(c.sent=c.sent||[]).push(opsDays(0));S.keepTop=1;draw();say(`보낸 날을 기록했어요. 답변 기한은 ${opsDays(ANS_DAYS)}이에요`);break}
+  case'opsnoans':{const d=dealOf(v);d.state='failed';d.why='브랜드의 답이 없었어요';S.keepTop=1;draw();say('성사 안 됨으로 기록했어요. 참여자에게 알림이 가요');break}
   case'opsreject':{const d=dealOf(v);d.state='failed';d.why='브랜드가 제안을 받지 않았어요';S.keepTop=1;draw();say('성사 안 됨으로 기록했어요. 참여자에게 알림이 가요');break}
   case'opsgoopen':{const d=dealOf(v),pin=S.opsOffer[v]??dReached(d).p;if(offerVerdict(d,pin)!=='open'){say('이 가격은 바로 열 수 없어요 — 다시 협상하거나 거절해 주세요');break}
    if(pin!==dReached(d).p)d.offer=pin;d.state='open';d.saleEnd=Date.now()+(S.opsEndDays[v]??5)*864e5;S.keepTop=1;draw();say(`${won(pin)}으로 열었어요. 참여자에게 먼저 알림이 가요`);break}
