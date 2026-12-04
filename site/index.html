@@ -1152,7 +1152,7 @@ const validateAll=()=>[...P.flatMap(p=>validate(p).map(e=>p.id+': '+e)),...MINIS
 const PCW=1024; // 이 폭 이상이면 PC 화면
 const S={pid:'f1',month:false,fav:{},cmp:{},sheet:null,toast:null,view:window.innerWidth>=PCW?'pc':'mo',mega:null,act:null,crowXs:{},spyHold:0,
  screen:'home',favSeg:'fav',bdom:null,bsub:null,bsort:'default',bf:{good:false,pmin:null,pmax:null},opsTab:'todo',opsDone:{},opsSold:{},opsMemo:{},opsGroup:'brand',opsEx:false,opsBig:{},opsOpen:null,opsDraft:{},opsOffer:{},opsEndDays:{},opsLink:{},moaOn:true,moaSeg:'live',moaDom:'전체',mcat:{dom:null,mid:null,sub:null},mf:{states:['gathering','talking','open'],pmin:null,pmax:null,off:0,soon:false,brands:[],mine:false},msort:'hot',   /* mf 초기값은 MF0() 와 같게 — 상태를 만들 때는 MF0 가 아직 정의 전 */
- joins:{},moaNext:{},did:null,mPrev:null,pendJoin:null,dPrev:null,readNoti:{},nPrev:null,brand:null,follow:{},bPrev:null,storyK:null,goAfter:null,user:null,notiPref:{price:true,month:true,label:true,req:true},q:'',sqDone:false,recentQ:[],sOpen:false,requested:{},sPrev:null,focusSearch:false,hdom:'뷰티',hdomSet:false,pOff:false,entry:null,hrank:null,recent:[],phI:0,moaReq:{},heroN:Math.floor(Math.random()*12),heroN0:0,cdom:'뷰티',cq:'',recentSubs:[],prev:null,catFocus:null,crTop:null,lsub:'프라이팬',lsort:'default',csub:'프라이팬',cpair:[],cdiff:true,lastSub:null,protoOpen:false,f:{good:false,pmin:null,pmax:null,brands:[]}};
+ joins:{},moaNext:{},did:null,mPrev:null,pendJoin:null,dPrev:null,readNoti:{},nPrev:null,brand:null,follow:{},bPrev:null,storyK:null,goAfter:null,user:null,notiPref:{price:true,month:true,label:true,req:true},q:'',sqDone:false,recentQ:[],sOpen:false,requested:{},sPrev:null,focusSearch:false,hdom:'뷰티',hdomSet:false,pOff:false,entry:null,hrank:null,recent:[],phI:0,moaReq:{},hmDom:'전체',heroN:Math.floor(Math.random()*12),heroN0:0,cdom:'뷰티',cq:'',recentSubs:[],prev:null,catFocus:null,crTop:null,lsub:'프라이팬',lsort:'default',csub:'프라이팬',cpair:[],cdiff:true,lastSub:null,protoOpen:false,f:{good:false,pmin:null,pmax:null,brands:[]}};
 S.heroN0=S.heroN;
 let toastT=0;
 // 안내가 뜨고 사라질 때 화면 전체를 다시 그리지 않고 안내 칸만 고침
@@ -1453,9 +1453,10 @@ const pcPage=p=>pcProto()+pcGnb(p)+`<div class="wrap">
  <div class="pmain">${pcLeft(p)}
   <main class="pright">${chipBar(p)}
    <div class="cgrid">${p.cats.filter(c=>c.m>0).map(c=>catBlock(p,c)).join('')}</div>
-   ${pcTable(p)}${pcExp(p)}
+   ${pcExp(p)}
    <button class="rowbtn" data-a="sheet:cons" style="margin-top:28px;border-top:1px solid var(--line)"><span style="display:flex;align-items:center;gap:10px">${mk('-')}<span class="t-body" style="font-weight:700">아쉽다는 이야기만 모아보기</span></span>
     <span class="t-sub num" style="display:flex;align-items:center;gap:2px">${consAll(p).length}가지 ${ic('chev',16,'var(--meta)',2)}</span></button>
+   ${pcTable(p)}
    ${pcHow(p)}${siblings(p).replace('<div class="pad" style="display:flex','<div style="display:flex')}
    <!-- 공구 자리: 기능 스위치 FEATURE.deal 이 켜지면 이 위치에 붙입니다 (지금은 꺼 둠) -->
    ${footer(p)}</main></div></div>`+pcTray(p);
@@ -2648,13 +2649,19 @@ const dealParts=(d,pc)=>{const x=dItem(d),st=dStatus(d),L=labOf(x);
  return {head,lad,rev,how,related,x}};
 
 /* 홈의 모아 사기 소개 — 첫 화면 아래 별도 칸 */
-const homeMoa=pc=>{if(!S.moaOn)return '';const g=DEALS.filter(d=>d.state==='gathering'&&!dPaused(d)),xs=g.slice().sort(msortF.near).slice(0,pc?4:3);
+// 홈의 모아 사기 칸 — 대분류별로 골라 보고, 새로고침하면 다른 제품이 나옴. 지금 살 수 있는 것이 먼저 (2026-12-04)
+// 2-8: 홈에서 모아 사기는 이 칸 하나뿐이고, 리뷰 섹션의 순서 · 맞춤에는 영향을 주지 않음
+const hmLive=()=>DEALS.filter(d=>canBuy(d)||(d.state==='gathering'&&!dPaused(d)));
+const homeMoa=pc=>{if(!S.moaOn)return '';const all=hmLive(),doms=Object.keys(TAX).filter(d=>all.some(x=>dItem(x).dom===d));
+ const dom=doms.includes(S.hmDom)?S.hmDom:'전체',inDom=all.filter(d=>dom==='전체'||dItem(d).dom===dom);
+ const xs=inDom.slice().sort((a,b)=>(canBuy(b)-canBuy(a))||rnd('hm:'+a.id)-rnd('hm:'+b.id)).slice(0,pc?4:4),buy=all.filter(canBuy).length;
  return `<section class="${pc?'':'hsec'} hmoa ${pc?'pc':''}"><div class="${pc?'':'pad'}"><div class="hmh"><div><div class="t-cap" style="color:var(--brand);font-weight:700">모아 사기</div>
-  <div class="t-h" style="margin-top:2px">사려는 사람이 모이면, 후기지수가 브랜드와 가격을 이야기해요</div>
-  <div class="t-sub" style="margin-top:4px">진짜 후기에서 ‘대체로 만족’인 제품만 열어요. 모일수록 할인이 커지고, 지금 <b class="num" style="color:var(--ink)">${g.length}개</b> 제품에 사람을 모으는 중이에요.</div></div>
-  ${pc?`<button class="tbtn" style="background:var(--brand);color:#fff;border-color:var(--brand);flex-shrink:0" data-a="moa">모아 사기 보러 가기</button>`:''}</div>
+  <div class="t-h" style="margin-top:2px">좋은 후기를 받은 제품, 모여서 더 싸게</div>
+  <div class="t-sub" style="margin-top:4px">진짜 후기에서 ‘대체로 만족’인 제품에 사람을 모아요. 모일수록 할인이 커져요. 지금 <b class="num" style="color:var(--ink)">${all.length-buy}개</b>를 모으는 중이고${buy?`, <b class="num" style="color:var(--ink)">${buy}개</b>는 바로 살 수 있어요`:''}.</div></div>
+  ${pc?`<button class="tbtn" style="background:var(--brand);color:#fff;border-color:var(--brand);flex-shrink:0" data-a="moa">모아 사기 전체 보기</button>`:''}</div>
+  <div class="fchips" style="margin-top:12px">${['전체',...doms].map(d=>`<button class="chip ${d===dom?'on':''}" data-a="hmdom:${d}">${d}</button>`).join('')}</div>
   <div class="mgrid2 ${pc?'four':''}" style="margin-top:10px">${xs.map(mcard).join('')}</div>
-  ${pc?'':`<button class="main" style="width:100%;height:50px;margin-top:12px" data-a="moa">모아 사기 보러 가기</button>`}</div></section>`};
+  ${pc?'':`<button class="main" style="width:100%;height:50px;margin-top:12px" data-a="moa">모아 사기 전체 보기</button>`}</div></section>`};
 /* 창 */
 const moaHowSheet=()=>`<div class="pad"><div class="t-h">어떻게 진행되나요</div>
  ${[['‘참여하기’만 누르세요','가격은 고르지 않아요. 참여해도 꼭 사야 하는 건 아니에요.'],['사람이 많이 모일수록 할인이 커져요','100명 20% · 200명 25% · 300명 30% · 500명 35% · 800명 40%처럼, 모인 인원에 맞는 ‘제안가’가 정해져요.'],['모집이 끝나면 후기지수가 브랜드에 제안해요','첫 단계를 넘은 제품만 제안해요. 20% 미만이나 세일 때보다 비싼 가격은 후기지수가 받지 않아요.'],['열리면 누구나 살 수 있어요','참여하신 분께는 열리자마자 먼저 알려드려요. 브랜드가 다른 가격을 내면 후기지수가 판단해 열고, 바뀐 가격은 그대로 밝혀요. 구매 기간 동안 브랜드 페이지에서 사요.']]
@@ -3075,6 +3082,7 @@ document.addEventListener('click',e=>{
    if(el.closest('.pfp'))Object.assign(S,{fav:{},recent:[],recentSubs:[],cmp:{},lastSub:null,entry:null,hdomSet:false,hrank:null,pOff:false});S.screen='home';S.sheet=null;S.mega=null;S.crowXs={};S.resetTop=1;draw();break;
   case'moareq':{const x=itemOf(v),L=labOf(x);if(S.moaReq[v]){delete S.moaReq[v];S.keepTop=1;draw();say('모아 사기 요청을 취소했어요');break}
    S.moaReq[v]=true;S.keepTop=1;draw();say(L==='의견 갈림'?`요청을 기록했어요. 지금은 의견이 갈려서 열지 않아요. 요청이 ${REQ_MIN}명 모이거나 ‘대체로 만족’이 되면 알려드려요.`:L==='대체로 불만'?'요청을 기록했어요. 지금은 아쉽다는 후기가 많아 열지 않아요. ‘대체로 만족’이 되면 알려드려요.':'요청을 기록했어요. 후기가 더 모여 ‘대체로 만족’이 되면 알려드려요.');break}
+  case'hmdom':S.hmDom=v;S.keepTop=1;draw();break;
   case'heronext':S.heroN++;S.keepTop=1;draw();break;
   case'hdom':S.hdom=v;S.hdomSet=true;S.hrank=null;S.keepTop=1;draw();break;
   case'poff':S.pOff=!S.pOff;S.keepTop=1;draw();say(S.pOff?'맞춤을 껐어요. 모든 분께 같은 기준으로 보여드려요':'맞춤을 켰어요');break;
