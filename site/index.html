@@ -1152,7 +1152,7 @@ const validateAll=()=>[...P.flatMap(p=>validate(p).map(e=>p.id+': '+e)),...MINIS
 const PCW=1024; // 이 폭 이상이면 PC 화면
 const S={pid:'f1',month:false,fav:{},cmp:{},sheet:null,toast:null,view:window.innerWidth>=PCW?'pc':'mo',mega:null,act:null,crowXs:{},spyHold:0,
  screen:'home',favSeg:'fav',bdom:null,bsub:null,bsort:'default',bf:{good:false,pmin:null,pmax:null},opsTab:'todo',opsDone:{},opsSold:{},opsMemo:{},opsGroup:'brand',opsEx:false,opsBig:{},opsOpen:null,opsDraft:{},opsOffer:{},opsEndDays:{},opsLink:{},moaOn:true,moaSeg:'live',moaDom:'전체',mcat:{dom:null,mid:null,sub:null},mf:{states:['gathering','talking','open'],pmin:null,pmax:null,off:0,soon:false,brands:[],mine:false},msort:'hot',   /* mf 초기값은 MF0() 와 같게 — 상태를 만들 때는 MF0 가 아직 정의 전 */
- joins:{},moaNext:{},did:null,mPrev:null,pendJoin:null,dPrev:null,readNoti:{},nPrev:null,brand:null,follow:{},bPrev:null,storyK:null,goAfter:null,user:null,notiPref:{price:true,month:true,label:true,req:true},q:'',sqDone:false,recentQ:[],sOpen:false,requested:{},sPrev:null,focusSearch:false,hdom:'뷰티',hdomSet:false,pOff:false,entry:null,hrank:null,recent:[],phI:0,heroN:Math.floor(Math.random()*12),heroN0:0,cdom:'뷰티',cq:'',recentSubs:[],prev:null,catFocus:null,crTop:null,lsub:'프라이팬',lsort:'default',csub:'프라이팬',cpair:[],cdiff:true,lastSub:null,protoOpen:false,f:{good:false,pmin:null,pmax:null,brands:[]}};
+ joins:{},moaNext:{},did:null,mPrev:null,pendJoin:null,dPrev:null,readNoti:{},nPrev:null,brand:null,follow:{},bPrev:null,storyK:null,goAfter:null,user:null,notiPref:{price:true,month:true,label:true,req:true},q:'',sqDone:false,recentQ:[],sOpen:false,requested:{},sPrev:null,focusSearch:false,hdom:'뷰티',hdomSet:false,pOff:false,entry:null,hrank:null,recent:[],phI:0,moaReq:{},heroN:Math.floor(Math.random()*12),heroN0:0,cdom:'뷰티',cq:'',recentSubs:[],prev:null,catFocus:null,crTop:null,lsub:'프라이팬',lsort:'default',csub:'프라이팬',cpair:[],cdiff:true,lastSub:null,protoOpen:false,f:{good:false,pmin:null,pmax:null,brands:[]}};
 S.heroN0=S.heroN;
 let toastT=0;
 // 안내가 뜨고 사라질 때 화면 전체를 다시 그리지 않고 안내 칸만 고침
@@ -1310,7 +1310,9 @@ const siblings=p=>{const items=sortItems(allIn(p.sub).filter(x=>x.id!==p.id),'de
   ${x.vol?`<div class="t-cap num">${unitPrice(x)}</div>`:''}</button>`).join('')}</div></section>`};
 
 // 리뷰 상세 → 모아 사기는 맨 아래 한 줄뿐 (CLAUDE.md 2-8). 열린 제품만 · 탭이 켜져 있을 때만
-const moaLine=p=>{const d=activeDealFor(p.id);if(!d)return '';const t=d.state==='gathering'?'이 제품, 모아 사기에서 사람을 모으는 중이에요':d.state==='proposing'?'이 제품, 모아 사기에서 브랜드와 이야기하는 중이에요':`이 제품, 모아 사기에서 ${won(dDealPrice(d))}에 열렸어요`;   // 리뷰 화면이라 D-day는 넣지 않음
+const moaLine=p=>{const d=activeDealFor(p.id);
+ if(!d)return S.moaOn?`<button class="moaline" data-a="moareq:${p.id}" aria-pressed="${!!S.moaReq[p.id]}">${ic('moa',18,'var(--brand)')}<span style="flex:1;text-align:left">${S.moaReq[p.id]?'모아 사기를 요청했어요':'이 제품 모아 사기 요청하기'}</span><span class="t-cap">${S.moaReq[p.id]?'취소':''}</span></button>`:'';
+ const t=d.state==='gathering'?'이 제품, 모아 사기에서 사람을 모으는 중이에요':d.state==='proposing'?'이 제품, 모아 사기에서 브랜드와 이야기하는 중이에요':`이 제품, 모아 사기에서 ${won(dDealPrice(d))}에 열렸어요`;   // 리뷰 화면이라 D-day는 넣지 않음
  return `<button class="moaline" data-a="deal:${d.id}">${ic('moa',18,'var(--brand)')}<span style="flex:1;text-align:left">${t}</span>${ic('chev',16,'var(--brand)',2.2)}</button>`};
 const SAFETY='안전 인증(KC) 여부는 후기지수가 확인하지 않아요. 제품 페이지의 인증 정보를 함께 확인해 주세요.';
 const footer=p=>`${moaLine(p)}<div class="foot">
@@ -2440,7 +2442,7 @@ const activeDealFor=pid=>S.moaOn?DEALS.find(d=>d.pid===pid&&(['gathering','propo
 // 상태 문구 — ① 지금 무슨 일이 · ② 내가 하면 어떻게
 function dStatus(d){const p=dDealPrice(d),c=dCount(d),j=myJoin(d),pp=dPropPrice(d);
  if(dPaused(d))return {one:'새 모집을 잠시 멈췄어요',two:'진짜 후기의 결과가 바뀌어서예요. 다시 ‘대체로 만족’이 되면 알려드려요.'};
- if(d.state==='gathering')return {one:'사람을 모으는 중이에요',two:j?`참여 중이에요. ${d.until}까지 모은 뒤 후기지수가 브랜드에 제안해요. 열리면 먼저 알려드려요.`:`${d.until}까지 모은 뒤 후기지수가 브랜드에 제안해요. 참여해도 꼭 사야 하는 건 아니에요.`};
+ if(d.state==='gathering')return {one:'사람을 모으는 중이에요',two:(d.byReq?`‘의견 갈림’ 제품이지만 ${nf(d.byReq)}명이 요청해서 열었어요. `:'')+(j?`참여 중이에요. ${d.until}까지 모은 뒤 후기지수가 브랜드에 제안해요. 성사되지 않을 수도 있어요. 열리면 먼저 알려드려요.`:`${d.until}까지 모은 뒤 후기지수가 브랜드에 제안해요. 성사되지 않을 수도 있어요. 참여해도 꼭 사야 하는 건 아니에요.`)};
  if(d.state==='proposing')return {one:`${c}명이 모여 ${offOf(d,p)}% 단계로 브랜드에 제안했어요`,two:j?'열리면 먼저 알려드려요.':'열리면 누구나 살 수 있어요. 열림 알림은 참여하신 분께 먼저 가요.'};
  const diff=d.offer&&d.offer!==pp?`후기지수는 ${won(pp)}(${offOf(d,pp)}%)${J(won(pp),'을','를')} 제안했고, 브랜드가 ${won(d.offer)}${J(won(d.offer),'을','를')} 제시했어요.`:'후기지수가 제안한 가격 그대로 열렸어요.';
  if(d.state==='open')return canBuy(d)?{one:`${won(p)}에 열렸어요 (${offOf(d,p)}% 할인)`,two:`${diff} ${endText(d)}까지 누구나 살 수 있어요. 수량이 다 팔리면 일찍 끝날 수 있어요.`}
@@ -2460,7 +2462,7 @@ const msortF={end:(a,b)=>endKey(a)-endKey(b),hot:(a,b)=>dCount(b)-dCount(a),near
 const FEE='모아 사기로 후기지수는 브랜드에서 수수료를 받아요. 결제는 브랜드 페이지에서 해요.';
 const dealOf=id=>DEALS.find(d=>d.id===id);
 const dItem=d=>itemOf(d.pid);
-const dPaused=d=>d.state==='gathering'&&labOf(dItem(d))!=='대체로 만족';   // 2-8: 라벨이 바뀌면 새 모집 멈춤
+const dPaused=d=>{const L=labOf(dItem(d));return d.state==='gathering'&&!(L==='대체로 만족'||(d.byReq&&L==='의견 갈림'))};   // 2-8: 라벨이 바뀌면 새 모집 멈춤
 const MF0=()=>({states:['gathering','talking','open'],pmin:null,pmax:null,off:0,soon:false,brands:[],mine:false});
 const mfN=()=>{const f=S.mf;return (f.states.join()!=='gathering,talking,open'?1:0)+(f.pmin!=null||f.pmax!=null?1:0)+(f.off?1:0)+(f.soon?1:0)+f.brands.length+(f.mine?1:0)};
 const mList=()=>DEALS.filter(d=>mfOk(d)&&mcatOk(d)).sort(msortF[S.msort]);
@@ -2506,7 +2508,7 @@ const moaBody=()=>{if(S.moaSeg==='mine')return `<div class="scr" id="scr"><div c
   <button class="tbtn" data-a="sheet:mfilter" style="flex-shrink:0;${mfN()?'color:var(--brand);border-color:var(--brand)':''}">필터${mfN()?` <b class="num">${mfN()}</b>`:''}</button></div></div>
  <div class="pad"><div class="t-cap num" style="display:flex;align-items:center;gap:8px;min-height:32px">${mcatName()} ${xs.length}개${mfN()?` <button class="plink" data-a="mreset">조건 풀기</button>`:''}</div>
   ${xs.length?`<div class="mgrid2">${xs.map(mcard).join('')}</div>`:mEmpty()}</div>
- <div class="foot"><div class="t-cap">${FEE}</div><div class="t-cap" style="margin-top:6px">프로토타입 안내: 모아 사기 제품과 숫자는 모두 가상이에요</div></div></div>`};
+ <div class="foot"><div class="t-cap">찾는 제품이 없으면 그 제품의 후기 화면 맨 아래에서 모아 사기를 요청할 수 있어요. <button class="plink" data-a="search">제품 찾기</button></div><div class="t-cap" style="margin-top:6px">${FEE}</div><div class="t-cap" style="margin-top:6px">프로토타입 안내: 실제 프라이팬을 뺀 제품과 참여 인원은 가상이에요</div></div></div>`};
 const dealTop=()=>`<div class="top"><button class="ib" data-a="dealback" aria-label="뒤로">${ic('back',22,'var(--ink)')}</button>
  <div style="flex:1;font-size:17px;font-weight:700;letter-spacing:-.02em">모아 사기</div><button class="ib" data-a="say:링크를 복사했어요" aria-label="공유">${ic('share',21,'var(--ink)')}</button></div>`;
 const dealBody=()=>{const d=dealOf(S.did),q=dealParts(d,false);return `<div class="scr" id="scr"><div class="pad" style="padding-top:12px">${q.head}${q.lad}${q.rev}${q.how}${q.related}</div>
@@ -2523,7 +2525,7 @@ const pcMoa=()=>{const xs=mList();return pcProto()+pcGnb({sub:null,mid:null})+`<
   <main style="min-width:0"><div class="sortrow" style="margin-top:0"><span class="t-sub num">${mcatName()} ${xs.length}개</span>
    <select class="lsel" data-change="msort" style="margin-left:auto" aria-label="정렬">${MSORTS.map(([k,t])=>`<option value="${k}" ${S.msort===k?'selected':''}>${t}</option>`).join('')}</select></div>
    ${xs.length?`<div class="mgrid4">${xs.map(mcard).join('')}</div>`:mEmpty()}</main></div>`}
- <div class="foot"><div class="t-cap">${FEE}</div><div class="t-cap" style="margin-top:6px">프로토타입 안내: 모아 사기 제품과 숫자는 모두 가상이에요</div></div></div>`};
+ <div class="foot"><div class="t-cap">찾는 제품이 없으면 그 제품의 후기 화면 맨 아래에서 모아 사기를 요청할 수 있어요. <button class="plink" data-a="search">제품 찾기</button></div><div class="t-cap" style="margin-top:6px">${FEE}</div><div class="t-cap" style="margin-top:6px">프로토타입 안내: 실제 프라이팬을 뺀 제품과 참여 인원은 가상이에요</div></div></div>`};
 const pcDeal=()=>{const d=dealOf(S.did),q=dealParts(d,true);return pcProto()+pcGnb({sub:null,mid:null})+`<div class="wrap" style="padding-bottom:100px">
  <div class="pcrumb"><button data-a="moa" style="color:var(--meta)">모아 사기</button><span aria-hidden="true">›</span><span>${midOf(q.x.sub).mid}</span><span aria-hidden="true">›</span><b>${q.x.brand} ${q.x.name}</b></div>
  <div class="dgrid"><div>${q.head}${q.lad}<div style="margin-top:16px;max-width:460px">${dealBottom(d)}</div></div><div>${q.rev}${q.how}</div></div>
@@ -2608,8 +2610,9 @@ function dStatusBox(d){const c=dCount(d),j=myJoin(d),pp=dPropPrice(d),p=dDealPri
  let title,tag='',rows=[],note='',tone='';
  if(dPaused(d)){title='새 모집을 잠시 멈췄어요';tone='mute';note='진짜 후기의 결과가 바뀌어서예요. 다시 ‘대체로 만족’이 되면 알려드려요.'}
  else if(d.state==='gathering'){title='사람을 모으는 중이에요';tag=j?'참여 중':'';
-  rows=[row('모집 마감',`${d.until}까지`),row('지금 인원',`<span><b class="num">${nf(c)}명</b>${r?` · ${r.off}% 단계 도달`:''}</span>`),row(nx?'다음 단계':'단계',nx?`<span>${nx.off}%까지 <b class="num">${nx.need-c}명</b> 남음</span>`:'마지막 단계까지 모였어요')];
-  note=j?'열리면 참여하신 분께 먼저 알려드려요.':'참여해도 꼭 사야 하는 건 아니에요. 열리면 누구나 살 수 있어요.'}
+  rows=[row('모집 마감',`${d.until}까지`),row('지금 인원',`<span><b class="num">${nf(c)}명</b>${r?` · ${r.off}% 단계 도달`:''}</span>`),row(nx?'다음 단계':'단계',nx?`<span>${nx.off}%까지 <b class="num">${nx.need-c}명</b> 남음</span>`:'마지막 단계까지 모였어요'),
+   ...(d.byReq?[row('연 까닭',`<span><b class="num">${nf(d.byReq)}명</b>이 요청해서 열었어요 (지금 라벨 ‘${labOf(dItem(d))}’)</span>`)]:[])];
+  note='모이면 후기지수가 브랜드에 제안해요. 성사되지 않을 수도 있어요. '+(j?'열리면 참여하신 분께 먼저 알려드려요.':'참여해도 꼭 사야 하는 건 아니에요.')}
  else if(d.state==='proposing'){title='브랜드에 제안했어요';tag=j?'참여 중':'';
   rows=[row('모인 인원',`<b class="num">${nf(c)}명</b>`),row('제안 가격',pr('제안가',pp))];note=j?'열리면 먼저 알려드려요.':'열리면 누구나 살 수 있어요. 열림 알림은 참여하신 분께 먼저 가요.'}
  else if(d.state==='open'||d.state==='done'){const live=canBuy(d);title=live?`${won(p)}에 열렸어요`:`${won(p)}에 열렸던 모아 사기예요`;tag=`${offOf(d,p)}% 할인`;tone=live?'':'mute';
@@ -2665,22 +2668,27 @@ const moaHowSheet=()=>`<div class="pad"><div class="t-h">어떻게 진행되나�
 // 후보 판단에 쓰는 값 (가상) — 실제로는 찜 수는 서비스 데이터, 90일 최저가는 주간 가격 기록
 const opsJjim=x=>20+hashS('jj'+x.id)%380;
 const opsLow90=x=>{const d=DEALS.find(o=>o.pid===x.id);return d?d.low90:Math.floor(x.price*(.86+(hashS('lw'+x.id)%10)/100)/100)*100};
-const OPS_MIN_N=100,OPS_MIN_JJ=50;   // 수요 기준 (처음 값): 모은 후기 100건 · 찜 50명
+const REQ_MIN=100;   // 「의견 갈림」 제품을 운영자가 열 수 있는 최소 요청 수 (2026-12-04 대표 결정)
+// 모아 사기 요청 수 (가상) — 실제 제품은 꾸며 낸 숫자를 붙이지 않고 내 요청만 셈
+const reqN=x=>(x.real||labOf(x)==='대체로 만족'?0:hashS('rq'+x.id)%260)+(S.moaReq[x.id]?1:0);
 // 후보 기준 — 자동으로 거르는 것 · 대기업은 운영자가 판단
 function opsCheck(x){const low90=opsLow90(x),tmp={pid:x.id,low90},tiers=tiersOf(tmp),r=[];
- r.push(['대체로 만족',labOf(x)==='대체로 만족']);
+ const L=labOf(x);
+ r.push([L==='의견 갈림'?`요청 ${REQ_MIN}명 미만`:L,L==='대체로 만족'||(L==='의견 갈림'&&reqN(x)>=REQ_MIN)]);   // 통과 못 하면 이 이름이 까닭으로 보임
  r.push(['1.5만~30만 원',x.price>=15000&&x.price<=300000]);
  r.push(['가격 여지',tiers.length>=2]);
- r.push([`수요 (후기 ${OPS_MIN_N}+ · 찜 ${OPS_MIN_JJ}+)`,x.n>=OPS_MIN_N&&opsJjim(x)>=OPS_MIN_JJ]);
- r.push(['대기업 아님 (운영자)',!S.opsBig[x.brand]]);
  return {checks:r,ok:r.every(c=>c[1]),tiers,low90}}
-const opsCands=()=>ALL().filter(x=>!x.real&&!DEALS.some(d=>d.pid===x.id));   // 실제 브랜드는 모아 사기 후보에 올리지 않음
-const OPS_TABS=[['cand','후보'],['gather','모으는 중'],['propose','브랜드 답변'],['open','열림'],['past','지난']];
+const opsCands=()=>ALL().filter(x=>!DEALS.some(d=>d.pid===x.id));   // 「대체로 만족」은 자동 등록되므로 여기 남는 건 요청으로만 열 수 있는 제품
+const OPS_TABS=[['cand','요청'],['gather','모으는 중'],['propose','브랜드 답변'],['open','열림'],['past','지난']];
 const opsCount=k=>k==='cand'?opsCands().filter(x=>opsCheck(x).ok).length:k==='gather'?DEALS.filter(d=>d.state==='gathering').length:k==='propose'?DEALS.filter(d=>d.state==='proposing').length:k==='open'?DEALS.filter(canBuy).length:DEALS.filter(d=>dSt(d)==='past').length;
 const opsProd=x=>`<button class="opsp" data-a="${x.full?'pick:'+x.id:'say:프로토타입에서는 샘플 '+P.length+'개만 상세가 있어요'}">${thumb(x,40,40)}<span><span class="t-cap" style="color:var(--sub)">${x.brand}</span><b>${x.name}</b></span></button>`;
 const opsLab=x=>{const L=labOf(x);return `<span class="opsl" style="color:${LCOL(L)}"><span class="dot" style="background:${LDOT(L)}"></span>${L}</span>`};
 const opsVd={open:['열어도 됨','ok'],review:['다시 협상','opsrev'],reject:['거절','no']};   // 'mid' 는 홈 중분류 버튼(.mid)과 겹쳐 쓰지 않음
 const opsDays=n=>{const t=new Date(Date.now()+n*864e5);return `${t.getMonth()+1}월 ${t.getDate()}일`};
+// 자동 등록 (2026-12-04 대표 결정): 「대체로 만족」 + 표본 충분한 제품은 사람이 고르지 않고 모두 「모으는 중」에 — 대기업 포함
+// 실제 제품(프라이팬)은 참여 인원을 꾸며 내지 않고 0명에서 시작
+ALL().filter(x=>labOf(x)==='대체로 만족'&&!DEALS.some(d=>d.pid===x.id)).forEach(x=>{const low90=opsLow90(x);
+ if(tiersOf({pid:x.id,low90}).length)DEALS.push({id:'a-'+x.id,pid:x.id,at:0,low90,n:x.real?0:hashS('au'+x.id)%90,state:'gathering',until:opsDays(30),auto:1})});
 
 /* ① 후보 */
 function opsCand(){const xs=opsCands(),key=S.opsGroup==='brand'?(x=>x.brand):(x=>x.sub);
@@ -2688,15 +2696,15 @@ function opsCand(){const xs=opsCands(),key=S.opsGroup==='brand'?(x=>x.brand):(x=
  const exN=xs.filter(x=>!opsCheck(x).ok).length;
  return `<div class="opsbar"><div class="dseg">${[['brand','브랜드별'],['sub','카테고리별']].map(([k,t])=>`<button class="${S.opsGroup===k?'on':''}" data-a="opsgroup:${k}">${t}</button>`).join('')}</div>
   <button class="ck" style="width:auto" data-a="opsex" aria-pressed="${S.opsEx}"><span class="box ${S.opsEx?'on':''}">${S.opsEx?ic('check',14,'#fff',3):''}</span>기준에 안 맞는 제품도 보기 <span class="num" style="color:var(--tiny)">${exN}</span></button>
-  <span class="t-sub" style="margin-left:auto">자동 기준을 통과한 제품만 후보예요. 열지 말지는 운영자가 정해요.</span></div>
- ${groups.length?`<div class="opsw" style="margin-top:14px"><table class="opst"><thead><tr><th>제품</th><th>후기지수</th><th class="r">소비자가</th><th class="r">90일 최저가</th><th>열 수 있는 단계</th><th class="r">모은 후기</th><th class="r">찜</th><th>기준</th><th></th></tr></thead><tbody>
+  <span class="t-sub" style="margin-left:auto">‘대체로 만족’ 제품은 자동으로 모으는 중이에요. 여기는 요청이 ${REQ_MIN}명 넘은 ‘의견 갈림’ 제품을 여는 곳이에요.</span></div>
+ ${groups.length?`<div class="opsw" style="margin-top:14px"><table class="opst"><thead><tr><th>제품</th><th>후기지수</th><th class="r">소비자가</th><th class="r">90일 최저가</th><th>열 수 있는 단계</th><th class="r">모은 후기</th><th class="r">요청</th><th>기준</th><th></th></tr></thead><tbody>
  ${groups.map(g=>{const gx=shown.filter(x=>key(x)===g),isB=S.opsGroup==='brand';return `<tr class="opsgr"><td colspan="9"><div class="opsgh"><b>${g}</b><span class="num t-cap">${gx.length}개</span>
-   ${isB?`<button class="ck" style="width:auto;margin-left:auto" data-a="opsbig:${escA(g)}" aria-pressed="${!!S.opsBig[g]}"><span class="box ${S.opsBig[g]?'on':''}">${S.opsBig[g]?ic('check',14,'#fff',3):''}</span>대기업 · 계열사로 표시</button>`:`<span class="t-cap" style="margin-left:auto">${midOf(g).dom} › ${midOf(g).mid}</span>`}</div></td></tr>
+   ${isB?'':`<span class="t-cap" style="margin-left:auto">${midOf(g).dom} › ${midOf(g).mid}</span>`}</div></td></tr>
   ${gx.map(x=>{const c=opsCheck(x),open=S.opsOpen===x.id,L=labOf(x);return `<tr class="${c.ok?'':'opsdim'}"><td>${opsProd(x)}</td><td><span class="opsl" style="color:${LCOL(L)}"><span class="dot" style="background:${LDOT(L)}"></span>${idxLab(x,L)}</span></td><td class="r num">${won(x.price)}</td><td class="r num">${won(c.low90)}</td>
-   <td class="num" style="white-space:nowrap">${c.tiers.length?`${c.tiers[0].off}~${c.tiers[c.tiers.length-1].off}% · ${c.tiers.length}단계`:'<span class="t-cap">없음</span>'}</td><td class="r num">${nf(x.n)}</td><td class="r num">${opsJjim(x)}</td>
+   <td class="num" style="white-space:nowrap">${c.tiers.length?`${c.tiers[0].off}~${c.tiers[c.tiers.length-1].off}% · ${c.tiers.length}단계`:'<span class="t-cap">없음</span>'}</td><td class="r num">${nf(x.n)}</td><td class="r num"><b>${nf(reqN(x))}</b>명</td>
    <td>${c.checks.filter(k=>!k[1]).map(k=>`<span class="opsx">${k[0]}</span>`).join('')||'<span class="opsok">모두 통과</span>'}</td>
    <td class="r">${c.ok?`<button class="tbtn" data-a="opsprep:${x.id}">${open?'접기':'열기 준비'}</button>`:''}</td></tr>
-   ${open?`<tr class="opsprep"><td colspan="9">${opsPrep(x,c)}</td></tr>`:''}`}).join('')}`}).join('')}</tbody></table></div>`:'<div class="t-sub" style="padding:30px 0">지금 후보가 없어요</div>'}`};
+   ${open?`<tr class="opsprep"><td colspan="9">${opsPrep(x,c)}</td></tr>`:''}`}).join('')}`}).join('')}</tbody></table></div>`:'<div class="t-sub" style="padding:30px 0">지금 열 수 있는 요청이 없어요</div>'}`};
 function opsPrep(x,c){const dr=S.opsDraft[x.id]||(S.opsDraft[x.id]={tierN:TIER_N0.slice(),days:14});const tmp={pid:x.id,low90:c.low90,tierN:dr.tierN};
  return `<div class="opsbox"><div class="opsh">‘${x.brand} ${x.name}’ 모아 사기 열기</div>
   <div class="opstiers">${TIER_OFF.map((off,i)=>{const p=tierPrice(x.price,off),hid=p>c.low90;return `<label class="opstier ${hid?'hid':''}"><span class="num"><b>${off}%</b> ${won(p)}</span>
@@ -2981,7 +2989,7 @@ document.addEventListener('click',e=>{
   case'opsopen':{const x=itemOf(v),c=opsCheck(x),dr=S.opsDraft[v]||{tierN:TIER_N0.slice(),days:14},N=dr.tierN;
    const vis=TIER_OFF.map((off,i)=>[tierPrice(x.price,off)<=c.low90,N[i]]).filter(t=>t[0]).map(t=>t[1]);
    if(vis.some((n,i)=>i&&n<=vis[i-1])){say('위 단계일수록 인원이 많아야 해요');break}
-   const id='d'+(DEALS.length+1+Math.floor(Math.random()*900));DEALS.push({id,pid:v,at:0,low90:c.low90,n:0,state:'gathering',until:opsDays(dr.days),tierN:N.slice()});
+   const id='d'+(DEALS.length+1+Math.floor(Math.random()*900));DEALS.push({id,pid:v,at:0,low90:c.low90,n:0,state:'gathering',until:opsDays(dr.days),tierN:N.slice(),...(labOf(x)==='의견 갈림'?{byReq:reqN(x)}:{})});
    S.opsOpen=null;S.keepTop=1;draw();say(`‘${x.name}’ 모아 사기를 열었어요 — 모아 사기 탭에 바로 보여요`);break}
   case'opsclose':{const d=dealOf(v);if(dReached(d)){d.state='proposing';say('마감했어요. 브랜드 답변 칸으로 옮겼어요')}else{d.state='failed';d.why='모집 마감까지 첫 단계 인원이 모이지 않았어요';say('첫 단계에 못 미쳐 성사 안 됨으로 마감했어요')}S.keepTop=1;draw();break}
   case'opsreject':{const d=dealOf(v);d.state='failed';d.why='브랜드가 제안을 받지 않았어요';S.keepTop=1;draw();say('성사 안 됨으로 기록했어요. 참여자에게 알림이 가요');break}
@@ -3065,6 +3073,8 @@ document.addEventListener('click',e=>{
   // 이미 홈에서 로고 · 홈 탭을 다시 누르면 맨 위로 + 새로고침(다시 섞기). 다른 화면에서 오면 보던 홈 그대로 (CLAUDE.md 2-7)
   case'home':if(S.screen==='home'&&!el.closest('.pfp')){SEED=Math.floor(Math.random()*2147483647);S.heroN++;S.sheet=null;S.mega=null;S.sOpen=false;S.resetTop=1;draw();say('새로 고쳤어요');break}
    if(el.closest('.pfp'))Object.assign(S,{fav:{},recent:[],recentSubs:[],cmp:{},lastSub:null,entry:null,hdomSet:false,hrank:null,pOff:false});S.screen='home';S.sheet=null;S.mega=null;S.crowXs={};S.resetTop=1;draw();break;
+  case'moareq':{const x=itemOf(v),L=labOf(x);if(S.moaReq[v]){delete S.moaReq[v];S.keepTop=1;draw();say('모아 사기 요청을 취소했어요');break}
+   S.moaReq[v]=true;S.keepTop=1;draw();say(L==='의견 갈림'?`요청을 기록했어요. 지금은 의견이 갈려서 열지 않아요. 요청이 ${REQ_MIN}명 모이거나 ‘대체로 만족’이 되면 알려드려요.`:L==='대체로 불만'?'요청을 기록했어요. 지금은 아쉽다는 후기가 많아 열지 않아요. ‘대체로 만족’이 되면 알려드려요.':'요청을 기록했어요. 후기가 더 모여 ‘대체로 만족’이 되면 알려드려요.');break}
   case'heronext':S.heroN++;S.keepTop=1;draw();break;
   case'hdom':S.hdom=v;S.hdomSet=true;S.hrank=null;S.keepTop=1;draw();break;
   case'poff':S.pOff=!S.pOff;S.keepTop=1;draw();say(S.pOff?'맞춤을 껐어요. 모든 분께 같은 기준으로 보여드려요':'맞춤을 켰어요');break;
