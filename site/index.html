@@ -1906,10 +1906,10 @@ const homeBody=()=>{const h=homeParts(),sub=rankSub(),first=!h.favs.length&&!h.r
 /* PC 홈 */
 const pcHome=()=>{const h=homeParts(),sub=rankSub(),first=!h.favs.length&&!h.recent.length,pr=pairs(h.dom);
  return pcProto()+pcGnb({sub:null,mid:null})+`<div class="wrap" style="padding-bottom:60px">
- <div class="phero"><div>${heroText(h.st)}</div>
+ <div class="phero"><div style="flex:1;min-width:0">${heroText(h.st)}
+   ${h.recent.length?`<div class="newsb" style="margin-top:22px;max-width:440px"><div style="font-size:15px;font-weight:700;margin-bottom:6px">최근 본 제품</div>${h.recent.slice(0,2).map(x=>`<button class="nrow" data-a="open:${x.id}">${thumb(x,40,40)}<div style="min-width:0;flex:1;text-align:left"><div class="t-cap" style="color:var(--sub)">${x.brand}</div><div style="font-size:14px;font-weight:600">${x.name}</div></div>${ic('chev',16,'var(--meta)',2)}</button>`).join('')}</div>`:''}</div>
   <div style="width:min(480px,46%);flex-shrink:0">${heroPair()}</div></div>
- ${!first?`<div class="h2col" style="margin-top:28px">${h.favs.length?newsBox(h.favs,h.news):'<div></div>'}
-   ${h.recent.length?`<div class="newsb"><div style="font-size:15px;font-weight:700;margin-bottom:6px">최근 본 제품</div>${h.recent.slice(0,3).map(x=>`<button class="nrow" data-a="open:${x.id}">${thumb(x,40,40)}<div style="min-width:0;flex:1;text-align:left"><div class="t-cap" style="color:var(--sub)">${x.brand}</div><div style="font-size:14px;font-weight:600">${x.name}</div></div>${ic('chev',16,'var(--meta)',2)}</button>`).join('')}</div>`:'<div></div>'}</div>`:''}
+ ${h.favs.length?`<div style="margin-top:28px">${newsBox(h.favs,h.news)}</div>`:''}
  ${h.I.has?forYouSec(h.I,true):''}
  <div style="display:flex;align-items:center;gap:16px;margin-top:36px">${domSeg(h.dom)}<div class="t-sub">원하는 종류를 골라 보세요</div></div>
  ${midTiles(h.dom)}
