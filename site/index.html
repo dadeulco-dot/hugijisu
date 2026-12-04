@@ -365,8 +365,21 @@ body.pcmode{display:block;padding:0;background:var(--surface)}
 /* PC 홈 */
 /* 왼쪽 글을 오른쪽 카드 높이 가운데에 두고 크게 — ‘이렇게 써요’를 한 줄로 줄인 뒤 왼쪽 아래가 비어 보였음 */
 .phero{display:flex;justify-content:space-between;align-items:center;gap:40px;padding:40px 0 10px}
+/* 홈 첫 화면의 비교 카드 두 장 */
+.hpair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hpc{display:block;width:100%;border:1px solid var(--line);border-radius:16px;padding:12px;background:var(--surface)}
+.hpi{aspect-ratio:1.3;border-radius:8px;overflow:hidden;background:var(--surface2)}
+.hpi img,.hpg{width:100%;height:100%;object-fit:cover;filter:blur(14px) saturate(.6);transform:scale(1.2)}
+.hpg{display:flex;align-items:center;justify-content:center}
+.hpb{margin-top:12px;filter:blur(5px);user-select:none}
+.hpn{font-size:15px;font-weight:600;letter-spacing:-.02em}
+.hpr{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--sub)}
+.hpr b{font-size:16px;color:var(--ink)}
+.hpl{display:flex;align-items:center;justify-content:flex-end;gap:5px;margin-top:5px;font-size:12px;font-weight:700;white-space:nowrap}
+.hpf{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;min-height:36px}
+.hpf .tbtn{flex-shrink:0}
+.pcroot .hpc{padding:16px}.pcroot .hpn{font-size:16px}
 .pcroot .phero .t-title{font-size:clamp(32px,3vw,42px)!important;line-height:1.3;margin-top:10px!important}   /* !important: 제목에 모바일용 크기가 직접 적혀 있음 */
-.pcroot .phero .t-cap:first-child{font-size:15px}
 .pcroot .phero .t-title+.t-sub{font-size:17px;margin-top:14px}
 .pcroot .mids{grid-template-columns:repeat(10,minmax(0,1fr));margin-top:14px}
 .pcroot .mid{min-height:64px;font-size:14px}
@@ -1139,7 +1152,8 @@ const validateAll=()=>[...P.flatMap(p=>validate(p).map(e=>p.id+': '+e)),...MINIS
 const PCW=1024; // 이 폭 이상이면 PC 화면
 const S={pid:'f1',month:false,fav:{},cmp:{},sheet:null,toast:null,view:window.innerWidth>=PCW?'pc':'mo',mega:null,act:null,crowXs:{},spyHold:0,
  screen:'home',favSeg:'fav',bdom:null,bsub:null,bsort:'default',bf:{good:false,pmin:null,pmax:null},opsTab:'todo',opsDone:{},opsSold:{},opsMemo:{},opsGroup:'brand',opsEx:false,opsBig:{},opsOpen:null,opsDraft:{},opsOffer:{},opsEndDays:{},opsLink:{},moaOn:true,moaSeg:'live',moaDom:'전체',mcat:{dom:null,mid:null,sub:null},mf:{states:['gathering','talking','open'],pmin:null,pmax:null,off:0,soon:false,brands:[],mine:false},msort:'hot',   /* mf 초기값은 MF0() 와 같게 — 상태를 만들 때는 MF0 가 아직 정의 전 */
- joins:{},moaNext:{},did:null,mPrev:null,pendJoin:null,dPrev:null,readNoti:{},nPrev:null,brand:null,follow:{},bPrev:null,storyK:null,goAfter:null,user:null,notiPref:{price:true,month:true,label:true,req:true},q:'',sqDone:false,recentQ:[],sOpen:false,requested:{},sPrev:null,focusSearch:false,hdom:'뷰티',hdomSet:false,pOff:false,entry:null,hrank:null,recent:[],phI:0,cdom:'뷰티',cq:'',recentSubs:[],prev:null,catFocus:null,crTop:null,lsub:'프라이팬',lsort:'default',csub:'프라이팬',cpair:[],cdiff:true,lastSub:null,protoOpen:false,f:{good:false,pmin:null,pmax:null,brands:[]}};
+ joins:{},moaNext:{},did:null,mPrev:null,pendJoin:null,dPrev:null,readNoti:{},nPrev:null,brand:null,follow:{},bPrev:null,storyK:null,goAfter:null,user:null,notiPref:{price:true,month:true,label:true,req:true},q:'',sqDone:false,recentQ:[],sOpen:false,requested:{},sPrev:null,focusSearch:false,hdom:'뷰티',hdomSet:false,pOff:false,entry:null,hrank:null,recent:[],phI:0,heroN:Math.floor(Math.random()*12),heroN0:0,cdom:'뷰티',cq:'',recentSubs:[],prev:null,catFocus:null,crTop:null,lsub:'프라이팬',lsort:'default',csub:'프라이팬',cpair:[],cdiff:true,lastSub:null,protoOpen:false,f:{good:false,pmin:null,pmax:null,brands:[]}};
+S.heroN0=S.heroN;
 let toastT=0;
 // 안내가 뜨고 사라질 때 화면 전체를 다시 그리지 않고 안내 칸만 고침
 // (예전엔 사라질 때마다 전체를 다시 그려, 그 순간 하던 스크롤이 끊겼음 — 목록을 넘기다 멈추거나 초성 이동이 중간에 멈춤)
@@ -1722,9 +1736,36 @@ const homeParts=()=>{const dom=effDom(),I=interest(),st=readStats(),favs=Object.
  const news=favs.filter(x=>NEWS[x.id]),recent=S.recent.map(itemOf).filter(Boolean);
  return {dom,st,favs,news,recent,I,gaps:wOrder(gapItems(dom),wItem(I),'gap').slice(0,3),newly:wOrder(NEWLY.map(itemOf).filter(x=>midOf(x.sub).dom===dom),wItem(I),'new')}};
 
-const heroText=st=>`<div class="t-cap" style="color:var(--brand);font-weight:700">별점 말고, 후기지수</div>
-<h1 class="t-title" style="font-size:24px;margin-top:6px">네이버 리뷰 수천 개,<br>진짜 후기만 골라 드려요</h1>
- <div class="t-sub num" style="margin-top:8px">지금까지 리뷰 <b style="color:var(--ink)">${nf(st.found)}건</b>을 모두 읽고, <b style="color:var(--ink)">${nf(st.excl)}건</b>을 제외했어요.</div>
+/* 홈 첫 화면 (2026-12-04 대표 확정) — 별점은 거의 같은데 후기지수는 다른 두 제품을 보여 줌
+   · 짝은 사람이 고르지 않음: 같은 소분류 · 둘 다 표본 충분 · 네이버 별점 차이 0.1 이하 · 후기지수 차이 15 이상, 소분류마다 차이가 가장 큰 짝 하나
+   · 순서: 관심 있는 소분류(검색 · 본 목록 · 찜) 먼저, 나머지는 대분류가 번갈아 나오게. 새로고침하면 다른 짝부터(S.heroN)
+   · 사진과 브랜드 이름은 흐리게(첫 화면에서 특정 브랜드를 내세우지 않음). 브랜드 자리에는 진짜 이름을 넣지 않음. 누르면 그 소분류 목록
+   shortcut: 프로토타입은 사진을 화면에서만 흐리게 함, 실제 서비스는 미리 흐리게 만든 사진 파일을 씀 */
+const HERO_DR=0.1,HERO_DI=15;
+const heroPairOf=sub=>{const xs=allIn(sub).filter(x=>!isThin(x)&&x.nv);let best=null;
+ xs.forEach((a,i)=>xs.slice(i+1).forEach(b=>{const d=Math.abs(idxR(rateX(a))-idxR(rateX(b)));
+  if(Math.abs(a.nv.r-b.nv.r)<=HERO_DR+1e-9&&d>=HERO_DI&&(!best||d>best.d))best={sub,d,a:idxR(rateX(a))>=idxR(rateX(b))?a:b,b:idxR(rateX(a))>=idxR(rateX(b))?b:a}}));
+ return best};
+const heroPairs=()=>{const all=LSUBS.map(heroPairOf).filter(Boolean),like=[S.lastSub,...S.recentSubs,...Object.keys(S.fav).filter(k=>S.fav[k]).map(k=>(itemOf(k)||{}).sub)].filter(Boolean);
+ const mine=all.filter(p=>like.includes(p.sub)).sort((x,y)=>like.indexOf(x.sub)-like.indexOf(y.sub)),rest=all.filter(p=>!mine.includes(p));
+ const byDom={};rest.forEach(p=>(byDom[midOf(p.sub).dom]=byDom[midOf(p.sub).dom]||[]).push(p));
+ const doms=Object.keys(TAX).filter(d=>byDom[d]),mix=[];   // 대분류가 번갈아 나오게
+ for(let k=0;doms.some(d=>byDom[d][k]);k++)doms.forEach(d=>byDom[d][k]&&mix.push(byDom[d][k]));
+ return {mine,list:[...mine,...mix]}};
+const heroPick=()=>{const {mine,list}=heroPairs();if(!list.length)return null;
+ return list[(mine.length?S.heroN-S.heroN0:S.heroN)%list.length]};   // 관심사가 있으면 그 짝부터, 없으면 새로고침마다 다른 짝부터
+const heroShot=x=>`<div class="hpi">${x.img?`<img src="${x.img}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:`<div class="hpg" style="background:${TINT[x.tint]}"><svg width="60%" viewBox="0 0 100 86">${GLY[x.gly]}</svg></div>`}</div>`;
+const heroCard=(x,n,sub)=>{const L=labOf(x);return `<button class="hpc" data-a="list:${sub}" aria-label="${sub} ${n} — 네이버 별점 ${x.nv.r}, 후기지수 ${idxR(rateX(x))}, ${L}. ${sub} 목록 보기">
+ ${heroShot(x)}<div class="t-cap hpb" aria-hidden="true">브랜드명</div><div class="hpn">${sub} ${n}</div>
+ <div class="hpr"><span>네이버 별점</span><b class="num">${x.nv.r}</b></div>
+ <div class="hpr"><span>후기지수</span><span style="text-align:right"><span class="hidx" style="font-size:32px">${idxR(rateX(x))}</span>
+  <span class="hpl" style="color:${LCOL(L)}"><span class="dot" style="background:${LDOT(L)}"></span>${L}</span></span></div></button>`};
+const heroPair=()=>{const p=heroPick();if(!p)return '';
+ return `<div class="hpair">${heroCard(p.a,'A',p.sub)}${heroCard(p.b,'B',p.sub)}</div>
+ <div class="hpf"><span class="t-cap">${p.a.real&&p.b.real?`실제 ${p.sub} 두 개의 숫자예요. 브랜드는 가렸어요.`:`${p.sub} 두 개의 숫자예요. 프로토타입 예시라 가상이에요.`}</span>
+ ${heroPairs().list.length>1?`<button class="tbtn" data-a="heronext">다른 비교 보기</button>`:''}</div>`};
+const heroText=st=>`<h1 class="t-title" style="font-size:26px">별점은 거의 같은데,<br>후기는 달랐어요</h1>
+ <div class="t-sub num" style="margin-top:8px">네이버 리뷰 <b style="color:var(--ink)">${nf(st.found)}건</b>을 모두 읽고, 제품 이야기가 담긴 후기만 남겨 좋다와 아쉽다를 셌어요.</div>
  <button class="more" data-a="sheet:method">어떻게 고르나요 ${ic('chev',14,'var(--brand)',2.2)}</button>`;
 const domSeg=dom=>`<div class="dseg" role="tablist">${Object.keys(TAX).map(d=>`<button role="tab" aria-selected="${d===dom}" class="${d===dom?'on':''}" data-a="hdom:${d}">${d}</button>`).join('')}</div>`;
 // 중분류 이름의 줄바꿈 자리 — ‘베이스 / 메이크업’ ‘색조 / 메이크업’, ‘·’ 뒤 (앞에서는 안 끊음)
@@ -1837,12 +1878,11 @@ const forYouSec=(I,pc)=>{const xs=forYou(I);if(!xs.length)return '';const t=topS
 const homeTop=()=>`<div class="top rtop"><button class="logo" data-a="home" aria-label="후기지수 홈">${logoMark(40)}</button><div class="rti" style="margin-left:auto">${bellBtn()}</div></div>`;
 const homeBody=()=>{const h=homeParts(),sub=rankSub(),first=!h.favs.length&&!h.recent.length,pr=pairs(h.dom);
  return `<div class="scr" id="scr"><div class="pad" style="padding-top:12px">
- <button class="hsearch" data-a="search">${ic('search',20,'var(--meta)')}<span data-ph>‘${PH[S.phI%PH.length]}’</span></button>
- <div style="margin-top:22px">${heroText(h.st).replace(/<button class="more" data-a="sheet:method">[\s\S]*?<\/button>/,'')}</div>
+ <button class="hsearch" data-a="search">${ic('search',20,'var(--meta)')}<span data-ph>${PH[S.phI%PH.length]}</span></button>
+ <div style="margin-top:22px">${heroText(h.st)}</div>
+ <div style="margin-top:14px">${heroPair()}</div>
  ${h.favs.length?`<div style="margin-top:16px">${newsBox(h.favs,h.news)}</div>`:''}</div>
  ${h.I.has?forYouSec(h.I):''}<div class="pad">
- <div style="margin-top:14px">${funnelCard(h.st,true)}</div>
- ${first?`<div style="margin-top:10px">${stepsStrip()}</div>`:''}
  <div style="margin-top:20px">${domSeg(h.dom)}</div>
  ${midTiles(h.dom)}</div>
  ${h.gaps.length?`<section class="hsec"><div class="pad"><div class="t-h">별점만 보면 놓치는 이야기</div>
@@ -1866,9 +1906,8 @@ const homeBody=()=>{const h=homeParts(),sub=rankSub(),first=!h.favs.length&&!h.r
 /* PC 홈 */
 const pcHome=()=>{const h=homeParts(),sub=rankSub(),first=!h.favs.length&&!h.recent.length,pr=pairs(h.dom);
  return pcProto()+pcGnb({sub:null,mid:null})+`<div class="wrap" style="padding-bottom:60px">
- <div class="phero"><div>${heroText(h.st)}
-   ${first?`<div style="margin-top:26px">${stepsStrip()}</div>`:''}</div>
-  <div style="width:400px;flex-shrink:0">${funnelCard(h.st)}</div></div>
+ <div class="phero"><div>${heroText(h.st)}</div>
+  <div style="width:min(480px,46%);flex-shrink:0">${heroPair()}</div></div>
  ${!first?`<div class="h2col" style="margin-top:28px">${h.favs.length?newsBox(h.favs,h.news):'<div></div>'}
    ${h.recent.length?`<div class="newsb"><div style="font-size:15px;font-weight:700;margin-bottom:6px">최근 본 제품</div>${h.recent.slice(0,3).map(x=>`<button class="nrow" data-a="open:${x.id}">${thumb(x,40,40)}<div style="min-width:0;flex:1;text-align:left"><div class="t-cap" style="color:var(--sub)">${x.brand}</div><div style="font-size:14px;font-weight:600">${x.name}</div></div>${ic('chev',16,'var(--meta)',2)}</button>`).join('')}</div>`:'<div></div>'}</div>`:''}
  ${h.I.has?forYouSec(h.I,true):''}
@@ -3017,6 +3056,7 @@ document.addEventListener('click',e=>{
   // 이미 홈에서 로고 · 홈 탭을 다시 누르면 맨 위로 + 새로고침(다시 섞기). 다른 화면에서 오면 보던 홈 그대로 (CLAUDE.md 2-7)
   case'home':if(S.screen==='home'&&!el.closest('.pfp')){SEED=Math.floor(Math.random()*2147483647);S.sheet=null;S.mega=null;S.sOpen=false;S.resetTop=1;draw();say('새로 고쳤어요');break}
    if(el.closest('.pfp'))Object.assign(S,{fav:{},recent:[],recentSubs:[],cmp:{},lastSub:null,entry:null,hdomSet:false,hrank:null,pOff:false});S.screen='home';S.sheet=null;S.mega=null;S.crowXs={};S.resetTop=1;draw();break;
+  case'heronext':S.heroN++;S.keepTop=1;draw();break;
   case'hdom':S.hdom=v;S.hdomSet=true;S.hrank=null;S.keepTop=1;draw();break;
   case'poff':S.pOff=!S.pOff;S.keepTop=1;draw();say(S.pOff?'맞춤을 껐어요. 모든 분께 같은 기준으로 보여드려요':'맞춤을 켰어요');break;
   case'reseed':SEED=Math.floor(Math.random()*2147483647);S.resetTop=1;draw();say('새로고침했어요');break;
@@ -3066,7 +3106,7 @@ window.addEventListener('resize',()=>{if(window.innerWidth<PCW&&S.view==='pc'){S
 // 구매 기간 실시간 시간 — 화면이 새로 그려질 때마다(초당 약 60번) 보고, 값이 바뀔 때만 글자를 고침
 // (1초 간격 타이머는 초 경계와 어긋나 최대 1초 늦게 보였음. 숨은 탭에서는 브라우저가 알아서 멈춤)
 (function cdLoop(){document.querySelectorAll('[data-cd]').forEach(e=>{const d=dealOf(e.dataset.cd);if(!d)return;const t=ddayText(d);if(e.textContent!==t)e.textContent=t});requestAnimationFrame(cdLoop)})();
-setInterval(()=>{S.phI++;document.querySelectorAll('[data-ph]').forEach(e=>e.textContent=`‘${PH[S.phI%PH.length]}’`)},2800);
+setInterval(()=>{S.phI++;document.querySelectorAll('[data-ph]').forEach(e=>e.textContent=PH[S.phI%PH.length])},2800);
 draw();
 </script>
 </body>
