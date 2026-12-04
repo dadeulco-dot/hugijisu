@@ -2845,11 +2845,20 @@ const storeBtn=(p,cls,sty,inner)=>p.url?`<a class="${cls}" href="${p.url}" targe
 // 브라우저 뒤로 가기 — 화면이 바뀌면 주소 기록에 한 칸 쌓고, 같은 화면에서 정렬 · 필터만 바뀌면 지금 칸을 고침
 const NAVK=['screen','pid','lsub','lsort','f','csub','cpair','cdiff','brand','bdom','bsub','bsort','bf','storyK','month','q','sqDone','favSeg','moaSeg','moaDom','mcat','mf','msort','did','opsTab','cdom','dPrev','bPrev','bFromIdx','sPrev','prev','mPrev','nPrev','cmpPrev'];
 const navId=()=>{const c=S.screen;return [c,c==='detail'||c==='story'?S.pid:'',c==='list'?S.lsub:'',c==='compare'?S.csub:'',c==='brand'?S.brand:'',c==='story'?S.storyK:'',c==='search'?S.sqDone:'',c==='deal'?S.did:'',c==='console'?S.opsTab:''].join('|')};
-let navPop=false,navLast=null;
-function navSync(){const id=navId();
- if(!navPop){try{const st=JSON.parse(JSON.stringify(Object.fromEntries(NAVK.map(k=>[k,S[k]]))));if(navLast===null||id===navLast)history.replaceState(st,'');else history.pushState(st,'')}catch(e){}}
- navPop=false;navLast=id}
-window.addEventListener('popstate',e=>{if(!e.state)return;Object.assign(S,e.state,{sheet:null,mega:null,sOpen:false,resetTop:1});navPop=true;draw()});
+// 보던 위치: 스크롤할 때마다 navY 에 적어 두고, 다음 화면으로 넘어가기 직전에 지금 칸에 남김 → 뒤로 오면 그 위치로
+let navPop=false,navLast=null,navY=0,navBack=0;const navYs={};   // navYs: 화면마다 마지막으로 보던 위치 — 화면 안 뒤로 버튼이 씀
+const scrY=()=>S.view==='pc'?window.scrollY:((document.getElementById('scr')||{}).scrollTop||0);
+const setY=y=>{if(S.view==='pc')window.scrollTo(0,y);else{const sc=document.getElementById('scr');if(sc)sc.scrollTop=y}navY=scrY()};
+document.addEventListener('scroll',()=>{navY=scrY()},true);
+function navSync(){const id=navId(),leaveY=navY,moved=navLast!==null&&id!==navLast;   // leaveY: 떠나는 화면에서 보던 위치
+ if(moved)navYs[navLast]=leaveY;
+ if(!navPop){try{const st=JSON.parse(JSON.stringify(Object.fromEntries(NAVK.map(k=>[k,S[k]]))));
+  if(!moved)history.replaceState({...st,_y:leaveY},'');
+  else{history.replaceState({...history.state,_y:leaveY},'');history.pushState({...st,_y:0},'');navY=0}}catch(e){}}
+ if(navBack&&moved&&navYs[navId()])setY(navYs[id]);
+ navBack=0;navPop=false;navLast=id}
+window.addEventListener('popstate',e=>{if(!e.state)return;const{_y,...st}=e.state;Object.assign(S,st,{sheet:null,mega:null,sOpen:false,resetTop:1});navPop=true;draw();
+ setY(_y||0);requestAnimationFrame(()=>setY(_y||0))});   // 그림 · 글꼴이 늦게 자리를 잡아도 한 번 더 맞춤
 function draw(){
  // PC 에는 카테고리 화면이 따로 없음(펼침 메뉴가 대신함) — 모바일에서 PC 로 바꾸면 원래 화면으로
  if(S.screen==='cats'&&S.view==='pc'){if(S.prev)Object.assign(S,S.prev);else S.screen='home';S.prev=null;S.mega=S.cdom}
@@ -2908,7 +2917,7 @@ document.addEventListener('click',e=>{
   case'cdiff':S.cdiff=!S.cdiff;S.keepTop=1;draw();break;
   /* 상세 뒤로 — 들어오기 전 화면으로 (없으면 그 제품의 목록) */
   // 목록에서 왔으면 보던 정렬 · 필터를 그대로 (예전에는 초기화됐음)
-  case'dback':if(S.dPrev){Object.assign(S,S.dPrev);S.dPrev=null;S.resetTop=1;draw()}else goList(byId(S.pid).sub);break;
+  case'dback':if(S.dPrev){Object.assign(S,S.dPrev);S.dPrev=null;S.resetTop=1;navBack=1;draw()}else goList(byId(S.pid).sub);break;
   /* 모아 사기 */
   case'moa':S.screen='moa';S.sheet=null;S.mega=null;S.sOpen=false;S.resetTop=1;draw();break;
   /* 운영 콘솔 */
@@ -2930,7 +2939,7 @@ document.addEventListener('click',e=>{
   case'opsgoopen':{const d=dealOf(v),pin=S.opsOffer[v]??dReached(d).p;if(offerVerdict(d,pin)!=='open'){say('이 가격은 바로 열 수 없어요 — 다시 협상하거나 거절해 주세요');break}
    if(pin!==dReached(d).p)d.offer=pin;d.state='open';d.saleEnd=Date.now()+(S.opsEndDays[v]??5)*864e5;S.keepTop=1;draw();say(`${won(pin)}으로 열었어요. 참여자에게 먼저 알림이 가요`);break}
   case'opsend':{const d=dealOf(v);d.state='done';d.saleEnd=Date.now()-1;S.keepTop=1;draw();say('구매 기간을 끝냈어요');break}
-  case'cmpback':Object.assign(S,S.cmpPrev||{screen:'home'});S.cmpPrev=null;S.resetTop=1;draw();break;
+  case'cmpback':Object.assign(S,S.cmpPrev||{screen:'home'});S.cmpPrev=null;S.resetTop=1;navBack=1;draw();break;
   case'favseg':S.favSeg=v;S.resetTop=1;draw();break;
   case'moalive':S.screen='moa';S.moaSeg='live';S.resetTop=1;draw();break;
   case'moaseg':S.moaSeg=v;S.resetTop=1;draw();break;
@@ -2946,7 +2955,7 @@ document.addEventListener('click',e=>{
   case'msort':S.msort=v;S.sheet=null;S.keepTop=1;draw();break;
   case'moadom':S.moaDom=v;S.keepTop=1;draw();break;
   case'deal':if(S.screen!=='deal')S.mPrev={screen:S.screen,pid:S.pid,lsub:S.lsub,dPrev:S.dPrev};S.did=v;S.screen='deal';S.sheet=null;S.resetTop=1;draw();break;
-  case'dealback':Object.assign(S,S.mPrev||{screen:'moa'});S.mPrev=null;S.resetTop=1;draw();break;
+  case'dealback':Object.assign(S,S.mPrev||{screen:'moa'});S.mPrev=null;S.resetTop=1;navBack=1;draw();break;
   case'moajoin':{const d=dealOf(v);if(d.state!=='gathering')break;
    if(!S.user){S.pendJoin=[v];S.sheet='login';S.keepTop=1;draw();break}
    S.joins[v]=true;S.keepTop=1;draw();say(`참여했어요. ${d.until}까지 모은 뒤 브랜드에 제안해요`);break}
@@ -2956,7 +2965,7 @@ document.addEventListener('click',e=>{
   case'demoMoa':Object.assign(S,{moaOn:true,user:{ch:'kakao'},joins:{d1:true,d10:true,d2:true,d3:true,d5:true},screen:'moa',moaSeg:'live',moaDom:'전체',resetTop:1});draw();break;
   /* 알림 */
   case'noti':if(S.screen!=='noti')S.nPrev={screen:S.screen,pid:S.pid,lsub:S.lsub,csub:S.csub,brand:S.brand};S.screen='noti';S.sheet=null;S.mega=null;S.sOpen=false;S.resetTop=1;draw();break;
-  case'notiback':Object.assign(S,S.nPrev||{screen:'home'});S.nPrev=null;S.resetTop=1;draw();break;
+  case'notiback':Object.assign(S,S.nPrev||{screen:'home'});S.nPrev=null;S.resetTop=1;navBack=1;draw();break;
   case'notiread':notiList().forEach(n=>S.readNoti[n.id]=true);S.keepTop=1;draw();break;
   case'nopen':{const n=notiList().find(x=>x.id===v);if(!n)break;S.readNoti[n.id]=true;const [a2,...r2]=n.a.split(':'),v2=r2.join(':');
    if(a2==='open'){const x=itemOf(v2);if(x&&x.full){if(S.screen!=='detail')S.dPrev={screen:S.screen,lsub:S.lsub,lsort:S.lsort,csub:S.csub,brand:S.brand,storyK:S.storyK,q:S.q,sqDone:S.sqDone};S.recent=[v2,...S.recent.filter(y=>y!==v2)].slice(0,8);S.screen='detail';S.pid=v2;S.act=null;S.crowXs={};S.resetTop=1;draw()}else{S.keepTop=1;draw();say('프로토타입에서는 샘플 '+P.length+'개만 상세가 있어요')}}
@@ -2972,7 +2981,7 @@ document.addEventListener('click',e=>{
   case'bfreset':S.bf={good:false,pmin:null,pmax:null};S.keepTop=1;draw();break;
   case'catseg':if(v==='brand'){S.screen='brands';S.brandsInTab=true;S.bPrev={screen:'cats'}}else{S.screen='cats';S.brandsInTab=false}S.cq='';S.sheet=null;S.resetTop=1;draw();break;
   case'brands':S.brandsInTab=false;if(!['brand','brands'].includes(S.screen))S.bPrev={screen:S.screen,pid:S.pid,lsub:S.lsub,csub:S.csub,storyK:S.storyK};S.screen='brands';S.sheet=null;S.mega=null;S.sOpen=false;S.resetTop=1;draw();break;
-  case'brandback':if(S.screen==='brand'&&S.bFromIdx){S.screen='brands';S.bFromIdx=false}else{Object.assign(S,S.bPrev||{screen:'home'});S.bPrev=null}S.resetTop=1;draw();break;
+  case'brandback':if(S.screen==='brand'&&S.bFromIdx){S.screen='brands';S.bFromIdx=false}else{Object.assign(S,S.bPrev||{screen:'home'});S.bPrev=null}S.resetTop=1;navBack=1;draw();break;
   case'bjump':{const t=document.getElementById('bk-'+v);if(t)t.scrollIntoView({behavior:'smooth',block:'start'});break}
   case'follow':S.follow[v]=!S.follow[v];S.keepTop=1;draw();say(S.follow[v]?(S.user?`${v}의 새 제품이 모이면 알려드릴게요`:`${v}의 새 제품이 모이면 찜 탭에서 알려드릴게요`):'알림을 껐어요');break;
   /* 이 이야기만 자세히 */
@@ -2992,7 +3001,7 @@ document.addEventListener('click',e=>{
    if(S.view==='pc'){S.sOpen=true;S.mega=null;S.focusSearch=true;S.keepTop=1;draw();break}
    if(S.screen!=='search')S.sPrev={screen:S.screen,pid:S.pid,lsub:S.lsub,csub:S.csub};S.screen='search';S.q='';S.sqDone=false;S.sheet=null;S.focusSearch=true;S.resetTop=1;draw();break;
   case'sgo':submitSearch(v);break;
-  case'sback':Object.assign(S,S.sPrev||{screen:'home'});S.sPrev=null;S.resetTop=1;draw();break;
+  case'sback':Object.assign(S,S.sPrev||{screen:'home'});S.sPrev=null;S.resetTop=1;navBack=1;draw();break;
   case'sclear':S.q='';S.sqDone=false;S.focusSearch=true;S.keepTop=1;draw();break;
   case'sdel':S.recentQ=S.recentQ.filter(x=>x!==v);S.keepTop=1;S.focusSearch=S.view==='pc';draw();break;
   case'sclr':S.recentQ=[];S.keepTop=1;S.focusSearch=S.view==='pc';draw();break;
@@ -3000,7 +3009,7 @@ document.addEventListener('click',e=>{
   /* 카테고리 메뉴 — PC 에서는 펼침 메뉴로 엶 */
   case'cats':case'catsx':openCats(v);if(S.view==='pc'){S.mega=S.cdom;S.keepTop=1;draw();break}
    S.prev=a==='catsx'?{screen:S.screen,pid:S.pid,lsub:S.lsub,csub:S.csub}:null;S.screen='cats';S.sheet=null;S.resetTop=1;draw();break;
-  case'catclose':Object.assign(S,S.prev||{screen:'home'});S.prev=null;S.cq='';S.resetTop=1;draw();break;
+  case'catclose':Object.assign(S,S.prev||{screen:'home'});S.prev=null;S.cq='';S.resetTop=1;navBack=1;draw();break;
   case'cdom':S.cdom=v;S.crTop=0;S.keepTop=1;draw();break;
   case'cjump':catJump(v,true);break;
   /* 홈 */
