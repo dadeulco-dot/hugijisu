@@ -2845,11 +2845,11 @@ const storeBtn=(p,cls,sty,inner)=>p.url?`<a class="${cls}" href="${p.url}" targe
 // 브라우저 뒤로 가기 — 화면이 바뀌면 주소 기록에 한 칸 쌓고, 같은 화면에서 정렬 · 필터만 바뀌면 지금 칸을 고침
 const NAVK=['screen','pid','lsub','lsort','f','csub','cpair','cdiff','brand','bdom','bsub','bsort','bf','storyK','month','q','sqDone','favSeg','moaSeg','moaDom','mcat','mf','msort','did','opsTab','cdom','dPrev','bPrev','bFromIdx','sPrev','prev','mPrev','nPrev','cmpPrev'];
 const navId=()=>{const c=S.screen;return [c,c==='detail'||c==='story'?S.pid:'',c==='list'?S.lsub:'',c==='compare'?S.csub:'',c==='brand'?S.brand:'',c==='story'?S.storyK:'',c==='search'?S.sqDone:'',c==='deal'?S.did:'',c==='console'?S.opsTab:''].join('|')};
-// 보던 위치: 스크롤할 때마다 navY 에 적어 두고, 다음 화면으로 넘어가기 직전에 지금 칸에 남김 → 뒤로 오면 그 위치로
+// 보던 위치: 다시 그리기 직전(draw 맨 앞)에 navY 로 재 두고, 다른 화면으로 넘어가면 떠나는 칸에 남김 → 뒤로 오면 그 위치로
+// (스크롤 이벤트로 재면 창이 가려져 있을 때 이벤트가 안 와서 놓침)
 let navPop=false,navLast=null,navY=0,navBack=0;const navYs={};   // navYs: 화면마다 마지막으로 보던 위치 — 화면 안 뒤로 버튼이 씀
 const scrY=()=>S.view==='pc'?window.scrollY:((document.getElementById('scr')||{}).scrollTop||0);
 const setY=y=>{if(S.view==='pc')window.scrollTo(0,y);else{const sc=document.getElementById('scr');if(sc)sc.scrollTop=y}navY=scrY()};
-document.addEventListener('scroll',()=>{navY=scrY()},true);
 function navSync(){const id=navId(),leaveY=navY,moved=navLast!==null&&id!==navLast;   // leaveY: 떠나는 화면에서 보던 위치
  if(moved)navYs[navLast]=leaveY;
  if(!navPop){try{const st=JSON.parse(JSON.stringify(Object.fromEntries(NAVK.map(k=>[k,S[k]]))));
@@ -2859,7 +2859,7 @@ function navSync(){const id=navId(),leaveY=navY,moved=navLast!==null&&id!==navLa
  navBack=0;navPop=false;navLast=id}
 window.addEventListener('popstate',e=>{if(!e.state)return;const{_y,...st}=e.state;Object.assign(S,st,{sheet:null,mega:null,sOpen:false,resetTop:1});navPop=true;draw();
  setY(_y||0);requestAnimationFrame(()=>setY(_y||0))});   // 그림 · 글꼴이 늦게 자리를 잡아도 한 번 더 맞춤
-function draw(){
+function draw(){navY=scrY();
  // PC 에는 카테고리 화면이 따로 없음(펼침 메뉴가 대신함) — 모바일에서 PC 로 바꾸면 원래 화면으로
  if(S.screen==='cats'&&S.view==='pc'){if(S.prev)Object.assign(S,S.prev);else S.screen='home';S.prev=null;S.mega=S.cdom}
  const p=byId(S.pid),app=document.getElementById('app'),list=S.screen==='list';
