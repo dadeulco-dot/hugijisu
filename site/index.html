@@ -2421,6 +2421,9 @@ const DEALS=[
 // 구매 종료 시각 (실제 서비스는 브랜드와 합의한 날짜 · 프로토타입은 열 때부터 몇 시간 뒤로 둠)
 const T0=Date.now();DEALS.forEach(d=>{if(d.endInH!=null)d.saleEnd=T0+d.endInH*3600e3});
 const myJoin=d=>!!S.joins[d.id];
+// 자동 등록 제품은 마감 없이 모으다가, 첫 단계를 넘으면 그때부터 14일 뒤 마감하고 브랜드에 제안 (2026-12-04)
+const dU=d=>{if(d.auto&&!d.until&&dReached(d))d.until=opsDays(14);return d.until};
+const dWhen=d=>dU(d)?`${d.until}까지 모은 뒤`:`첫 단계(${tiersOf(d)[0].need}명)가 모이면 14일 뒤 마감하고`;
 const dCount=d=>d.n+(myJoin(d)&&d.state==='gathering'?1:0);
 const dReached=d=>{const c=dCount(d);let r=null;tiersOf(d).forEach(t=>{if(c>=t.need)r=t});return r};
 const dNext=d=>tiersOf(d).find(t=>dCount(d)<t.need)||null;
@@ -2443,7 +2446,7 @@ const activeDealFor=pid=>S.moaOn?DEALS.find(d=>d.pid===pid&&(['gathering','propo
 // 상태 문구 — ① 지금 무슨 일이 · ② 내가 하면 어떻게
 function dStatus(d){const p=dDealPrice(d),c=dCount(d),j=myJoin(d),pp=dPropPrice(d);
  if(dPaused(d))return {one:'새 모집을 잠시 멈췄어요',two:'진짜 후기의 결과가 바뀌어서예요. 다시 ‘대체로 만족’이 되면 알려드려요.'};
- if(d.state==='gathering')return {one:'사람을 모으는 중이에요',two:(d.byReq?`‘의견 갈림’ 제품이지만 ${nf(d.byReq)}명이 요청해서 열었어요. `:'')+(j?`참여 중이에요. ${d.until}까지 모은 뒤 후기지수가 브랜드에 제안해요. 성사되지 않을 수도 있어요. 열리면 먼저 알려드려요.`:`${d.until}까지 모은 뒤 후기지수가 브랜드에 제안해요. 성사되지 않을 수도 있어요. 참여해도 꼭 사야 하는 건 아니에요.`)};
+ if(d.state==='gathering')return {one:'사람을 모으는 중이에요',two:(d.byReq?`‘의견 갈림’ 제품이지만 ${nf(d.byReq)}명이 요청해서 열었어요. `:'')+(j?`참여 중이에요. ${dWhen(d)} 후기지수가 브랜드에 제안해요. 성사되지 않을 수도 있어요. 열리면 먼저 알려드려요.`:`${dWhen(d)} 후기지수가 브랜드에 제안해요. 성사되지 않을 수도 있어요. 참여해도 꼭 사야 하는 건 아니에요.`)};
  if(d.state==='proposing')return {one:`${c}명이 모여 ${offOf(d,p)}% 단계로 브랜드에 제안했어요`,two:j?'열리면 먼저 알려드려요.':'열리면 누구나 살 수 있어요. 열림 알림은 참여하신 분께 먼저 가요.'};
  const diff=d.offer&&d.offer!==pp?`후기지수는 ${won(pp)}(${offOf(d,pp)}%)${J(won(pp),'을','를')} 제안했고, 브랜드가 ${won(d.offer)}${J(won(d.offer),'을','를')} 제시했어요.`:'후기지수가 제안한 가격 그대로 열렸어요.';
  if(d.state==='open')return canBuy(d)?{one:`${won(p)}에 열렸어요 (${offOf(d,p)}% 할인)`,two:`${diff} ${endText(d)}까지 누구나 살 수 있어요. 수량이 다 팔리면 일찍 끝날 수 있어요.`}
@@ -2542,7 +2545,7 @@ const mpRow=(lab,off,p)=>`<span class="mpk">${lab}</span><span class="mpw"><span
 const mcard=d=>{const x=dItem(d),L=labOf(x);let price,prog='';
  if(d.state==='gathering'){const r=dReached(d),nx=dNext(d),c=dCount(d),t=r||tiersOf(d)[0];
   price=mpRow('제안가',t.off,t.p);
-  const goal=nx||t;prog=`<div class="mbar"><i style="width:${Math.min(100,c/goal.need*100)}%"></i></div><div class="t-cap num">${!r?`${t.need}명이 모이면 · ${t.need-c}명 남음`:nx?`지금 ${c}명 · 다음 ${nx.off}%까지 ${nx.need-c}명`:`지금 ${c}명 · 마지막 단계까지 모였어요`}</div>`}
+  const goal=nx||t;prog=`<div class="mbar"><i style="width:${Math.min(100,c/goal.need*100)}%"></i></div><div class="t-cap num">${!r?(c===0?`첫 참여자가 되어 보세요`:c<10?'첫 참여자들을 모으는 중이에요':`${t.need}명이 모이면 · ${t.need-c}명 남음`):nx?`지금 ${c}명 · 다음 ${nx.off}%까지 ${nx.need-c}명`:`지금 ${c}명 · 마지막 단계까지 모였어요`}</div>`}
  else if(d.state==='failed')price=`<span class="mpk"></span><span class="t-sub">이번엔 성사되지 않았어요</span>`;
  else{const p=dDealPrice(d);
   price=mpRow(d.state==='proposing'?'제안가':'확정가',offOf(d,p),p);prog=canBuy(d)?`<div class="t-cap num">${endText(d)}까지</div>`:`<div class="t-cap num">${dCount(d)}명이 참여${d.state==='proposing'?'했어요':'했어요'}</div>`}
@@ -2611,7 +2614,8 @@ function dStatusBox(d){const c=dCount(d),j=myJoin(d),pp=dPropPrice(d),p=dDealPri
  let title,tag='',rows=[],note='',tone='';
  if(dPaused(d)){title='새 모집을 잠시 멈췄어요';tone='mute';note='진짜 후기의 결과가 바뀌어서예요. 다시 ‘대체로 만족’이 되면 알려드려요.'}
  else if(d.state==='gathering'){title='사람을 모으는 중이에요';tag=j?'참여 중':'';
-  rows=[row('모집 마감',`${d.until}까지`),row('지금 인원',`<span><b class="num">${nf(c)}명</b>${r?` · ${r.off}% 단계 도달`:''}</span>`),row(nx?'다음 단계':'단계',nx?`<span>${nx.off}%까지 <b class="num">${nx.need-c}명</b> 남음</span>`:'마지막 단계까지 모였어요'),
+  rows=[row('모집 마감',dU(d)?`${d.until}까지`:'첫 단계가 모이면 14일 뒤'),row('지금 인원',c?`<span><b class="num">${nf(c)}명</b>${r?` · ${r.off}% 단계 도달`:''}</span>`:'<span>아직 없어요. 첫 참여자가 되어 보세요</span>'),row(nx?'다음 단계':'단계',nx?`<span>${nx.off}%까지 <b class="num">${nx.need-c}명</b> 남음</span>`:'마지막 단계까지 모였어요'),
+   ...(j&&nx?[row('함께 모으기',`<button class="tbtn" data-a="say:링크를 복사했어요. 함께 살 분께 보내 보세요">${nx.need-c}명만 더 모이면 ${nx.off}% · 링크 보내기</button>`)]:[]),
    ...(d.byReq?[row('연 까닭',`<span><b class="num">${nf(d.byReq)}명</b>이 요청해서 열었어요 (지금 라벨 ‘${labOf(dItem(d))}’)</span>`)]:[])];
   note='모이면 후기지수가 브랜드에 제안해요. 성사되지 않을 수도 있어요. '+(j?'열리면 참여하신 분께 먼저 알려드려요.':'참여해도 꼭 사야 하는 건 아니에요.')}
  else if(d.state==='proposing'){title='브랜드에 제안했어요';tag=j?'참여 중':'';
@@ -2651,10 +2655,11 @@ const dealParts=(d,pc)=>{const x=dItem(d),st=dStatus(d),L=labOf(x);
 /* 홈의 모아 사기 소개 — 첫 화면 아래 별도 칸 */
 // 홈의 모아 사기 칸 — 대분류별로 골라 보고, 새로고침하면 다른 제품이 나옴. 지금 살 수 있는 것이 먼저 (2026-12-04)
 // 2-8: 홈에서 모아 사기는 이 칸 하나뿐이고, 리뷰 섹션의 순서 · 맞춤에는 영향을 주지 않음
+// 순서: 살 수 있는 것 → 다음 단계에 가까운 것, 새로고침마다 조금씩 섞임
 const hmLive=()=>DEALS.filter(d=>canBuy(d)||(d.state==='gathering'&&!dPaused(d)));
 const homeMoa=pc=>{if(!S.moaOn)return '';const all=hmLive(),doms=Object.keys(TAX).filter(d=>all.some(x=>dItem(x).dom===d));
  const dom=doms.includes(S.hmDom)?S.hmDom:'전체',inDom=all.filter(d=>dom==='전체'||dItem(d).dom===dom);
- const xs=inDom.slice().sort((a,b)=>(canBuy(b)-canBuy(a))||rnd('hm:'+a.id)-rnd('hm:'+b.id)).slice(0,pc?4:4),buy=all.filter(canBuy).length;
+ const xs=inDom.slice().sort((a,b)=>(canBuy(b)-canBuy(a))||(nearKey(a)+rnd('hm:'+a.id)*.5)-(nearKey(b)+rnd('hm:'+b.id)*.5)).slice(0,pc?4:4),buy=all.filter(canBuy).length;
  return `<section class="${pc?'':'hsec'} hmoa ${pc?'pc':''}"><div class="${pc?'':'pad'}"><div class="hmh"><div><div class="t-cap" style="color:var(--brand);font-weight:700">모아 사기</div>
   <div class="t-h" style="margin-top:2px">좋은 후기를 받은 제품, 모여서 더 싸게</div>
   <div class="t-sub" style="margin-top:4px">진짜 후기에서 ‘대체로 만족’인 제품에 사람을 모아요. 모일수록 할인이 커져요. 지금 <b class="num" style="color:var(--ink)">${all.length-buy}개</b>를 모으는 중이고${buy?`, <b class="num" style="color:var(--ink)">${buy}개</b>는 바로 살 수 있어요`:''}.</div></div>
@@ -2692,10 +2697,12 @@ const opsProd=x=>`<button class="opsp" data-a="${x.full?'pick:'+x.id:'say:프로
 const opsLab=x=>{const L=labOf(x);return `<span class="opsl" style="color:${LCOL(L)}"><span class="dot" style="background:${LDOT(L)}"></span>${L}</span>`};
 const opsVd={open:['열어도 됨','ok'],review:['다시 협상','opsrev'],reject:['거절','no']};   // 'mid' 는 홈 중분류 버튼(.mid)과 겹쳐 쓰지 않음
 const opsDays=n=>{const t=new Date(Date.now()+n*864e5);return `${t.getMonth()+1}월 ${t.getDate()}일`};
+// 첫 단계 인원은 가격대에 따라 낮춤 (처음 값 · 8장 ⑥): 10만 원 이상 30명부터 · 5만 원 이상 50명부터 · 그 밖은 100명부터
+const autoTierN=price=>price>=100000?[30,60,100,150,250]:price>=50000?[50,100,150,250,400]:TIER_N0.slice();
 // 자동 등록 (2026-12-04 대표 결정): 「대체로 만족」 + 표본 충분한 제품은 사람이 고르지 않고 모두 「모으는 중」에 — 대기업 포함
 // 실제 제품(프라이팬)은 참여 인원을 꾸며 내지 않고 0명에서 시작
 ALL().filter(x=>labOf(x)==='대체로 만족'&&!DEALS.some(d=>d.pid===x.id)).forEach(x=>{const low90=opsLow90(x);
- if(tiersOf({pid:x.id,low90}).length)DEALS.push({id:'a-'+x.id,pid:x.id,at:0,low90,n:x.real?0:hashS('au'+x.id)%90,state:'gathering',until:opsDays(30),auto:1})});
+ if(tiersOf({pid:x.id,low90}).length)DEALS.push({id:'a-'+x.id,pid:x.id,at:0,low90,n:x.real?0:hashS('au'+x.id)%90,state:'gathering',auto:1,tierN:autoTierN(x.price)})});
 
 /* ① 후보 */
 function opsCand(){const xs=opsCands(),key=S.opsGroup==='brand'?(x=>x.brand):(x=>x.sub);
@@ -2734,7 +2741,7 @@ function opsVerdictHtml(d,price){const v=offerVerdict(d,price),r=dReached(d),off
  return `<span class="opsv ${c}">${t}</span><span class="t-cap">${why}</span>`}
 function opsPropose(){const ds=DEALS.filter(d=>d.state==='proposing');if(!ds.length)return '<div class="t-sub" style="padding:30px 0">브랜드 답변을 기다리는 모아 사기가 없어요</div>';
  return ds.map(d=>{const x=dItem(d),r=dReached(d),pin=S.opsOffer[d.id]??r.p,v=offerVerdict(d,pin);return `<div class="opsbox" style="margin-top:14px">
-  <div style="display:flex;align-items:center;gap:12px">${opsProd(x)}<span class="t-sub num" style="margin-left:auto">${nf(dCount(d))}명 · 모집 ${d.until}에 마감</span></div>
+  <div style="display:flex;align-items:center;gap:12px">${opsProd(x)}<span class="t-sub num" style="margin-left:auto">${nf(dCount(d))}명 · 모집 ${dU(d)?d.until+'에 마감':'마감 전(첫 단계 미달)'}</span></div>
   <div class="opsgrid">
    <div><div class="opsk">제안가</div><div class="num"><b style="font-size:20px">${won(r.p)}</b> <span class="mpc">${r.off}%</span></div><div class="t-cap num">소비자가 ${won(dPrice(d))} · 90일 최저가 ${won(d.low90)}</div></div>
    <div><div class="opsk">브랜드 답변 가격</div><span class="opsin big"><input type="number" step="100" value="${pin}" data-offer="${d.id}" aria-label="브랜드 답변 가격">원</span>
@@ -2755,7 +2762,7 @@ function opsOpen(){const ds=DEALS.filter(canBuy);if(!ds.length)return '<div clas
 function opsPast(){const ds=DEALS.filter(d=>dSt(d)==='past');if(!ds.length)return '<div class="t-sub" style="padding:30px 0">지난 모아 사기가 없어요</div>';
  return `<div class="opsw"><table class="opst"><thead><tr><th>제품</th><th>결과</th><th>가격</th><th class="r">참여</th><th>모집 마감</th><th></th></tr></thead><tbody>
  ${ds.map(d=>{const x=dItem(d),p=dDealPrice(d);return `<tr><td>${opsProd(x)}</td><td>${d.state==='failed'?`<span class="opsv no">성사 안 됨</span> <span class="t-cap">${d.why}</span>`:'<span class="opsv ok">성사</span>'}</td>
-  <td class="num">${p?`${won(p)} <span class="mpc">${offOf(d,p)}%</span>`:'-'}</td><td class="r num">${nf(dCount(d))}명</td><td>${d.until}</td><td class="r">${d.state==='failed'?`<button class="tbtn" data-a="opsagain:${d.id}">다시 모으기</button>`:''}</td></tr>`}).join('')}</tbody></table></div>`}
+  <td class="num">${p?`${won(p)} <span class="mpc">${offOf(d,p)}%</span>`:'-'}</td><td class="r num">${nf(dCount(d))}명</td><td>${d.until||'-'}</td><td class="r">${d.state==='failed'?`<button class="tbtn" data-a="opsagain:${d.id}">다시 모으기</button>`:''}</td></tr>`}).join('')}</tbody></table></div>`}
 
 /* ── 운영 콘솔 · 리뷰 운영 + 모아 사기 현황 (2026-12-02) ──────────────────────────────
    아래 OPS_* 는 모두 가상 예시 — 실제로는 수집 장부 · 분류 결과 · 이용 기록에서 나옴 */
@@ -3022,7 +3029,7 @@ document.addEventListener('click',e=>{
   case'dealback':Object.assign(S,S.mPrev||{screen:'moa'});S.mPrev=null;S.resetTop=1;navBack=1;draw();break;
   case'moajoin':{const d=dealOf(v);if(d.state!=='gathering')break;
    if(!S.user){S.pendJoin=[v];S.sheet='login';S.keepTop=1;draw();break}
-   S.joins[v]=true;S.keepTop=1;draw();say(`참여했어요. ${d.until}까지 모은 뒤 브랜드에 제안해요`);break}
+   S.joins[v]=true;S.keepTop=1;draw();say(`참여했어요. ${dWhen(d)} 브랜드에 제안해요`);break}
   case'moaleave':delete S.joins[v];S.keepTop=1;draw();say('참여를 취소했어요');break;
   case'moanext':S.moaNext[v]=!S.moaNext[v];S.keepTop=1;draw();say(S.moaNext[v]?'다음 모아 사기가 열리면 알려드릴게요':'알림을 껐어요');break;
   case'moaon':S.moaOn=!S.moaOn;if(!S.moaOn&&['moa','deal'].includes(S.screen))S.screen='home';S.resetTop=1;draw();say(S.moaOn?'모아 사기 탭을 보여줘요 (런칭 후 모습)':'모아 사기 탭을 숨겼어요 (런칭 전 모습)');break;
