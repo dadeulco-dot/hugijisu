@@ -2568,21 +2568,25 @@ const pcNoti=()=>pcProto()+pcGnb({sub:null,mid:null})+`<div class="wrap" style="
    리뷰와 섞지 않는 별도 탭 (런칭 때 노출 — 프로토타입은 ‘샘플’ 버튼으로 켜고 끔) · ‘대체로 만족’만 (CLAUDE.md 2-8)
    2026-10-01 방식 — 수요를 먼저 모으고, 모인 제품만 브랜드에 역제안
    ① 소비자는 가격을 고르지 않고 ‘참여하기’만 (낮은 가격 쏠림 · 담합 원천 차단)
-   ② 인원이 많을수록 할인이 커지는 ‘제안가’ 단계: 20 · 25 · 30 · 35 · 40% / 100 · 200 · 300 · 500 · 800명
+   ② 인원이 많을수록 할인이 커지는 ‘제안가’ 단계 — 제품마다 가격 기록으로 정함(2026-12-05): 기준 할인 d = (판매가 − 90일 최저가) ÷ 판매가,
+      첫 단계 d+5%p(최소 10%) · 마지막 d+15%p(최대 40%) · 가운데는 그 사이 / 100 · 300 · 600명
       (인원은 처음 값 — 운영자가 제품마다 바꿈: d.tierN)
    ③ 모집 마감 → 첫 단계를 넘은 제품만 브랜드에 제안 → 수락이면 그 단계 가격, 브랜드가 다른 가격을 내면 후기지수가 판단해 바로 열거나 거절
    ④ 열리면 **누구나** 구매 기간 동안 살 수 있음 · 참여자는 열리자마자 먼저 알림 (2026-10-02)
-   ⑤ 브랜드 가격 판단: 보호선(20% 이상 할인 + 90일 최저가 이하) 밖이면 거절 · 도달 단계에서 한 단계(5%p) 이내면 열기 · 그 밖이면 다시 협상
+   ⑤ 브랜드 가격 판단: 보호선(첫 단계 할인율 이상 + 90일 최저가 이하) 밖이면 거절 · 도달 단계에서 한 단계(5%p) 이내면 열기 · 그 밖이면 다시 협상
    ⑥ 열림(구매 기간)에서만 D-day · 하루 미만이면 실시간 시간 — 브랜드와 합의한 실제 종료일만. 리뷰 화면 · 모으는 단계는 날짜만 */
-const TIER_OFF=[20,25,30,35,40];
-const TIER_N0=[100,200,300,500,800];
+// 단계 할인율은 제품마다 (2026-12-05 대표 결정) — 브랜드가 실제로 판 가장 깊은 할인 d 에서 +5 · +10 · +15%p, 첫 단계 최소 10% · 최대 40%
+//   d 는 매주 기록한 판매가의 90일 최저가로 계산(표시가는 쓰지 않음). 가격 기록 8주 이상인 제품만 엶(실제 서비스). 간격은 처음 값 — 브랜드 답변이 쌓이면 소분류별 보정
+const TIER_GAP=[5,10,15],TIER_MIN=10,TIER_MAX=40;
+const TIER_N0=[100,300,600];
 const tickOf=c=>c<30000?100:c<100000?500:1000;   // 눈금 — 촘촘하게 해 표시 할인율과 실제 할인율을 가깝게 (내림이라 실제가 더 큼)
 const tierPrice=(C,off)=>{const t=tickOf(C);return Math.floor(C*(100-off)/100/t)*t};
-function tiersOf(d){const C=itemOf(d.pid).price,N=d.tierN||TIER_N0;return TIER_OFF.map((off,i)=>({off,p:tierPrice(C,off),need:N[i]})).filter(t=>t.p<=d.low90)}
-const hiddenTiers=d=>TIER_OFF.filter(off=>tierPrice(itemOf(d.pid).price,off)>d.low90);
-const priceRoom=d=>tiersOf(d).length>=2;   // 남는 단계가 2개 미만이면 ‘가격 여지 없음’ → 후보 아님
-const GUARD_OFF=20;
-const guardOk=(d,price)=>price<=d.low90&&price<=Math.floor(itemOf(d.pid).price*(100-GUARD_OFF)/100);
+const baseOff=(C,low90)=>Math.max(0,Math.floor((C-low90)/C*100));
+function offsOf(C,low90){const b=baseOff(C,low90),lo=Math.max(b+TIER_GAP[0],TIER_MIN),hi=Math.min(b+TIER_GAP[2],TIER_MAX);
+ if(lo>hi)return [];if(hi-lo<6)return lo===hi?[lo]:[lo,hi];return [lo,Math.round((lo+hi)/2),hi]}
+function tiersOf(d){const C=itemOf(d.pid).price,N=d.tierN||TIER_N0;return offsOf(C,d.low90).map((off,i)=>({off,p:tierPrice(C,off),need:N[i]})).filter(t=>t.p<=d.low90)}
+const priceRoom=d=>tiersOf(d).length>=1;   // 첫 단계가 40%를 넘으면(늘 크게 세일하는 제품) ‘가격 여지 없음’ → 후보 아님
+const guardOk=(d,price)=>{const t=tiersOf(d);return !!t.length&&price<=d.low90&&price<=t[0].p};   // 보호선: 90일 최저가 이하 + 첫 단계 가격 이하
 // 브랜드가 낸 가격을 어떻게 할지 — 운영 콘솔에서 자동 표시
 const offerVerdict=(d,price)=>{if(!guardOk(d,price))return 'reject';const r=dReached(d);if(!r)return 'reject';
  return offOf(d,r.p)-Math.round((1-price/dPrice(d))*100)<=5?'open':'review'};   // open 열어도 됨 · review 다시 협상 · reject 거절
@@ -2594,9 +2598,9 @@ const DEALS=[
  {id:'d3',pid:'m8',at:10,low90:35900,n:214,state:'proposing',until:'9월 30일'},
  {id:'d4',pid:'m7',at:25,low90:49000,n:341,state:'done',until:'9월 5일'},
  {id:'d5',pid:'m20',at:30,low90:29900,n:131,state:'failed',until:'9월 1일',why:'브랜드가 제안을 받지 않았어요'},
- {id:'d9',pid:'m30',at:1,low90:17900,n:74,state:'gathering',until:'10월 25일',tierN:[50,100,150,250,400]},   // 운영자 조정 예: 찜이 적은 새 제품
+ {id:'d9',pid:'m30',at:1,low90:17900,n:74,state:'gathering',until:'10월 25일',tierN:[50,150,300]},   // 운영자 조정 예: 찜이 적은 새 제품
  {id:'d10',pid:'m32',at:9,low90:18900,n:226,state:'open',offer:15500,until:'9월 28일',endInH:9.5},   // 브랜드가 다른 가격 → 후기지수 판단으로 열림 · 하루 미만
- {id:'d12',pid:'m42',at:0,low90:31000,n:52,state:'gathering',until:'10월 28일'},   // 세일 이력이 깊어 20% 단계는 숨김
+ {id:'d12',pid:'m42',at:0,low90:31000,n:52,state:'gathering',until:'10월 28일'},   // 세일 이력이 깊어(24%) 29 · 34 · 39% 단계
  {id:'d13',pid:'m43',at:12,low90:33900,n:310,state:'open',until:'9월 24일',endInH:30},
  {id:'d15',pid:'m44',at:20,low90:28500,n:180,state:'done',until:'9월 10일'},
 ];
@@ -2741,7 +2745,7 @@ const mcard=d=>{const x=dItem(d),L=labOf(x);let price,prog='';
 const mfilters=()=>{const f=S.mf,[lo,hi]=moaBounds(),brands=[...new Set(DEALS.map(d=>dItem(d).brand))].sort((a,b)=>a.localeCompare(b,'ko'));
  return `<div class="sh2">진행 상태</div>${MSTATES.map(([k,t])=>{const on=f.states.includes(k);return `<button class="ck" data-a="mst:${k}" aria-pressed="${on}"><span class="box ${on?'on':''}">${on?ic('check',14,'#fff',3):''}</span>${t}</button>`}).join('')}
  <div class="sh2">소비자가</div>${rangeBox(lo,hi,f.pmin??lo,f.pmax??hi,'moa')}
- <div class="sh2">지금 할인율</div><div class="fchips">${[[0,'전체'],[20,'20% 이상'],[25,'25% 이상'],[30,'30% 이상']].map(([v,t])=>`<button class="chip ${f.off===v?'on':''}" data-a="moff:${v}">${t}</button>`).join('')}</div>
+ <div class="sh2">지금 할인율</div><div class="fchips">${[[0,'전체'],[10,'10% 이상'],[20,'20% 이상'],[30,'30% 이상']].map(([v,t])=>`<button class="chip ${f.off===v?'on':''}" data-a="moff:${v}">${t}</button>`).join('')}</div>
  <div class="sh2">더 좁혀 보기</div>
  <button class="ck" data-a="msoon" aria-pressed="${f.soon}"><span class="box ${f.soon?'on':''}">${f.soon?ic('check',14,'#fff',3):''}</span>곧 다음 단계 (20% 안쪽 남음)</button>
  <button class="ck" data-a="mmine" aria-pressed="${f.mine}"><span class="box ${f.mine?'on':''}">${f.mine?ic('check',14,'#fff',3):''}</span>내가 참여한 것만</button>
@@ -2774,13 +2778,13 @@ const favSegEl=()=>{if(!favSegOn())return '';const fn=favItems().length,jn=joine
 const favSeg=()=>favSegOn()?S.favSeg:'fav';
 
 /* 참여 인원별 할인 단계 */
-const tiersUI=d=>{const ts=tiersOf(d),c=dCount(d),r=dReached(d),nx=dNext(d),hid=hiddenTiers(d),deal=dDealPrice(d);
+const tiersUI=d=>{const ts=tiersOf(d),c=dCount(d),r=dReached(d),nx=dNext(d),deal=dDealPrice(d);
  return `<div class="lad">${ts.map(t=>{const hit=c>=t.need,cur=r===t;return `<div class="trow ${hit?'hit':''} ${cur?'cur':''}">
   <span class="loff num">${t.off}%</span><span class="lp num">${won(t.p)}</span>
   <span class="lb"><i style="width:${Math.min(100,c/t.need*100)}%"></i></span>
   <span class="lcn num">${nf(t.need)}명${hit?'<span class="over">도달</span>':''}</span></div>`}).join('')}</div>
  <div class="t-sub num" style="margin-top:8px;font-weight:600">${d.state==='gathering'?(nx?`지금 ${c}명 · 다음 ${nx.off}%까지 ${nx.need-c}명`:`지금 ${c}명 · 마지막 단계까지 모였어요`):`${c}명이 모였어요`}</div>
- <div class="t-cap" style="margin-top:4px">${bySent(`모두 제안가예요. 사람이 많이 모일수록 더 큰 할인을 브랜드에 제안해요. 확정 가격은 브랜드 답변 뒤 정해져요.${hid.length?` 세일 때 이미 팔린 가격보다 비싼 단계(${hid.join(' · ')}%)는 뺐어요.`:''}`)}</div>`};
+ <div class="t-cap" style="margin-top:4px">${bySent(`모두 제안가예요. 사람이 많이 모일수록 더 큰 할인을 브랜드에 제안해요. 확정 가격은 브랜드 답변 뒤 정해져요. 최근 90일 최저가(${won(d.low90)})보다 싸게 시작해요.`)}</div>`};
 const dealBottom=d=>{const j=myJoin(d);
  if(dPaused(d))return `<button class="main ${S.moaNext[d.id]?'on':''}" data-a="moanext:${d.id}">${S.moaNext[d.id]?'다시 열리면 알려드릴게요':'다시 열리면 알려주세요'}</button>`;
  if(d.state==='gathering')return j?`<div class="jbar"><div><div style="font-size:15px;font-weight:700">참여 중이에요</div><div class="t-cap">열리면 먼저 알려드려요</div></div><button class="tbtn" data-a="moaleave:${d.id}">참여 취소</button></div>`
@@ -2828,7 +2832,7 @@ const dealParts=(d,pc)=>{const x=dItem(d),st=dStatus(d),L=labOf(x);
  const rev=`<section class="dsec"><div class="t-h">이 제품, 살 만할까요?</div><div style="margin-top:10px">${reviewMini(x)}</div></section>`;
  const how=`<section class="dsec"><div class="t-h">이렇게 진행돼요</div>
   <div class="hsteps">${['참여하기','모집 마감','후기지수가 브랜드에 제안','열리면 참여하신 분께 먼저 알림','구매 기간 동안 누구나 브랜드 페이지에서 구매'].map((t,i)=>`<div><span class="sn num">${i+1}</span>${t}</div>`).join('')}</div>
-  <div class="mrules">${[['브랜드 가격','다른 가격을 내면 후기지수가 판단해요'],['거절 기준','20% 미만 할인 · 세일 때보다 비싼 가격'],['가격 공개','바뀐 가격은 제품 페이지에 그대로 밝혀요'],['결제','브랜드 페이지에서 해요'],['수수료','후기지수는 브랜드에서 수수료를 받아요']]
+  <div class="mrules">${[['브랜드 가격','다른 가격을 내면 후기지수가 판단해요'],['거절 기준','첫 단계보다 작은 할인 · 세일 때보다 비싼 가격'],['가격 공개','바뀐 가격은 제품 페이지에 그대로 밝혀요'],['결제','브랜드 페이지에서 해요'],['수수료','후기지수는 브랜드에서 수수료를 받아요']]
    .map(([k,v])=>`<div class="srw"><span class="sk">${k}</span><span class="sv">${v}</span></div>`).join('')}</div></section>`;
  const mid=midOf(x.sub).mid,rel=DEALS.filter(o=>o.id!==d.id&&midOf(dItem(o).sub).mid===mid&&(['gathering','proposing'].includes(o.state)||canBuy(o))).sort(msortF.hot).slice(0,4);
  const related=rel.length?`<section class="dsec"><div class="t-h">${mid}의 다른 모아 사기</div><div class="mgrid2" style="margin-top:6px">${rel.map(mcard).join('')}</div></section>`:'';
@@ -2851,7 +2855,7 @@ const homeMoa=pc=>{if(!S.moaOn)return '';const all=hmLive(),doms=Object.keys(TAX
   ${pc?'':`<button class="main" style="width:100%;height:50px;margin-top:12px" data-a="moa">모아 사기 전체 보기</button>`}</div></section>`};
 /* 창 */
 const moaHowSheet=()=>`<div class="pad"><div class="t-h">어떻게 진행되나요</div>
- ${[['‘참여하기’만 누르세요','가격은 고르지 않아요. 참여해도 꼭 사야 하는 건 아니에요.'],['사람이 많이 모일수록 할인이 커져요','100명 20% · 200명 25% · 300명 30% · 500명 35% · 800명 40%처럼, 모인 인원에 맞는 ‘제안가’가 정해져요.'],['모집이 끝나면 후기지수가 브랜드에 제안해요','첫 단계를 넘은 제품만 제안해요. 20% 미만이나 세일 때보다 비싼 가격은 후기지수가 받지 않아요.'],['열리면 누구나 살 수 있어요','참여하신 분께는 열리자마자 먼저 알려드려요. 브랜드가 다른 가격을 내면 후기지수가 판단해 열고, 바뀐 가격은 그대로 밝혀요. 구매 기간 동안 브랜드 페이지에서 사요.']]
+ ${[['‘참여하기’만 누르세요','가격은 고르지 않아요. 참여해도 꼭 사야 하는 건 아니에요.'],['사람이 많이 모일수록 할인이 커져요','최근 90일 가장 낮았던 가격보다 더 싼 가격부터 세 단계로, 모인 인원에 맞는 ‘제안가’가 정해져요.'],['모집이 끝나면 후기지수가 브랜드에 제안해요','첫 단계를 넘은 제품만 제안해요. 첫 단계보다 할인이 작거나 세일 때보다 비싼 가격은 후기지수가 받지 않아요.'],['열리면 누구나 살 수 있어요','참여하신 분께는 열리자마자 먼저 알려드려요. 브랜드가 다른 가격을 내면 후기지수가 판단해 열고, 바뀐 가격은 그대로 밝혀요. 구매 기간 동안 브랜드 페이지에서 사요.']]
   .map(([t,d2],i)=>`<div class="hrow"><span class="sn num">${i+1}</span><div><div style="font-size:15px;font-weight:700">${t}</div><div class="t-sub">${d2}</div></div></div>`).join('')}
  <div class="t-cap" style="margin-top:12px">인원 기준은 제품마다 조금씩 다를 수 있어요. ${FEE}</div></div>`;
 
@@ -2880,7 +2884,7 @@ const opsLab=x=>{const L=labOf(x);return `<span class="opsl" style="color:${LCOL
 const opsVd={open:['열어도 됨','ok'],review:['다시 협상','opsrev'],reject:['거절','no']};   // 'mid' 는 홈 중분류 버튼(.mid)과 겹쳐 쓰지 않음
 const opsDays=n=>{const t=new Date(Date.now()+n*864e5);return `${t.getMonth()+1}월 ${t.getDate()}일`};
 // 첫 단계 인원 (2026-12-04 대표 확정): 10만 원 이상은 50명부터 · 그 밖은 100명부터
-const autoTierN=price=>price>=100000?[50,100,150,250,400]:TIER_N0.slice();
+const autoTierN=price=>price>=100000?[50,150,300]:TIER_N0.slice();
 // 자동 등록 (2026-12-04 대표 결정): 「대체로 만족」 + 표본 충분한 제품은 사람이 고르지 않고 모두 「모으는 중」에 — 대기업 포함
 // 실제 제품(프라이팬)은 참여 인원을 꾸며 내지 않고 0명에서 시작
 ALL().filter(x=>labOf(x)==='대체로 만족'&&!DEALS.some(d=>d.pid===x.id)).forEach(x=>{const low90=opsLow90(x);
@@ -2903,9 +2907,9 @@ function opsCand(){const xs=opsCands(),key=S.opsGroup==='brand'?(x=>x.brand):(x=
    ${open?`<tr class="opsprep"><td colspan="9">${opsPrep(x,c)}</td></tr>`:''}`}).join('')}`}).join('')}</tbody></table></div>`:'<div class="t-sub" style="padding:30px 0">지금 열 수 있는 요청이 없어요</div>'}`};
 function opsPrep(x,c){const dr=S.opsDraft[x.id]||(S.opsDraft[x.id]={tierN:TIER_N0.slice(),days:14});const tmp={pid:x.id,low90:c.low90,tierN:dr.tierN};
  return `<div class="opsbox"><div class="opsh">‘${x.brand} ${x.name}’ 모아 사기 열기</div>
-  <div class="opstiers">${TIER_OFF.map((off,i)=>{const p=tierPrice(x.price,off),hid=p>c.low90;return `<label class="opstier ${hid?'hid':''}"><span class="num"><b>${off}%</b> ${won(p)}</span>
+  <div class="opstiers">${offsOf(x.price,c.low90).map((off,i)=>{const p=tierPrice(x.price,off),hid=p>c.low90;return `<label class="opstier ${hid?'hid':''}"><span class="num"><b>${off}%</b> ${won(p)}</span>
    <span class="opsin"><input type="number" min="1" step="10" value="${dr.tierN[i]}" data-ops="tier:${x.id}:${i}" aria-label="${off}% 단계 인원" ${hid?'disabled':''}>명</span>${hid?'<span class="t-cap">90일 최저가보다 비싸 숨김</span>':''}</label>`}).join('')}</div>
-  <div class="t-cap" style="margin-top:6px">처음 값 100 · 200 · 300 · 500 · 800명. 찜이 적은 제품은 낮춰 주세요. 위 단계일수록 인원이 많아야 해요.</div>
+  <div class="t-cap" style="margin-top:6px">처음 값 100 · 300 · 600명(10만 원 이상 50 · 150 · 300명). 찜이 적은 제품은 낮춰 주세요. 단계 할인율은 90일 최저가로 정해져요.</div>
   <div class="opsrow"><label class="opsf">모집 기간 <span class="opsin"><input type="number" min="3" max="60" value="${dr.days}" data-ops="days:${x.id}">일</span> <span class="t-cap">→ ${opsDays(dr.days)}까지</span></label>
    <span style="margin-left:auto;display:flex;gap:8px"><button class="tbtn" data-a="opsprep:${x.id}">취소</button><button class="tbtn opsgo" data-a="opsopen:${x.id}">모아 사기 열기</button></span></div></div>`}
 
@@ -2914,12 +2918,12 @@ function opsGather(){const ds=DEALS.filter(d=>d.state==='gathering');if(!ds.leng
  return `<div class="opsw"><table class="opst"><thead><tr><th>제품</th><th class="r">참여</th><th>도달 단계</th><th>다음 단계</th><th>모집 마감</th><th>인원 기준 (바꿀 수 있어요)</th><th></th></tr></thead><tbody>
  ${ds.map(d=>{const x=dItem(d),c=dCount(d),r=dReached(d),nx=dNext(d),N=d.tierN||TIER_N0;return `<tr><td>${opsProd(x)}</td><td class="r num"><b>${nf(c)}</b>명</td>
   <td>${r?`<b class="num">${r.off}%</b> <span class="t-cap num">${won(r.p)}</span>`:'<span class="t-cap">아직 없음</span>'}</td><td class="num">${nx?`${nx.off}%까지 ${nx.need-c}명`:'마지막 단계'}</td><td>${d.until}</td>
-  <td><div class="opsns">${TIER_OFF.map((off,i)=>{const hid=tierPrice(dPrice(d),off)>d.low90;return `<label class="${hid?'hid':''}"><span class="t-cap">${off}%</span><input type="number" min="1" step="10" value="${N[i]}" data-ops="dtier:${d.id}:${i}" ${hid?'disabled':''} aria-label="${off}% 단계 인원"></label>`}).join('')}</div></td>
+  <td><div class="opsns">${offsOf(dPrice(d),d.low90).map((off,i)=>{const hid=tierPrice(dPrice(d),off)>d.low90;return `<label class="${hid?'hid':''}"><span class="t-cap">${off}%</span><input type="number" min="1" step="10" value="${N[i]}" data-ops="dtier:${d.id}:${i}" ${hid?'disabled':''} aria-label="${off}% 단계 인원"></label>`}).join('')}</div></td>
   <td class="r"><div style="display:flex;gap:6px;justify-content:flex-end">${r?`<button class="tbtn opsgo" data-a="opsclose:${d.id}">마감하고 제안</button>`:`<button class="tbtn" data-a="opsclose:${d.id}">마감 (첫 단계 미달)</button>`}<button class="tbtn" data-a="deal:${d.id}">고객 화면</button></div></td></tr>`}).join('')}</tbody></table></div>`}
 
 /* ③ 브랜드 답변 */
 function opsVerdictHtml(d,price){const v=offerVerdict(d,price),r=dReached(d),off=Math.round((1-price/dPrice(d))*100),[t,c]=opsVd[v];
- const why=v==='reject'?(!guardOk(d,price)?(price>d.low90?'90일 최저가보다 비싸요':'20% 미만 할인이에요'):'제안할 단계가 없어요'):price===r.p?'제안가 그대로예요':off>r.off?`제안보다 ${off-r.off}%p 더 할인 (브랜드 ${off}%)`:`제안 ${r.off}% → 브랜드 ${off}% · ${r.off-off}%p 적게 할인${v==='review'?' (한 단계 넘음)':''}`;
+ const why=v==='reject'?(!guardOk(d,price)?(price>d.low90?'90일 최저가보다 비싸요':'첫 단계보다 할인이 작아요'):'제안할 단계가 없어요'):price===r.p?'제안가 그대로예요':off>r.off?`제안보다 ${off-r.off}%p 더 할인 (브랜드 ${off}%)`:`제안 ${r.off}% → 브랜드 ${off}% · ${r.off-off}%p 적게 할인${v==='review'?' (한 단계 넘음)':''}`;
  return `<span class="opsv ${c}">${t}</span><span class="t-cap">${why}</span>`}
 /* 브랜드 제안서(자동) · 연락 기록 · 계약서 초안 — docs/moa-buy.md 6장 (2026-12-04) */
 const FEE_RATE=12,ANS_DAYS=7,WEEK_CAP=5;   // 수수료율(부가세 별도) · 답변 기한 · 한 주에 제안할 건수 (처음 값)
@@ -2944,7 +2948,7 @@ const opsContact=d=>{const c=S.opsCon[d.id]||{},n=(c.sent||[]).length,ch=c.ch||'
 const opsContract=()=>`<div class="opsbar"><span class="t-sub">브랜드와 맺을 계약서의 초안이에요. 법률 검토 전이라 그대로 쓰면 안 돼요. 첫 성사 전에 전문가 확인을 받아요.</span></div>
  <div class="opsdoc" style="margin-top:14px"><b>모아 사기 판매 협약서 (초안 · 2026-12-04)</b>
  ${[['제1조 목적','후기지수(이하 ‘갑’)가 모은 구매 희망자에게 브랜드(이하 ‘을’)가 정한 기간 동안 합의한 가격으로 제품을 판매하는 일(이하 ‘모아 사기’)의 조건을 정한다.'],
- ['제2조 대상과 가격','대상 제품, 판매 가격, 구매 기간, 준비 수량은 건마다 별지에 적는다. 판매 가격은 소비자가에서 20% 이상 할인한 가격이어야 하고, 최근 90일 동안 을이 판 가장 낮은 가격보다 높지 않아야 한다.'],
+ ['제2조 대상과 가격','대상 제품, 판매 가격, 구매 기간, 준비 수량은 건마다 별지에 적는다. 판매 가격은 건마다 정한 첫 단계 할인율 이상 할인한 가격이어야 하고, 최근 90일 동안 을이 판 가장 낮은 가격보다 높지 않아야 한다.'],
  ['제3조 판매 방식','판매와 결제는 을의 판매 페이지에서 한다. 구매 기간에는 누구나 살 수 있다. 갑은 참여자에게 열림을 먼저 알린다.'],
  ['제4조 판매 수량 확인','다음 중 건마다 합의한 방법으로 확인한다. ① 모아 사기 전용 쿠폰 코드의 사용 내역 ② 모아 사기 전용 상품의 판매 내역 ③ 구매 기간의 해당 제품 판매 내역(합의한 가격으로 팔린 수량). 을은 구매 기간이 끝난 뒤 7일 안에 내역 화면이나 파일을 갑에게 준다.'],
  [`제5조 수수료`,`을은 모아 사기로 팔린 금액(취소 · 반품 제외, 부가세 포함 판매가 기준)의 ${FEE_RATE}%를 수수료로 갑에게 지급한다. 부가가치세는 따로 더한다.`],
@@ -2965,7 +2969,7 @@ function opsPropose(){const ds=DEALS.filter(d=>d.state==='proposing');if(!ds.len
    <div><div class="opsk">구매 기간</div><span class="opsin"><input type="number" min="1" max="30" value="${S.opsEndDays[d.id]??5}" data-ops="end:${d.id}">일</span><div class="t-cap">열면 그날부터 · D-day로 보여요</div></div></div>
   <div class="opsrow" style="margin-top:14px"><label class="opsf" style="flex:1">메모 <input class="opslink" style="flex:1;width:auto" type="text" placeholder="연락한 날 · 담당자 · 주고받은 이야기" value="${escA(S.opsMemo[x.brand]||'')}" data-ops="memo:${escA(x.brand)}" aria-label="${escA(x.brand)} 메모"></label></div>
   ${opsContact(d)}
-  <div class="opsrow"><span class="t-cap">판단 기준 — 20% 미만 · 90일 최저가보다 비싸면 거절 · 제안 단계에서 한 단계(5%p) 이내면 열기 · 그 밖은 다시 협상</span>
+  <div class="opsrow"><span class="t-cap">판단 기준 — 첫 단계보다 작은 할인 · 90일 최저가보다 비싸면 거절 · 제안 단계에서 한 단계(5%p) 이내면 열기 · 그 밖은 다시 협상</span>
    <span style="margin-left:auto;display:flex;gap:8px"><button class="tbtn" data-a="opsreject:${d.id}">거절됨 (성사 안 됨)</button><button class="tbtn opsgo" data-a="opsgoopen:${d.id}" data-oo="${d.id}" ${v==='open'?'':'aria-disabled="true"'}>이 가격으로 열기</button></span></div></div>`}).join('')}
 
 /* ④ 열림 · ⑤ 지난 */
@@ -3218,7 +3222,7 @@ document.addEventListener('click',e=>{
   case'opsbig':S.opsBig[v]=!S.opsBig[v];S.keepTop=1;draw();say(S.opsBig[v]?`${v} 제품을 후보에서 뺐어요 (대기업 · 계열사)`:`${v}를 다시 후보에 넣었어요`);break;
   case'opsprep':S.opsOpen=S.opsOpen===v?null:v;S.keepTop=1;draw();break;
   case'opsopen':{const x=itemOf(v),c=opsCheck(x),dr=S.opsDraft[v]||{tierN:TIER_N0.slice(),days:14},N=dr.tierN;
-   const vis=TIER_OFF.map((off,i)=>[tierPrice(x.price,off)<=c.low90,N[i]]).filter(t=>t[0]).map(t=>t[1]);
+   const vis=offsOf(x.price,c.low90).map((off,i)=>[tierPrice(x.price,off)<=c.low90,N[i]]).filter(t=>t[0]).map(t=>t[1]);
    if(vis.some((n,i)=>i&&n<=vis[i-1])){say('위 단계일수록 인원이 많아야 해요');break}
    const id='d'+(DEALS.length+1+Math.floor(Math.random()*900));DEALS.push({id,pid:v,at:0,low90:c.low90,n:0,state:'gathering',until:opsDays(dr.days),tierN:N.slice(),...(labOf(x)==='의견 갈림'?{byReq:reqN(x)}:{})});
    S.opsOpen=null;S.keepTop=1;draw();say(`‘${x.name}’ 모아 사기를 열었어요 — 모아 사기 탭에 바로 보여요`);break}
