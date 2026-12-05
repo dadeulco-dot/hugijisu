@@ -71,7 +71,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 .abt-li{padding:14px 0;border-bottom:.5px solid var(--line)}
 .abt-li:last-of-type{border-bottom:0}
 .abt-lt{font-size:16px;font-weight:700;letter-spacing:-.02em}
-.abt-ld{color:var(--sub);margin-top:3px;text-wrap:pretty}
+.abt-ld{color:var(--sub);margin-top:3px;text-wrap:balance}
 .abt-end{margin-top:34px;padding:34px 0 8px;border-top:.5px solid var(--line);display:flex;flex-direction:column;align-items:flex-start;gap:20px}
 .tbtn.abt-cta{background:var(--ink);color:var(--surface);border-color:var(--ink);min-height:48px;padding:0 22px;font-size:15px}
 .abt-pc{margin-top:6px}
@@ -2058,13 +2058,18 @@ const aboutBody=()=>{const fp=allIn('프라이팬').filter(x=>x.real&&!isThin(x)
   <p class="abt-sr">後記指數(후기지수), 後起之秀(후기지수)</p></section>
 
  <section class="abt-sec"><h2 class="abt-h2">왜 만들었나요</h2>
-  <p class="t-body abt-p">리뷰가 수천 개씩 쌓인 제품도 별점은 대부분 4점대 후반이라, 별점만으로는 고르기 어려워요. 그런데 후기를 하나하나 읽어 보면 이야기가 꽤 달라요.</p>
+  <p class="t-body abt-p">제품 하나를 고르려고 해도 이런 일이 되풀이돼요.</p>
+  ${[['후기가 너무 많아요','인기 제품은 후기가 수천, 수만 개씩 쌓여 있어요. 하나하나 다 읽어 볼 수가 없어요.'],
+   ['어떤 제품이 있는지 다 찾기 어려워요','같은 종류라도 브랜드마다 스토어가 따로라, 비교할 후보를 모으는 일부터 시간이 걸려요.'],
+   ['광고와 추천이 너무 많아요','광고, 협찬 글, 추천 목록 사이에서 실제로 써 본 사람의 이야기를 골라내기 어려워요.'],
+   ['별점은 거의 같아요','별점은 대부분 4점대 후반이라 별점만으로는 고르기 어려워요. 그런데 후기를 하나하나 읽어 보면 이야기가 꽤 달라요.']]
+   .map(([t,d])=>`<div class="abt-li"><div class="abt-lt">${t}</div><div class="t-body abt-ld">${d}</div></div>`).join('')}
   <div class="abt-cmp" role="img" aria-label="실제 프라이팬 ${fp.length}개의 네이버 별점은 ${rmin}에서 ${rmax}, 후기지수는 ${imin}에서 ${imax}">
    <div class="abt-ct">프라이팬 ${fp.length}개를 두 숫자로 보면</div>
    <div class="abt-cr"><span class="abt-cl">네이버 별점</span>${bar(rmin,rmax,5)}<b class="num">${rmin}~${rmax}</b></div>
    <div class="abt-cr"><span class="abt-cl">후기지수</span>${bar(imin,imax,100)}<b class="num">${imin}~${imax}</b></div>
    <div class="t-cap" style="margin-top:8px">막대는 별점 5점, 후기지수 100점을 끝으로 한 범위예요. 실제 후기로 계산했어요.</div></div>
-  <p class="t-body abt-p">후기지수는 이 차이를 보여 드리려고 만들었어요. 수천 개의 후기를 대신 읽고, 제품 이야기를 한 후기 중 문제를 말하지 않은 후기가 얼마나 되는지 숫자로 알려 드려요.</p></section>
+  <p class="t-body abt-p"><b>후기지수는 이 수고를 대신하려고 만들었어요.</b><br>브랜드스토어가 있는 브랜드의 제품을 종류별로 한곳에 모으고, 광고 글 대신 산 사람이 쓴 브랜드스토어 후기만 하나하나 모두 읽어요. 내용 없는 글이나 같은 글을 복사해 올린 것은 빼고, 남은 후기 중 문제를 말하지 않은 후기가 얼마나 되는지 숫자 하나로 알려 드려요.</p></section>
 
  <section class="abt-sec"><h2 class="abt-h2">이렇게 써 주세요</h2>
   ${use.map(([t,d])=>`<div class="abt-li"><div class="abt-lt">${t}</div><div class="t-body abt-ld">${d}</div></div>`).join('')}</section>
