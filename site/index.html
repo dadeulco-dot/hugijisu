@@ -641,6 +641,64 @@ div.lrow{grid-template-columns:116px minmax(0,1fr) auto}
 .main[aria-disabled="true"]{background:var(--surface2);color:var(--sub);border:1px solid var(--line)}
 .dgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:48px;align-items:start;margin-top:4px}
 .dgrid .main{width:100%;height:54px}
+/* 모아 사기 상세 (2026-12-06 개편) — 모바일: 사진 · 이름 · 참여 카드가 첫 화면 / PC: 왼쪽 내용 · 오른쪽 고정 칸(이름 · 참여 카드 · 버튼) */
+.mdimg{position:relative}
+.mdimg .dth{width:100%!important;height:auto!important;aspect-ratio:16/10;border-radius:16px}
+.mdimg .dth svg{width:46%;height:auto}
+.mdimg .dth img{object-fit:contain!important}
+.mdtitle{margin-top:14px}
+.mdtitle .mdn{font-size:20px;font-weight:800;letter-spacing:-.03em;line-height:1.35;margin:2px 0 0;text-wrap:balance;word-break:keep-all}
+.mdp{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:56px;align-items:start;margin-top:4px}
+.mdp .mdimg .dth{aspect-ratio:3/2}
+.mdp .mdimg .dth svg{width:40%}
+.mdps{position:sticky;top:88px}
+.mdp .mdtitle{margin-top:0}
+.mdp .mdtitle .mdn{font-size:24px}
+.mdpcta{margin-top:14px}
+.mdpcta .main{width:100%;height:56px;font-size:17px}
+.mdpcta .jbar{min-height:56px}
+/* 참여 카드 — 숫자 · 남은 인원 · 협상 목표 · 부담 없음을 한 카드에 (한 겹, 안쪽은 선으로만 나눔) */
+.mjoin{margin-top:16px;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.04)}
+.mjoin>div{padding:16px 18px}
+.mjoin>div+div{border-top:1px solid var(--line2)}
+.mjoin .mneed{border:0;border-radius:0}
+.mjoin .mneedh b{font-size:30px;letter-spacing:-.03em}
+.mjoin .mneedh .mjn{font-size:15px;font-weight:700;color:var(--ink2)}
+.mjoin .mneedh .mjn b{margin-right:3px;color:var(--ink)}
+.mjoin .mneedh .t-sub{font-weight:600}
+.mjleft{margin-top:10px;font-size:15px;font-weight:700;color:var(--ink);line-height:1.45}
+.mjsub{margin-top:4px;font-size:13px;color:var(--meta);line-height:1.5}
+.mjtag{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:12px;background:var(--brandBg);color:var(--brand);font-size:12px;font-weight:700;margin-left:6px;vertical-align:3px}
+.mjgoal{display:grid;gap:14px}
+.mjg{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;align-items:start}
+.mjg .mji{width:32px;height:32px;border-radius:10px;background:var(--brandBg);display:flex;align-items:center;justify-content:center}
+.mjg b{display:block;font-size:15px;font-weight:700;color:var(--ink);line-height:1.45;letter-spacing:-.01em;word-break:keep-all}
+.mjg p{margin:2px 0 0;font-size:14px;color:var(--sub);line-height:1.55;word-break:keep-all;text-wrap:pretty}
+.mjg .nw{white-space:nowrap}
+.mjsafe{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0;padding:0;list-style:none}
+.mjsafe li{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;color:var(--ink2);white-space:nowrap}
+.mjnote{margin-top:8px;font-size:13px;color:var(--meta);line-height:1.5;word-break:keep-all;text-wrap:balance}
+.mjshare{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.mjshare .tbtn{min-height:44px}
+/* 모바일 아래 막대 — 참여 인원을 버튼 옆에 */
+.mjbar{flex:1;display:flex;align-items:center;gap:12px;min-height:52px}
+.mjbar .mjbl{flex:1;min-width:0}
+.mjbar .mjbl b{font-size:16px;font-weight:800}
+.mjbar .main{flex:0 0 56%}
+/* 진행 단계 — 지금 어디인지 */
+.mstep{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:14px 0 0;padding:0;list-style:none}
+.mstep li{position:relative;padding-top:24px;text-align:center;font-size:13px;color:var(--sub);line-height:1.4;word-break:keep-all;text-wrap:balance}
+.mstep li i{position:absolute;top:4px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:7px;background:var(--surface);border:2px solid var(--faint);z-index:1}
+.mstep li::before{content:'';position:absolute;top:10px;left:0;right:0;height:2px;background:var(--line)}
+.mstep li:first-child::before{left:50%}.mstep li:last-child::before{right:50%}
+.mstep li.done i,.mstep li.on i{background:var(--brand);border-color:var(--brand)}
+.mstep li.done::before{background:var(--brand)}
+.mstep li.on i{box-shadow:0 0 0 4px var(--brandBg)}
+.mstep b{display:block;margin-top:6px;font-size:14px;font-weight:700;color:var(--ink2);padding:0 3px}
+.mstep li.on b{color:var(--brand)}
+.mstep span{display:block;margin-top:2px;padding:0 3px}
+.mstep em{display:inline-block;margin-top:6px;font-style:normal;font-size:12px;font-weight:700;color:var(--brand);background:var(--brandBg);border-radius:10px;padding:2px 8px}
+.mdwhy{margin-top:4px;font-size:14px;color:var(--sub);line-height:1.5}
 .mreview{margin-top:18px}
 /* 모아 사기 — 쇼핑몰형 */
 .mintro{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--ink2)}
@@ -894,6 +952,7 @@ const I={
  moa:'<circle cx="8.5" cy="8" r="3"/><circle cx="16" cy="9" r="2.5"/><path d="M3 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><path d="M14.5 14.2c.5-.1 1-.2 1.5-.2 2.3 0 4.2 1.6 4.8 4.4"/>',
  grid:'<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+ tag:'<path d="M3.5 12.6V5a1.5 1.5 0 011.5-1.5h7.6L21 11.9a1.5 1.5 0 010 2.1l-7 7a1.5 1.5 0 01-2.1 0z"/><circle cx="8.2" cy="8.2" r="1.5"/>',
  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.2"/>',
  list:'<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r=".6"/><circle cx="4" cy="12" r=".6"/><circle cx="4" cy="18" r=".6"/>',
 };
@@ -2785,8 +2844,11 @@ const moaBody=()=>{if(S.moaSeg==='mine')return `<div class="scr" id="scr"><div c
  <div class="foot"><div class="t-cap">찾는 제품이 없으면 그 제품의 후기 화면 맨 아래에서 모아 사기를 요청할 수 있어요. <button class="plink" data-a="search">제품 찾기</button></div><div class="t-cap" style="margin-top:6px">${FEE}</div><div class="t-cap" style="margin-top:6px">프로토타입 안내: 실제 프라이팬을 뺀 제품과 참여 인원은 가상이에요</div></div></div>`};
 const dealTop=()=>`<div class="top"><button class="ib" data-a="dealback" aria-label="뒤로">${ic('back',22,'var(--ink)')}</button>
  <div style="flex:1;font-size:17px;font-weight:700;letter-spacing:-.02em">모아 사기</div><button class="ib" data-a="say:링크를 복사했어요" aria-label="공유">${ic('share',21,'var(--ink)')}</button></div>`;
-const dealBody=()=>{const d=dealOf(S.did),q=dealParts(d,false);return `<div class="scr" id="scr"><div class="pad" style="padding-top:12px">${q.head}${q.lad}${q.rev}${q.how}${q.related}</div>
- <div class="foot"><div class="t-cap">프로토타입 안내: 모아 사기 제품과 숫자는 모두 가상이에요</div></div></div><div class="bottom">${dealBottom(d)}</div>`};
+const dealBody=()=>{const d=dealOf(S.did),q=dealParts(d,false);return `<div class="scr" id="scr"><div class="pad" style="padding-top:12px">${q.img}${q.title}${q.status}${q.proof}${q.rev}${q.chart}${q.how}${q.related}</div>
+ <div class="foot"><div class="t-cap">프로토타입 안내: 모아 사기 제품과 숫자는 모두 가상이에요</div></div></div><div class="bottom">${mDealBar(d)}</div>`};
+// 모바일 아래 막대 — 모으는 중이면 참여 인원을 버튼 옆에 (내리며 읽는 동안에도 보이게)
+const mDealBar=d=>{if(d.state!=='gathering'||dPaused(d)||myJoin(d))return dealBottom(d);const c=dCount(d),N=needOf(d),r=dReached(d);
+ return `<div class="mjbar"><div class="mjbl"><div>${c?`<b class="num">${nf(c)}명</b> 참여 중`:'<b>첫 참여자</b>를 기다려요'}</div><div class="t-cap num" style="white-space:nowrap">${r?`${dU(d)}까지 더 모아요`:`${nf(N-c)}명 더 모이면 제안해요`}</div></div>${dealBottom(d)}</div>`};
 /* PC */
 const pcMoa=()=>{const xs=mList();return pcProto()+pcGnb({sub:null,mid:null})+`<div class="wrap" style="padding-bottom:100px">
  <div class="pcrumb"><button data-a="home" style="color:var(--meta)">홈</button><span aria-hidden="true">›</span>${S.moaSeg==='mine'?'<button data-a="moaseg:live" style="color:var(--meta)">모아 사기</button><span aria-hidden="true">›</span><b>내 참여</b>':'<b>모아 사기</b>'}</div>
@@ -2802,7 +2864,7 @@ const pcMoa=()=>{const xs=mList();return pcProto()+pcGnb({sub:null,mid:null})+`<
  <div class="foot"><div class="t-cap">찾는 제품이 없으면 그 제품의 후기 화면 맨 아래에서 모아 사기를 요청할 수 있어요. <button class="plink" data-a="search">제품 찾기</button></div><div class="t-cap" style="margin-top:6px">${FEE}</div><div class="t-cap" style="margin-top:6px">프로토타입 안내: 실제 프라이팬을 뺀 제품과 참여 인원은 가상이에요</div></div></div>`};
 const pcDeal=()=>{const d=dealOf(S.did),q=dealParts(d,true);return pcProto()+pcGnb({sub:null,mid:null})+`<div class="wrap" style="padding-bottom:100px">
  <div class="pcrumb"><button data-a="moa" style="color:var(--meta)">모아 사기</button><span aria-hidden="true">›</span><span>${midOf(q.x.sub).mid}</span><span aria-hidden="true">›</span><b>${q.x.brand} ${q.x.name}</b></div>
- <div class="dgrid"><div>${q.head}${q.lad}<div style="margin-top:16px;max-width:460px">${dealBottom(d)}</div></div><div>${q.rev}${q.how}</div></div>
+ <div class="mdp"><div>${q.img}${q.proof}${q.rev}${q.chart}${q.how}</div><aside><div class="mdps">${q.title}${q.status}<div class="mdpcta">${dealBottom(d)}</div></div></aside></div>
  ${q.related}<div class="foot"><div class="t-cap">프로토타입 안내: 모아 사기 제품과 숫자는 모두 가상이에요</div></div></div>`};
 /* 홈의 모아 사기 소개 — 첫 화면 아래 별도 칸. 리뷰 섹션에 영향 없음 · 탭을 숨기면 함께 사라짐 */
 
@@ -2865,14 +2927,32 @@ const favSeg=()=>favSegOn()?S.favSeg:'fav';
 /* 가격은 이렇게 정해요 — 모일수록 협상력이 커진다는 것을 꼭 보여 줌 (2026-12-06 대표 결정) */
 const MOA_TARGET='최근 90일 동안 기록한 가장 낮은 가격 이하, 혹은 20% 이상 할인을 목표로 해요.';
 const MOA_TARGET_UI='최근 90일 동안 기록한 가장 낮은 가격 이하, <span class="nw">혹은 20% 이상 할인을</span> 목표로 해요.';   // ‘혹은 20% 이상 할인을’이 줄 끝에서 갈라지지 않게
-const priceHowUI=d=>{const c=dCount(d),N=needOf(d),r=dReached(d);
+const priceHowUI=d=>{const c=dCount(d),N=needOf(d);   // 모으는 중은 참여 카드(joinCard)가 맡음
  const rule=`<div class="mhow2"><p>후기지수가 브랜드와 가격을 협상해요.<br>${MOA_TARGET_UI}</p><p>${bySent(`${nf(N)}명이 모여야 브랜드에 제안할 수 있어요. 많이 모일수록 더 낮은 가격으로 협상할 수 있어요.`)}</p></div>`;
  if(['open','done'].includes(d.state))return `<div class="mproof">${dProof(d).map(t=>`<div>${ic('check',16,'var(--brand)',2.6)}<span>${t}</span></div>`).join('')}</div>`;
  if(d.state==='proposing')return `<div class="t-sub num" style="font-weight:600">${nf(c)}명이 모여 브랜드와 가격을 협상하고 있어요</div>${rule}`;
- if(d.state!=='gathering')return rule;
- return `<div class="mneed"><div class="mneedh"><b class="num">${nf(c)}명</b><span class="t-sub num">${r?`${nf(N)}명을 넘었어요`:`${nf(N)}명이 모이면 제안해요`}</span></div>
-  <div class="mbar"><i style="width:${Math.min(100,c/N*100)}%"></i></div>
-  <div class="t-sub num" style="margin-top:8px;font-weight:600">${r?`${dU(d)}까지 더 모은 뒤 브랜드에 제안해요`:`${nf(N-c)}명 더 모이면 브랜드에 제안해요`}</div></div>${rule}`};
+ return rule};
+/* 참여 카드 — 모으는 중일 때 이름 바로 아래. ① 몇 명 · 몇 명 남았나 ② 무엇을 해 주나(협상 목표 · 모일수록 낮게) ③ 부담 없음 */
+// 최근 7일 참여 — 가상 샘플만 해시로 꾸밈(실제 서비스는 참여 시각에서 셈) · 실제 제품은 꾸며 내지 않음
+const dWeek=d=>{const x=dItem(d),c=dCount(d);return x.real||c<10?0:Math.min(c,3+hashS('wk'+d.id)%Math.max(2,Math.round(c*.25)))};
+const joinCard=d=>{const c=dCount(d),N=needOf(d),r=dReached(d),j=myJoin(d),wk=dWeek(d);
+ return `<div class="mjoin"><div class="mneed">
+  <div class="mneedh"><span class="mjn"><b class="num">${nf(c)}명</b>참여${j?'<span class="mjtag">참여 중</span>':''}</span><span class="t-sub num">${r?`${nf(N)}명을 넘었어요`:`${nf(N)}명이 모이면 제안해요`}</span></div>
+  <div class="mbar" role="progressbar" aria-valuemin="0" aria-valuemax="${N}" aria-valuenow="${Math.min(c,N)}" aria-label="제안 인원까지"><i style="width:${Math.min(100,c/N*100)}%"></i></div>
+  <div class="mjleft num">${r?`${dU(d)}까지 더 모은 뒤 브랜드에 제안해요`:c?`${nf(N-c)}명 더 모이면 브랜드에 제안해요`:`첫 참여자가 되어 보세요.<br>${nf(N)}명이 모이면 브랜드에 제안해요`}</div>
+  ${wk?`<div class="mjsub num">최근 7일 동안 ${nf(wk)}명이 참여했어요</div>`:''}
+  ${d.byReq?`<div class="mjsub num">${nf(d.byReq)}명이 요청해서 열었어요. 지금 후기지수는 ‘${labOf(dItem(d))}’예요</div>`:''}</div>
+ <div class="mjgoal">
+  <div class="mjg"><span class="mji">${ic('tag',18,'var(--brand)',2)}</span><div><b>후기지수가 브랜드와 가격을 협상해요</b><p>${MOA_TARGET_UI}</p></div></div>
+  <div class="mjg"><span class="mji">${ic('moa',18,'var(--brand)',2)}</span><div><b>${nf(N)}명이 모여야 브랜드에 제안할 수 있어요</b><p>많이 모일수록 더 낮은 가격으로 <span class="nw">협상할 수 있어요.</span></p></div></div></div>
+ <div>${j?`<div class="mjshare"><span style="font-size:14px;font-weight:600;color:var(--ink2)">함께 모으면 더 빨리 제안해요</span><button class="tbtn" data-a="say:링크를 복사했어요. 함께 살 분께 보내 보세요">${ic('share',16,'var(--ink2)')}링크 보내기</button></div>
+   <div class="mjnote">${bySent('좋은 가격으로 열리면 먼저 알려드려요. 성사되지 않을 수도 있어요.')}</div>`
+  :`<ul class="mjsafe">${['무료로 참여','안 사도 돼요','언제든 취소'].map(t=>`<li>${ic('check',15,'var(--brand)',2.6)}${t}</li>`).join('')}</ul>
+   <div class="mjnote">${bySent('성사되지 않을 수도 있어요. 좋은 가격으로 열리면 참여하신 분께 먼저 알려드려요.')}</div>`}</div></div>`};
+// 진행 단계 — 지금 어디인지 보여 줌
+const mSteps=d=>{const r=dReached(d),N=needOf(d),cur=d.state==='gathering'?(r?1:0):d.state==='proposing'?2:['open','done'].includes(d.state)?3:-1;
+ return `<ol class="mstep">${[['모으기',`${nf(N)}명까지`],['더 모으기','14일 동안'],['가격 협상','후기지수가'],['열림','먼저 알림']]
+  .map(([t,u],i)=>`<li class="${i<cur?'done':i===cur?'on':''}"${i===cur?' aria-current="step"':''}><i aria-hidden="true"></i><b>${t}</b><span>${u}</span>${i===cur&&!dPaused(d)?'<em>지금</em>':''}</li>`).join('')}</ol>`};
 const dealBottom=d=>{const j=myJoin(d);
  if(dPaused(d))return `<button class="main ${S.moaNext[d.id]?'on':''}" data-a="moanext:${d.id}">${S.moaNext[d.id]?'다시 열리면 알려드릴게요':'다시 열리면 알려주세요'}</button>`;
  if(d.state==='gathering')return j?`<div class="jbar"><div><div style="font-size:15px;font-weight:700">참여 중이에요</div><div class="t-cap">열리면 먼저 알려드려요</div></div><button class="tbtn" data-a="moaleave:${d.id}">참여 취소</button></div>`
@@ -2894,8 +2974,7 @@ function dStatusBox(d){const c=dCount(d),j=myJoin(d),p=dDealPrice(d),N=needOf(d)
  else if(d.state==='proposing'){title='브랜드와 가격을 협상하고 있어요';tag=j?'참여 중':'';
   rows=[row('모인 인원',`<b class="num">${nf(c)}명</b>`),row('가격','협상이 끝나면 밝혀요')];note=j?'좋은 가격으로 열리면 먼저 알려드려요.':'열리면 누구나 살 수 있어요. 열림 알림은 참여하신 분께 먼저 가요.'}
  else if(d.state==='open'||d.state==='done'){const live=canBuy(d);title=live?`${won(p)}에 열렸어요`:`${won(p)}에 열렸던 모아 사기예요`;tag=`${offOf(d,p)}% 할인`;tone=live?'':'mute';
-  rows=[live?row('구매 기간',`<span class="nw">${endText(d)}까지</span>${ddayEl(d)}`,'between'):row('참여 인원',`<b class="num">${nf(c)}명</b>`),
-   row('가격',`<span class="mpv2"><span class="mpl">확정가</span><b class="num">${won(p)}</b><span class="num mpc">${offOf(d,p)}%</span></span>`)];
+  rows=[...(live?[row('구매 기간',`<span class="nw">${endText(d)}까지</span>`)]:[]),row('참여 인원',`<b class="num">${nf(c)}명</b>`)];   // 가격 · D-day는 바로 위 가격 줄과 아래 막대에 있어 겹치지 않게
   note=live?'누구나 살 수 있어요. 수량이 다 팔리면 일찍 끝날 수 있어요.':'구매 기간이 끝났어요. 다음 모아 사기를 알려드릴까요?'}
  else{title='이번엔 성사되지 않았어요';tone='mute';rows=[row('모인 인원',`<b class="num">${nf(c)}명</b>`),row('이유',d.why)];note='사람이 다시 모이면 다시 제안해요.'}
  return `<div class="mstat2 ${tone}"><div class="sh"><div class="st">${title}</div>${tag?`<span class="stag">${tag}</span>`:''}</div>
@@ -2903,27 +2982,26 @@ function dStatusBox(d){const c=dCount(d),j=myJoin(d),p=dDealPrice(d),N=needOf(d)
   ${note?`<div class="snt">${ic('info',15,'var(--meta)',2)}<span>${bySent(note)}</span></div>`:''}</div>`}
 
 /* 상세 */
-const dealParts=(d,pc)=>{const x=dItem(d),st=dStatus(d),L=labOf(x);
+const dealParts=(d,pc)=>{const x=dItem(d),L=labOf(x),gath=d.state==='gathering'&&!dPaused(d);
  const dRow=(lab,off,p,extra)=>`<span class="dpk">${lab}</span><span class="dpw"><span class="moff num" style="font-size:15px">${off}%</span><span class="num dpn">${won(p)}</span>${extra||''}</span>`;
- let pr='';if(d.state==='gathering'||d.state==='proposing')pr=`<span class="dpk">확정가</span><span class="dpw t-sub">${d.state==='proposing'?'브랜드와 협상 중이에요':'협상해서 정해요'}</span>`;
- else if(d.state!=='failed'){const p=dDealPrice(d);pr=dRow('확정가',offOf(d,p),p,canBuy(d)?ddayEl(d,'big'):'')}
+ let pr='';if(d.state==='proposing'||(d.state==='gathering'&&!gath))pr=`<span class="dpk">확정가</span><span class="dpw t-sub">${d.state==='proposing'?'브랜드와 협상 중이에요':'협상해서 정해요'}</span>`;
+ else if(!gath&&d.state!=='failed'){const p=dDealPrice(d);pr=dRow('확정가',offOf(d,p),p,canBuy(d)?ddayEl(d,'big'):'')}
  pr=`<div class="dpg">${pr}<span class="dpk">소비자가</span><span class="dpw t-sub num">${won(x.price)}<i class="vb" aria-hidden="true"></i>네이버 판매가</span></div>`;
- const head=`<div class="${pc?'dhero pc':'dhero'}"><div class="mimg" style="flex-shrink:0">${thumb(x,pc?300:200,pc?300:200,'thumb dth')}${canBuy(d)?ddayEl(d,'onimg'):''}</div><div class="dinfo">
-  <button class="blink" data-a="brand:${escA(x.brand)}">${x.brand}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-  <div class="t-h" style="margin-top:1px;font-size:${pc?22:19}px">${x.name}</div>
+ const img=`<div class="mdimg">${thumb(x,pc?640:360,pc?427:225,'thumb dth')}</div>`;
+ const title=`<div class="mdtitle"><button class="blink" data-a="brand:${escA(x.brand)}">${x.brand}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+  <h1 class="mdn">${x.name}</h1>
   <div class="mlab" style="margin-top:6px"><span class="dot" style="background:${LDOT(L)}"></span>${L}<span class="num">★${x.nv.r}<i class="vb" aria-hidden="true"></i>리뷰 ${nf(x.nv.c)}건</span></div>
-  ${pr}</div></div>
-  ${dStatusBox(d)}`;
- const lad=(d.state==='failed'||dPaused(d)?'':`<section class="dsec"><div class="t-h">${['open','done'].includes(d.state)?'얼마나 싸게 열렸나요':'가격은 이렇게 정해요'}</div><div style="margin-top:10px">${priceHowUI(d)}</div></section>`)
-  +priceChart(x,{cls:'dsec',win90:true,mark:['open','done'].includes(d.state)?{p:dDealPrice(d),label:`모아 사기 ${won(dDealPrice(d))}`}:null});
- const rev=`<section class="dsec"><div class="t-h">이 제품, 살 만할까요?</div><div style="margin-top:10px">${reviewMini(x)}</div></section>`;
- const how=`<section class="dsec"><div class="t-h">이렇게 진행돼요</div>
-  <div class="hsteps">${['참여하기',`${nf(needOf(d))}명이 모이면 14일 더 모으기`,'후기지수가 브랜드와 가격 협상','열리면 참여하신 분께 먼저 알림','구매 기간 동안 누구나 브랜드 페이지에서 구매'].map((t,i)=>`<div><span class="sn num">${i+1}</span>${t}</div>`).join('')}</div>
-  <div class="mrules">${[['가격','후기지수가 브랜드와 협상해서 정해요'],['가격 공개','열린 가격과 할인 폭을 그대로 밝혀요'],['결제','브랜드 페이지에서 해요'],['수수료','후기지수는 브랜드에서 수수료를 받아요']]
+  ${pr}</div>`;
+ const status=gath?joinCard(d):dStatusBox(d);
+ const proof=gath||d.state==='failed'||dPaused(d)?'':`<section class="dsec"><div class="t-h">${['open','done'].includes(d.state)?'얼마나 싸게 열렸나요':'가격은 이렇게 정해요'}</div><div style="margin-top:10px">${priceHowUI(d)}</div></section>`;
+ const chart=priceChart(x,{cls:'dsec',win90:true,mark:['open','done'].includes(d.state)?{p:dDealPrice(d),label:`모아 사기 ${won(dDealPrice(d))}`}:null});
+ const rev=`<section class="dsec"><div class="t-h">이 제품, 살 만할까요?</div>${L==='대체로 만족'?'<div class="mdwhy">진짜 후기에서 ‘대체로 만족’인 제품만 모아 사기에 올려요.</div>':''}<div style="margin-top:10px">${reviewMini(x)}</div></section>`;
+ const how=`<section class="dsec"><div class="t-h">이렇게 진행돼요</div>${mSteps(d)}
+  <div class="mrules">${[['가격 공개','열린 가격과 할인 폭을 그대로 밝혀요'],['구매','열리면 누구나 살 수 있어요'],['결제','브랜드 페이지에서 해요'],['수수료','후기지수는 브랜드에서 수수료를 받아요']]
    .map(([k,v])=>`<div class="srw"><span class="sk">${k}</span><span class="sv">${v}</span></div>`).join('')}</div></section>`;
  const mid=midOf(x.sub).mid,rel=DEALS.filter(o=>o.id!==d.id&&midOf(dItem(o).sub).mid===mid&&(['gathering','proposing'].includes(o.state)||canBuy(o))).sort(msortF.hot).slice(0,4);
- const related=rel.length?`<section class="dsec"><div class="t-h">${mid}의 다른 모아 사기</div><div class="mgrid2" style="margin-top:6px">${rel.map(mcard).join('')}</div></section>`:'';
- return {head,lad,rev,how,related,x}};
+ const related=rel.length?`<section class="dsec"><div class="t-h">${mid}의 다른 모아 사기</div><div class="mgrid2 ${pc?'four':''}" style="margin-top:6px">${rel.map(mcard).join('')}</div></section>`:'';
+ return {img,title,status,proof,chart,rev,how,related,x}};
 
 /* 홈의 모아 사기 소개 — 첫 화면 아래 별도 칸 */
 // 홈의 모아 사기 칸 — 대분류별로 골라 보고, 새로고침하면 다른 제품이 나옴. 지금 살 수 있는 것이 먼저 (2026-12-04)
