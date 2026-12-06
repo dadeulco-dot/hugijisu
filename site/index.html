@@ -2654,7 +2654,7 @@ const pcHide=box=>box.querySelectorAll('.phc-x,.phc-dot.cur,.phc-tip').forEach(e
    ① 소비자는 가격을 고르지 않고 ‘참여하기’만 · 미리 내거는 가격 없음 (좋은 가격으로 열리면 먼저 알림)
    ② 제안 인원(처음 값 100명 · 10만 원 이상 50명, 운영자가 제품마다 바꿈: d.need)이 모일 때까지 마감 없음
       → 넘으면 14일 더 모은 뒤 마감하고 브랜드에 제안 (많이 모일수록 더 낮은 가격으로 협상)
-   ③ 협상 목표(소비자에게 밝힘): 후기지수가 기록한 가장 낮은 가격 이하, 혹은 20% 이상 할인
+   ③ 협상 목표(소비자에게 밝힘): 최근 90일 동안 기록한 가장 낮은 가격 이하, 혹은 20% 이상 할인
       안쪽 기준선(밝히지 않음) = 판매가 80%와 기록한 최저가 중 낮은 값 — 이보다 비싸면 열지 않음. 기준일 뿐, 협상은 더 큰 할인을 목표로
    ④ 열리면 **누구나** 구매 기간 동안 살 수 있음 · 참여자는 열리자마자 먼저 알림 · 열린 가격과 할인 폭(판매가 · 기록 최저가 대비)을 밝힘
    ⑤ 열림(구매 기간)에서만 D-day · 하루 미만이면 실시간 시간 — 브랜드와 합의한 실제 종료일만. 리뷰 화면 · 모으는 단계는 날짜만 */
@@ -2863,8 +2863,8 @@ const favSegEl=()=>{if(!favSegOn())return '';const fn=favItems().length,jn=joine
 const favSeg=()=>favSegOn()?S.favSeg:'fav';
 
 /* 가격은 이렇게 정해요 — 모일수록 협상력이 커진다는 것을 꼭 보여 줌 (2026-12-06 대표 결정) */
-const MOA_TARGET='후기지수가 기록한 가장 낮은 가격 이하, 혹은 20% 이상 할인을 목표로 해요.';
-const MOA_TARGET_UI='후기지수가 기록한 가장 낮은 가격 이하, <span class="nw">혹은 20% 이상 할인을</span> 목표로 해요.';   // ‘혹은 20% 이상 할인을’이 줄 끝에서 갈라지지 않게
+const MOA_TARGET='최근 90일 동안 기록한 가장 낮은 가격 이하, 혹은 20% 이상 할인을 목표로 해요.';
+const MOA_TARGET_UI='최근 90일 동안 기록한 가장 낮은 가격 이하, <span class="nw">혹은 20% 이상 할인을</span> 목표로 해요.';   // ‘혹은 20% 이상 할인을’이 줄 끝에서 갈라지지 않게
 const priceHowUI=d=>{const c=dCount(d),N=needOf(d),r=dReached(d);
  const rule=`<div class="mhow2"><p>후기지수가 브랜드와 가격을 협상해요.<br>${MOA_TARGET_UI}</p><p>${bySent(`${nf(N)}명이 모여야 브랜드에 제안할 수 있어요. 많이 모일수록 더 낮은 가격으로 협상할 수 있어요.`)}</p></div>`;
  if(['open','done'].includes(d.state))return `<div class="mproof">${dProof(d).map(t=>`<div>${ic('check',16,'var(--brand)',2.6)}<span>${t}</span></div>`).join('')}</div>`;
