@@ -163,7 +163,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 .catg{margin-top:20px;display:flex;flex-direction:column;gap:1px;font-size:15px;font-weight:700;letter-spacing:-.02em}
 .lbadge{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;padding:3px 9px 3px 6px;border-radius:999px;white-space:nowrap;vertical-align:middle}
 .lbadge.big{font-size:15px;padding:5px 12px 5px 8px;gap:6px}
-.lring{position:relative;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;vertical-align:middle}.lring svg{position:absolute;inset:0}
+.lring{position:relative;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;vertical-align:middle}.lring>svg{position:absolute;inset:0}
 .lring b{position:relative;font-weight:800;letter-spacing:-.03em}
 .simc{margin-top:22px}.simr{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .simn{font-size:14px;font-weight:600;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1451,6 +1451,8 @@ const indexCard=p=>{if(pend(p))return pendCard(p);const L=LAB(p),thin=L==='표�
    ${thin?`<div class="t-title" style="margin-top:8px;color:var(--sub);font-size:20px">아직 모으는 중</div>
      <div class="prog" role="img" aria-label="30건 중 ${p.evalN}건"><i style="width:${Math.min(100,p.evalN/30*100)}%"></i></div>
      <div class="t-sub num" style="margin-top:6px">제품 이야기 ${p.evalN} / 30건</div>`
+   :S.bv==='c'?`<div style="margin-top:8px">${lring(idxR(rateOf(p)),L,88)}</div><div style="margin-top:8px">${lbadge(L,1)}</div>`
+   :S.bv==='d'?`<div style="display:flex;align-items:center;gap:12px;margin-top:8px">${lringI(idxR(rateOf(p)),L,60)}<div><div class="hidx" style="font-size:40px;line-height:1">${idxR(rateOf(p))}</div><div class="t-body" style="margin-top:4px;font-weight:700;color:${LCOL(L)};white-space:nowrap">${L}</div></div></div>`
    :S.bv==='b'?`<div style="margin-top:8px">${lring(idxR(rateOf(p)),L,92)}</div><div class="t-body" style="margin-top:6px;font-weight:700;color:${LCOL(L)}">${L}</div>`
    :`<div class="hidx" style="margin-top:8px;font-size:44px">${idxR(rateOf(p))}</div>
      ${S.bv==='a'?`<div style="margin-top:6px">${lbadge(L,1)}</div>`:`<div class="t-body" style="margin-top:4px;font-weight:700;color:${LCOL(L)}">${L}</div>`}
@@ -1829,9 +1831,12 @@ function sortItems(items,key){const L=items.slice();const thin=(a,b)=>isThin(a)-
 const LIC=l=>l==='대체로 만족'?'okc':l==='의견 갈림'?'half':l==='대체로 불만'?'alc':'clock';
 const LBG=l=>l==='대체로 만족'?'var(--brandBg)':l==='의견 갈림'?'var(--accentBg)':'var(--badBg)';
 const lbadge=(L,big)=>`<span class="lbadge ${big?'big':''}" style="color:${LCOL(L)};background:${LBG(L)}">${ic(LIC(L),big?18:15,'currentColor',2.2)}${L}</span>`;
-const lring=(v,L,sz)=>{const r=sz/2-3,C=2*Math.PI*r,w=sz>60?6:4;return `<span class="lring" style="width:${sz}px;height:${sz}px"><svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" aria-hidden="true"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="var(--line)" stroke-width="${w}"/><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${LDOT(L)}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${(C*v/100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${sz/2} ${sz/2})"/></svg><b class="num" style="font-size:${Math.round(sz*.34)}px">${v}</b></span>`};
+const lring=(v,L,sz,inner)=>{const r=sz/2-3,C=2*Math.PI*r,w=sz>60?6:4;return `<span class="lring" style="width:${sz}px;height:${sz}px"><svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" aria-hidden="true"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="var(--line)" stroke-width="${w}"/><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${LDOT(L)}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${(C*v/100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${sz/2} ${sz/2})"/></svg>${inner||`<b class="num" style="font-size:${Math.round(sz*.34)}px">${v}</b>`}</span>`};
+const lringI=(v,L,sz)=>lring(v,L,sz,`<span style="position:relative;display:flex;color:${LCOL(L)}">${ic(LIC(L),Math.round(sz*.46),'currentColor',2.2)}</span>`);   // 시안 D: 링 가운데에 라벨 아이콘
 const idxLab=(x,L)=>L==='표본 부족'||pend(x)?L:S.bv==='a'?`<span class="hidx" style="font-size:20px;margin-right:4px">${idxR(rateX(x))}</span>${lbadge(L)}`
- :S.bv==='b'?`${lring(idxR(rateX(x)),L,36)}<span style="margin-left:6px">${L}</span>`:`<span class="hidx" style="font-size:20px;margin-right:2px">${idxR(rateX(x))}</span>${L}`;   // 표 · 비교의 ‘후기지수’ 칸: 숫자 · 라벨   // 표 · 비교의 ‘후기지수’ 칸: 숫자 · 라벨
+ :S.bv==='b'?`${lring(idxR(rateX(x)),L,36)}<span style="margin-left:6px">${L}</span>`
+ :S.bv==='c'?`${lring(idxR(rateX(x)),L,36)}<span style="margin-left:6px">${lbadge(L)}</span>`
+ :S.bv==='d'?`${lringI(idxR(rateX(x)),L,30)}<span class="hidx" style="font-size:20px;margin:0 4px 0 6px">${idxR(rateX(x))}</span>${L}`:`<span class="hidx" style="font-size:20px;margin-right:2px">${idxR(rateX(x))}</span>${L}`;   // 표 · 비교의 ‘후기지수’ 칸: 숫자 · 라벨   // 표 · 비교의 ‘후기지수’ 칸: 숫자 · 라벨
 const SORTS=sub=>allPend(sub)?[['rv','리뷰 많은 순'],['price','가격 낮은 순'],['nv','네이버 별점 높은 순']]:[['default','후기지수 높은 순'],['n','모은 후기 많은 순'],['price','가격 낮은 순'],
  ...(allIn(sub).some(x=>x.vol)?[['unit','단위 가격 낮은 순']]:[]),['month','한 달 써 본 후기 많은 순'],['nv','네이버 별점 높은 순']];
 const sortName=(sub,key)=>key.startsWith('cat:')?`‘${tplOf(sub).find(c=>c.k===key.slice(4)).name}’ 좋다 순`:SORTS(sub).find(x=>x[0]===key)[1];
@@ -1870,8 +1875,8 @@ const lcard=(x,key,wsub)=>{const L=labOf(x);return `<div class="lcard">
  <button class="lmain" data-a="open:${x.id}">${thumb(x,76,76)}
   <div style="min-width:0;flex:1"><div class="t-cap" style="color:var(--sub)">${x.brand}${wsub?` · ${x.sub}`:''}</div>
    <div class="lname">${x.name}</div>
-   <div style="display:flex;align-items:${S.bv&&!isThin(x)?'center':'baseline'};flex-wrap:wrap;gap:6px;margin-top:5px;font-size:13px">${isThin(x)?`<span class="dot" style="background:${LDOT(L)};align-self:center"></span>`:S.bv==='b'?`<span style="align-self:center">${lring(idxR(rateX(x)),L,38)}</span>`:`<span class="hidx" style="font-size:24px">${idxR(rateX(x))}</span>`}
-    ${S.bv==='a'&&!isThin(x)?`<span style="align-self:center">${lbadge(L)}</span>`:`<span style="font-weight:700;color:${LCOL(L)}${S.bv==='b'&&!isThin(x)?';align-self:center':''}">${L}</span>`}${pend(x)?'':`<span class="num" style="color:var(--sub)">· 모은 후기 ${nf(x.n)}건</span>`}</div>
+   <div style="display:flex;align-items:${S.bv&&!isThin(x)?'center':'baseline'};flex-wrap:wrap;gap:6px;margin-top:5px;font-size:13px">${isThin(x)?`<span class="dot" style="background:${LDOT(L)};align-self:center"></span>`:S.bv==='b'||S.bv==='c'?`<span style="align-self:center">${lring(idxR(rateX(x)),L,38)}</span>`:S.bv==='d'?`<span style="align-self:center;display:flex;align-items:center;gap:6px">${lringI(idxR(rateX(x)),L,30)}<span class="hidx" style="font-size:24px">${idxR(rateX(x))}</span></span>`:`<span class="hidx" style="font-size:24px">${idxR(rateX(x))}</span>`}
+    ${(S.bv==='a'||S.bv==='c')&&!isThin(x)?`<span style="align-self:center">${lbadge(L)}</span>`:`<span style="font-weight:700;color:${LCOL(L)}${S.bv==='b'&&!isThin(x)?';align-self:center':''}">${L}</span>`}${pend(x)?'':`<span class="num" style="color:var(--sub)">· 모은 후기 ${nf(x.n)}건</span>`}</div>
    <div class="lkey">${keyLine(x,key)}</div>
    ${isThin(x)?'':`<div class="lpc"><span>${mk('+')}${x.pro}</span><span>${mk('-')}${x.con}</span></div>`}
   </div></button>
@@ -3533,7 +3538,7 @@ const protoFab=()=>{if(S.sheet)return '';   // 창이 열려 있으면 숨김 �
   <div style="font-size:15px;font-weight:700">프로토타입 바로가기</div><div class="t-cap" style="margin-top:2px">${S.real?'실제 서비스에는 없는 버튼이에요. 지금은 실제 주방 제품이에요.':'실제 서비스에는 없는 버튼이에요. 제품과 숫자는 모두 가상이에요.'}</div>
   ${E.length?`<div class="warn" style="margin-top:10px;border-radius:10px">데이터 정합성 확인 필요: ${E.join(' / ')}</div>`:''}
   ${grp('보는 제품',[[S.real?'설계 예시 보기 (가짜 제품 · 모든 화면)':'실제 제품으로 돌아가기','mode',false]])}
-  ${grp('피드백 시안 (12-08)',[['상세 — 지금 모습','dv:',!S.dv],['상세 A · 한 줄씩 보고 눌러 펼침','dv:a',S.dv==='a'],['상세 B · A + 성격별로 묶음','dv:b',S.dv==='b'],['라벨 — 지금 모습','bv:',!S.bv],['라벨 A · 아이콘 배지','bv:a',S.bv==='a'],['라벨 B · 점수 링','bv:b',S.bv==='b']])}
+  ${grp('피드백 시안 (12-08)',[['라벨 — 지금 모습','bv:',!S.bv],['라벨 A · 아이콘 배지','bv:a',S.bv==='a'],['라벨 B · 점수 링','bv:b',S.bv==='b'],['라벨 C · 점수 링 + 아이콘 배지','bv:c',S.bv==='c'],['라벨 D · 링 안에 아이콘 + 숫자','bv:d',S.bv==='d']])}
   ${wide?grp('화면',[['모바일로 보기','view:mo',S.view==='mo'],['PC로 보기','view:pc',S.view==='pc']]):''}
   ${S.real?grp('제품 상세',P.map(p=>[`${LAB(p)} · ${p.brand} ${p.sub}`,'pick:'+p.id,S.screen==='detail'&&S.pid===p.id])):''}
   ${S.real?'':grp('처음 · 다시 온 사람',[['홈 (처음 온 사람 · 기록 없음)','demoFirst',false],['검색으로 처음 온 사람 (‘아기 젖병’)','demoEntry',false],['다시 온 사람의 홈 (크림 · 프라이팬 관심)','demo1',false],['새로고침 (다시 섞기)','reseed',false]])}
@@ -3731,7 +3736,7 @@ document.addEventListener('click',e=>{
   case'bjump':{const t=document.getElementById('bk-'+v);if(t)t.scrollIntoView({behavior:'smooth',block:'start'});break}
   case'follow':S.follow[v]=!S.follow[v];S.keepTop=1;draw();say(S.follow[v]?(S.user?`${v}의 새 제품이 모이면 알려드릴게요`:`${v}의 새 제품이 모이면 찜 탭에서 알려드릴게요`):'알림을 껐어요');break;
   /* 이 이야기만 자세히 */
-  case'story':S.storyK=v;S.screen='story';S.sheet=null;S.resetTop=1;draw();break;
+  case'story':S.storyK=v;S.copen={...(S.copen||{}),[v]:true};S.screen='story';S.sheet=null;S.resetTop=1;draw();break;
   case'storyback':S.screen='detail';S.goAfter=S.storyK;S.act=S.storyK;S.resetTop=1;draw();break;
   /* 찜 */
   case'favs':S.screen='favs';S.sheet=null;S.mega=null;S.sOpen=false;S.crowXs={};S.resetTop=1;draw();break;
@@ -3824,7 +3829,7 @@ window.addEventListener('resize',()=>{if(window.innerWidth<PCW&&S.view==='pc'){S
 (function cdLoop(){document.querySelectorAll('[data-cd]').forEach(e=>{const d=dealOf(e.dataset.cd);if(!d)return;const t=ddayText(d);if(e.textContent!==t)e.textContent=t});requestAnimationFrame(cdLoop)})();
 setInterval(()=>{S.phI++;document.querySelectorAll('[data-ph]').forEach(e=>e.textContent=PH[S.phI%PH.length])},2800);
 setMode(!/[?&]sample\b/.test(location.search));   // 주소에 ?sample 이면 설계 예시(가짜 제품)
-{const q=new URLSearchParams(location.search),ok=v=>['a','b'].includes(v)?v:0;S.dv=ok(q.get('dv'));S.bv=ok(q.get('bv'));const p=q.get('p');if(p&&byId(p)){S.screen='detail';S.pid=p}}   // ?p=f1 : 그 제품 상세로 바로(시안 비교 링크용)   // 피드백 시안: ?dv=a|b (상세) · ?bv=a|b (라벨)
+{const q=new URLSearchParams(location.search),ok=v=>['a','b'].includes(v)?v:0;const okb=v=>['a','b','c','d'].includes(v)?v:0;S.dv=q.get('dv')==='0'?0:ok(q.get('dv'))||'b';S.bv=okb(q.get('bv'));const p=q.get('p');if(p&&byId(p)){S.screen='detail';S.pid=p}}   // ?p=f1 : 그 제품 상세로 바로(시안 비교 링크용)   // 피드백 시안: ?dv=a|b (상세) · ?bv=a|b (라벨)
 draw();
 if(S.real)realMore();
 </script>
