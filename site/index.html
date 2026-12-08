@@ -1292,8 +1292,10 @@ const PG=30;   // 목록 한 쪽에 30개 — 아래로 끝없이 늘리지 않�
 const pgOf=n=>Math.max(1,Math.ceil(n/PG));
 // 목록이 바뀌면(소분류 · 정렬 · 필터 · 갈래) 1쪽부터
 const pgFor=sig=>{if(S.pgSig!==sig){S.pgSig=sig;S.pg=1}return S.pg};
-const pgSlice=xs=>{const c=Math.min(Math.max(1,S.pg||1),pgOf(xs.length));return xs.slice((c-1)*PG,c*PG)};
-const pager=(n,pc)=>{const N=pgOf(n);if(N<2)return '';const c=Math.min(Math.max(1,S.pg||1),N),w=pc?2:1;
+// acc: 모바일은 쪽을 넘기지 않고 아래로 이어 붙임(다른 서비스와 같게) — 1쪽부터 지금 쪽까지
+const pgSlice=(xs,acc)=>{const c=Math.min(Math.max(1,S.pg||1),pgOf(xs.length));return xs.slice(acc?0:(c-1)*PG,c*PG)};
+const pager=(n,pc)=>{const N=pgOf(n);if(N<2)return '';const c=Math.min(Math.max(1,S.pg||1),N),w=2;
+ if(!pc)return c>=N?'':`<div class="pad" style="padding-top:14px;padding-bottom:6px"><button class="tbtn" data-a="pgm:${c+1}" style="display:flex;width:100%;justify-content:center;white-space:nowrap"><span class="num">${nf(Math.min(PG,n-c*PG))}개 더 보기 · ${nf(n-c*PG)}개 남음</span></button></div>`;
  const nums=[...new Set([1,N,...Array.from({length:2*w+1},(_,k)=>c-w+k)])].filter(k=>k>=1&&k<=N).sort((a,b)=>a-b);let prev=0,out='';
  nums.forEach(k=>{if(k-prev>1)out+='<span class="pgdot" aria-hidden="true">…</span>';out+=`<button class="pgn ${k===c?'on':''}" data-a="pg:${k}" ${k===c?'aria-current="page"':''} aria-label="${k}쪽">${k}</button>`;prev=k});
  return `<nav class="pager ${pc?'':'pad'}" aria-label="쪽 넘기기"><div class="pgrow">
@@ -1531,7 +1533,7 @@ const pendNote=sub=>{const dom=midOf(sub).dom;
 const secOf=x=>pend(x)?(few(x)?'few':'pa'):isThin(x)?'thin':'main';
 const SECH={thin:['아직 후기를 모으는 중','제품 이야기를 한 후기가 30건이 되면 후기지수를 보여드려요.'],pa:['후기를 분석하고 있어요','진짜 후기를 모두 읽으면 후기지수를 보여드려요. 지금은 리뷰가 많은 순이에요.'],
  few:['후기가 아직 적어요','리뷰가 200건이 안 돼서 아직 후기지수를 매기지 않아요. 네이버 별점과 리뷰 수로 보여드려요.']};
-const pageCards=(xs,card,ap)=>{let prev='main';return pgSlice(xs).map(x=>{const k=secOf(x),h=k!==prev&&!(k==='pa'&&ap)?`<div class="thinh pad"><div style="font-size:15px;font-weight:700">${SECH[k][0]}</div><div class="t-cap">${bySent(SECH[k][1])}</div></div>`:'';prev=k;return h+card(x)}).join('')};
+const pageCards=(xs,card,ap)=>{let prev='main';return pgSlice(xs,1).map(x=>{const k=secOf(x),h=k!==prev&&!(k==='pa'&&ap)?`<div class="thinh pad"><div style="font-size:15px;font-weight:700">${SECH[k][0]}</div><div class="t-cap">${bySent(SECH[k][1])}</div></div>`:'';prev=k;return h+card(x)}).join('')};
 const nvTxt=x=>x.nv.c?`별점 ${x.nv.r} · 리뷰 ${nf(x.nv.c)}건`:'아직 네이버 리뷰가 없어요';
 const pendCard=p=>`<div class="pad"><div class="dcard"><div class="dcols">
   <div class="dcol"><div class="dk"><span>후기지수</span></div>
@@ -1918,8 +1920,8 @@ const allBody=()=>{const sc=S.ascope,dom=aDom(sc),gs=allGroups(sc),n=gs.reduce((
   ${g?`<h1 class="t-title">${sc} ${g.l}<br><span class="num">${nf(g.xs.length)}</span>개</h1><div class="t-sub" style="margin-top:6px">${bySent(g.c)}</div>`
   :`<h1 class="t-title">${sc} 전체 <span class="num">${nf(n)}</span>종,<br>후기지수로 나눠 봤어요</h1><div class="t-sub" style="margin-top:6px">${bySent(`갈래마다 후기지수가 높은 순으로 ${ATOP}개씩 보여드려요.`)}</div>`}
   ${aGrpChips(gs)}</div>
- ${g?`<div class="t-cap pad" id="c-lstart" style="padding-top:14px;padding-bottom:4px;scroll-margin-top:8px">${S.pg>1?`${nf(S.pg)}쪽 · `:''}${g.l === '후기 분석 중'||g.l==='후기가 아직 적어요'?'리뷰 많은 순':g.l==='표본 부족'?'모은 후기 많은 순':'후기지수 높은 순'}</div>
-  ${pgSlice(g.xs).map(x=>lcard(x,'default',1)).join('')}${pager(g.xs.length)}`
+ ${g?`<div class="t-cap pad" id="c-lstart" style="padding-top:14px;padding-bottom:4px;scroll-margin-top:8px">${g.l==='후기 분석 중'||g.l==='후기가 아직 적어요'?'리뷰 많은 순':g.l==='표본 부족'?'모은 후기 많은 순':'후기지수 높은 순'}</div>
+  ${pgSlice(g.xs,1).map(x=>lcard(x,'default',1)).join('')}${pager(g.xs.length)}`
  :gs.map(g=>`<section class="asec">${aHead(g)}${g.xs.slice(0,ATOP).map(x=>lcard(x,'default',1)).join('')}${aMore(g)}</section>`).join('')}
  <div class="foot"><div class="t-cap">별점과 리뷰 수는 네이버 쇼핑에서 그대로 옮겨 왔어요.</div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div>
  </div>`};
@@ -3530,6 +3532,7 @@ document.addEventListener('click',e=>{
   case'all':goAll(v);break;
   case'agrp':S.agrp=v||null;S.crowXs={};S.resetTop=1;draw();break;
   case'pg':{const n=Number(v);if(n>=1){S.pg=n;S.goAfter='lstart';S.keepTop=1;draw()}break}
+  case'pgm':{const n=Number(v);if(n>=1){S.pg=n;S.keepTop=1;draw()}break}   // 모바일 더 보기 — 보던 자리 그대로
   case'mode':setMode(!S.real);Object.assign(S,{protoOpen:false,screen:'home',fav:{},cmp:{},recent:[],recentSubs:[],resetTop:1});draw();say(S.real?'실제 주방 제품으로 돌아왔어요':'설계 예시(가짜 제품)로 바꿨어요');break;
   case'say':say(v);break;
   case'proto':S.protoOpen=!S.protoOpen;S.keepTop=1;draw();break;
