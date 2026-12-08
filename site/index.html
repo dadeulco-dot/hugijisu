@@ -160,7 +160,20 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 .crp{min-width:46px;text-align:right;font-size:15px;font-weight:700}
 .crt{font-size:12px;color:var(--sub);background:var(--surface2);border-radius:6px;padding:2px 0;width:48px;text-align:center;white-space:nowrap;flex-shrink:0}.crt:empty{background:none}
 .crb{padding:0 0 14px}
-.catg{margin-top:20px;display:flex;flex-direction:column;gap:1px;font-size:15px;font-weight:700;letter-spacing:-.02em}
+.cseg{display:flex;background:var(--surface2);border-radius:12px;padding:3px;margin-top:14px}
+.cseg button{flex:1;min-width:0;min-height:40px;text-align:center;border-radius:10px;font-size:14px;font-weight:600;color:var(--sub);white-space:nowrap}
+.cseg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.cseg .num{font-weight:400;margin-left:3px}
+/* 묶음 = 칸 하나. 묶음 이름은 띠(아이콘 + 굵은 제목), 카테고리 이름은 그 안의 줄 — 둘이 같은 크기 · 굵기로 보이지 않게(대표 12-09) */
+.cgbox{margin-top:14px;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.cgbox .catg{display:flex;align-items:center;gap:10px;margin:0;padding:12px 16px;background:var(--surface2)}
+.catg .cgr{margin-left:auto;font-size:12px;color:var(--sub);white-space:nowrap;align-self:flex-end}
+.catg .cgi{width:30px;height:30px;border-radius:15px;background:var(--surface);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.catg b{display:block;font-size:16px;font-weight:700;letter-spacing:-.02em}
+.catg .t-cap{display:block;margin-top:1px}
+.cgbox .crows{border-top:0;margin-top:0;padding:0 16px}
+.cgbox .catr:last-child{border-bottom:0}
+.cgbox .crn{font-weight:500}
 .lbadge{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;padding:3px 9px 3px 6px;border-radius:999px;white-space:nowrap;vertical-align:middle}
 .lbadge.big{font-size:15px;padding:5px 12px 5px 8px;gap:6px}
 .lring{position:relative;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;vertical-align:middle}.lring>svg{position:absolute;inset:0}
@@ -1363,11 +1376,15 @@ const labOf=x=>pend(x)?(few(x)?'후기가 아직 적어요':'후기 분석 중')
 const rateX=x=>x.evalN?x.probN/x.evalN:0;
 const tplOf=sub=>P.find(p=>p.sub===sub).cats.filter(c=>!c.defect);   // 이 소분류의 후기 카테고리 틀
 const shareK=(x,k)=>{const v=x.cs[k];return v&&v[0]?v[1]/v[0]:null};
-// 구간(상위권·중간·하위권): 그 이야기를 한 후기 30건 이상인 제품이 6종 이상일 때만, 좋다 비율로 3등분
+// 구간(상위권·중간·하위권): 그 이야기를 한 후기 30건 이상인 제품이 6종 이상일 때만.
+// 2026-12-09 고침 — 예전에는 좋다 비율 순서를 3등분해서, 모두 96 ~ 100%인데 98%가 「하위권」이 되고 같은 100%가 「상위권」 · 「중간」으로 갈렸음.
+// 이제 값으로 나눔: 가운데 값(중앙값)보다 5%p 넘게 높으면 상위권, 5%p 넘게 낮으면 하위권, 그 사이는 중간. 제품들 차이가 10%p 안이면 구간을 붙이지 않음(다 비슷함)
+const TIER_GAP=.05,TIER_SPREAD=.10;
 const tierOf=(x,k)=>{const peers=allIn(x.sub).filter(y=>labOf(y)!=='표본 부족'&&y.cs[k]&&y.cs[k][0]>=30);
  if(peers.length<6||!peers.find(y=>y.id===x.id))return null;
- const order=peers.sort((a,b)=>shareK(b,k)-shareK(a,k)).map(y=>y.id),i=order.indexOf(x.id),n=order.length;
- return i<n/3?'상위권':i<2*n/3?'중간':'하위권'};
+ const vs=peers.map(y=>shareK(y,k)).sort((a,b)=>a-b),n=vs.length,med=n%2?vs[(n-1)/2]:(vs[n/2-1]+vs[n/2])/2,v=shareK(x,k);
+ if(vs[n-1]-vs[0]<TIER_SPREAD)return null;
+ return v>=med+TIER_GAP?'상위권':v<=med-TIER_GAP?'하위권':'중간'};
 
 /* ── 숫자 정합성 검사 — 어긋나면 화면 위에 알림 (프로토타입 전용) ── */
 function validate(p){const E=[];
@@ -1508,14 +1525,14 @@ const chipBar=p=>`<div class="chips"><div class="cwrap">
   <span class="sw ${S.month?'on':''}"><i></i></span></button></div>`;
 
 // 묶음은 카테고리의 성격(시간 · 취향 · 초기 불량)으로만 나눔 — 템플릿마다 따로 정하지 않아도 모든 소분류에 맞음
-const CGRP=[['오래 써 봐야 아는 것','한 달 넘게 써 본 후기만 셌어요',c=>c.time],['쓰면서 바로 느끼는 것','',c=>!c.time&&!c.disp&&!c.defect],
- ['사람마다 갈리는 것','좋고 싫음이 갈려서 후기지수에는 넣지 않아요',c=>c.disp&&!c.time],['받자마자 문제','',c=>c.defect]];
-const catRow=(p,c)=>{const st=statOf(p,c),o=!!(S.copen||{})[c.k],small=st.m<10,tier=!S.month&&!c.defect?tierOf(norm(p),c.k):null;
+const CGRP=[['오래 써 봐야 아는 것','늘 한 달 넘게 쓴 후기로만 세요',c=>c.time,'clock'],['쓰면서 바로 느끼는 것','',c=>!c.time&&!c.disp&&!c.defect,'check'],
+ ['사람마다 갈리는 것','취향이라 후기지수에는 넣지 않아요',c=>c.disp&&!c.time,'half'],['받자마자 문제','',c=>c.defect,'alc']];
+const catRow=(p,c)=>{const st=statOf(p,c),o=!!(S.copen||{})[c.k],small=st.m<10,tier=!S.month&&!c.defect&&!c.disp?tierOf(norm(p),c.k):null;   // 취향 항목은 좋고 나쁨이 아니라 구간을 붙이지 않음
  const pts=c.pts.map(x=>[x[0],x[1],cnt(c,x)]).filter(x=>x[2]>0);
  const right=c.defect?`<span class="t-sub num">${st.b}건</span>`:small?`<span class="t-cap num">아직 적어요</span>`
   :`<span class="crbar" aria-hidden="true"><i style="width:${st.g/st.m*100}%"></i></span><span class="crp num">${pct(st.g,st.m)}%</span>`;
  return `<div class="catr ${o?'on':''}" id="c-${c.k}"><button class="crh" data-a="copen:${c.k}" aria-expanded="${o}" aria-label="${c.name}${c.defect?` ${st.b}건`:small?'':` 좋다 ${pct(st.g,st.m)}%`}${tier?' · '+tier:''}">
-  <span class="crn">${c.time?ic('clock',15,'var(--sub)',2):''}${c.name}</span>${right}<span class="crt">${tier||''}</span>${ic('chev',16,'var(--meta)',2.2)}</button>
+  <span class="crn">${c.time&&S.dv!=='b'?ic('clock',15,'var(--sub)',2):''}${c.name}</span>${right}<span class="crt">${tier||''}</span>${ic('chev',16,'var(--meta)',2.2)}</button>
   ${o?`<div class="crb"><div class="t-cap num">${st.bn} ${nf(st.base)}건 중 ${nf(st.m)}건이 이 이야기를 했어요${c.disp?' · 후기지수에는 넣지 않아요':''}</div>
    ${small&&!c.defect?`<div class="t-cap num">좋다 ${st.g}건 · 아쉽다 ${st.b}건 — 아직 적어서 비율은 보여드리지 않아요</div>`:''}
    <div style="margin-top:4px">${pts.map(x=>`<div class="pt">${mk(x[0])}<div class="tx t-body">${x[1]}</div><div class="ct num">${x[2]}건</div></div>`).join('')||'<div class="t-sub" style="padding:8px 0">한 달 써 본 분의 이야기는 아직 없어요</div>'}</div>
@@ -1523,9 +1540,11 @@ const catRow=(p,c)=>{const st=statOf(p,c),o=!!(S.copen||{})[c.k],small=st.m<10,t
 const catsCompact=(p,grouped)=>{const cs=p.cats.filter(c=>c.m>0),rows=xs=>`<div class="crows">${xs.map(c=>catRow(p,c)).join('')}</div>`;
  return `<section class="sect" id="c-cats2"><div class="t-h">이야기별로 보기</div>
  <div class="t-cap" style="margin-top:3px">${bySent('% 는 그 이야기를 한 후기 중 좋다는 후기예요. 누르면 어떤 말을 했는지 보여드려요.')}</div>
- <button class="mtog" style="width:100%;margin-top:8px;padding-left:0;padding-right:0" data-a="month" aria-pressed="${S.month}">
-  <span>한 달 써 본 분 이야기만 보기 <span class="num" style="color:var(--meta)">(${p.month}건)</span></span><span class="sw ${S.month?'on':''}"><i></i></span></button>
- ${grouped?CGRP.map(([t,cap,f])=>{const xs=cs.filter(f);return xs.length?`<div class="catg">${t}${cap?`<span class="t-cap" style="font-weight:400">${cap}</span>`:''}</div>${rows(xs)}`:''}).join(''):rows(cs)}
+ <div class="cseg" role="group" aria-label="어떤 후기로 셀지">
+  <button class="${S.month?'':'on'}" ${S.month?'data-a="month"':''} aria-pressed="${!S.month}">모든 후기<span class="num">${nf(p.n)}</span></button>
+  <button class="${S.month?'on':''}" ${S.month?'':'data-a="month"'} aria-pressed="${S.month}">한 달 써 본 후기<span class="num">${nf(p.month)}</span></button></div>
+ ${S.month?`<div class="t-cap" style="margin-top:8px;color:var(--brand);font-weight:600">한 달 넘게 써 본 분의 후기 ${nf(p.month)}건으로만 다시 셌어요</div>`:''}
+ ${grouped?CGRP.map(([t,cap,f,i])=>{const xs=cs.filter(f);return xs.length?`<div class="cgbox"><div class="catg"><span class="cgi">${ic(i,17,'var(--ink2)',2)}</span><span><b>${t}</b>${cap?`<span class="t-cap">${cap}</span>`:''}</span>${i==='alc'?'':'<span class="cgr">좋다는 후기</span>'}</div>${rows(xs)}</div>`:''}).join(''):rows(cs)}
  </section>`};
 const catBlock=(p,c)=>{const st=statOf(p,c);
  const tier=!S.month&&!c.defect?tierOf(norm(p),c.k):null, small=st.m<10;
@@ -2760,14 +2779,13 @@ const pcFavs=()=>{const f=favBody(true);return pcProto()+pcGnb({sub:null,mid:nul
 const loginSheet=()=>`<div class="pad"><div class="t-h">${S.pendJoin?'참여하시려면 연결해 주세요':'알림을 받으려면 연결해 주세요'}</div>
  <button class="lgbtn kakao" data-a="login:kakao">카카오로 계속하기</button><button class="lgbtn naver" data-a="login:naver">네이버로 계속하기</button>
  <div class="t-cap" style="margin-top:12px">${S.pendJoin?'연결한 뒤 휴대폰 번호를 한 번 적으면 참여돼요.':'찜과 비교함은 연결하지 않아도 그대로 쓸 수 있어요.'}</div></div>`;
-const phoneSheet=()=>`<div class="pad"><div class="t-h">열리면 알려 드릴 번호를 적어 주세요</div>
- <div class="t-sub" style="margin-top:4px">구매 기간이 짧아서 문자로 한 번 더 알려드려요.<br>한 사람이 한 번만 참여했는지도 이 번호로 확인해요.</div>
+const phoneSheet=()=>`<div class="pad"><div class="t-h">모아 사기가 열리면 문자로 알려드려요</div>
  <label class="t-cap" for="jphone" style="display:block;margin-top:16px;font-weight:700;color:var(--ink2)">휴대폰 번호</label>
  <input id="jphone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000" value="${S.jpv||''}" style="width:100%;height:52px;margin-top:6px;padding:0 14px;border:1px solid var(--line);border-radius:14px;font-size:17px;background:var(--surface);color:var(--ink)">
  <div id="jperr" role="alert" class="t-cap" style="color:var(--accent);min-height:20px;margin-top:4px"></div>
  <button class="ck" data-a="jagree" role="checkbox" aria-checked="${!!S.jagree}"><span class="box ${S.jagree?'on':''}">${S.jagree?ic('check',14,'#fff',3):''}</span>모아 사기가 열리면 문자로 받을게요 (필수)</button>
  <button class="main" data-a="jphone" style="display:block;width:100%;margin-top:12px">참여하기</button>
- <div class="t-cap" style="margin-top:12px">번호는 모아 사기 알림과 참여 확인에만 써요.</div></div>`;
+ <div class="t-cap" style="margin-top:12px">번호는 모아 사기 알림에만 써요.</div></div>`;
 const notiSheet=()=>`<div class="pad"><div class="t-h">알림 설정</div><div class="t-sub" style="margin-top:4px">${chName()}${J(chName(),'으로','로')} 알려드려요.</div>
  <div style="margin-top:8px">${NOTI.map(([k,t])=>`<button class="srow" data-a="notipref:${k}"><span>${t}</span><span class="sw ${S.notiPref[k]?'on':''}"><i></i></span></button>`).join('')}</div>
  <button class="plink" style="margin-top:14px;color:var(--sub)" data-a="logout">연결 끊기</button></div>`;
