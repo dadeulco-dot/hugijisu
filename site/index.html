@@ -608,7 +608,7 @@ body.pcmode .pfab{left:20px;bottom:100px}
 .bnote{margin-top:14px;font-size:12px;color:var(--tiny)}
 .bgrp{margin-top:26px}
 .bback{display:inline-flex;align-items:center;gap:4px;margin-top:16px;min-height:32px;font-size:14px;font-weight:600;color:var(--ink2)}.bback:hover{color:var(--ink)}
-.bidx{margin-top:10px}
+.bidx{margin-top:10px;content-visibility:auto;contain-intrinsic-size:auto 600px}   /* 브랜드가 1,000곳이 넘어, 화면 밖 묶음은 볼 때 그림 */
 .bidxpad{height:calc(100vh - 220px)}   /* 초성 이동용 여백 — 마지막 묶음도 위로 */
 .pcroot .bidx{scroll-margin-top:84px}   /* PC 는 상단 메뉴(69px)가 화면에 붙어 있어, 이동한 묶음 제목이 그 뒤에 가려지지 않게 */
 .bcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:28px}
@@ -1289,8 +1289,9 @@ const realItems=()=>REAL||(REAL=[window.RK,window.RK2].filter(Boolean).flatMap(D
 function setMode(real){S.real=real;P.splice(0,P.length,...(real?P0.filter(p=>p.real):P0));MINIS.splice(0,MINIS.length,...(real?realItems():M0));
  S.moaOn=!real;S.launch=real;S.pid=P[0].id;S.pg=1;S.pgSig=null;S.hdom=S.cdom=real?'주방용품':'뷰티';realIdx(real)}
 // 제품이 바뀌면 다시 셀 것들
-function realIdx(real){MIDX=null;SCNT={};REALSUBS=new Set(real?MINIS.map(m=>m.sub):[]);
- if(real){const t={};MINIS.forEach(m=>t[m.sub]=(t[m.sub]||0)+m.nv.c);REALTOP=Object.keys(t).sort((a,b)=>t[b]-t[a]).slice(0,8)}}
+function realIdx(real){MIDX=null;MALL=null;MBY=null;ITXT=new Map();BNS=null;BDN=null;SCI={};AGC={};SCNT={};REALSUBS=new Set(real?MINIS.map(m=>m.sub):[]);
+ if(real){const t={};MINIS.forEach(m=>t[m.sub]=(t[m.sub]||0)+m.nv.c);REALTOP=Object.keys(t).sort((a,b)=>t[b]-t[a]).slice(0,8)}
+ (window.requestIdleCallback||setTimeout)(()=>{mAll().forEach(itemText);allBrands();bN('')})}
 // 뷰티 · 육아(real-beauty.js · 8MB)는 주방 첫 화면을 그린 뒤 받아 붙임 — 첫 화면이 늦지 않게. 받는 동안 뷰티 · 육아는 「준비하고 있어요」
 function realMore(){if(window.RK2)return;const sc=document.createElement('script');sc.src='real-beauty.js';
  sc.onload=()=>{REAL=null;if(S.real){MINIS.splice(0,MINIS.length,...realItems());realIdx(true);S.keepTop=1;draw()}};document.head.appendChild(sc)}
@@ -1310,8 +1311,11 @@ const pager=(n,pc)=>{const N=pgOf(n);if(N<2)return '';const c=Math.min(Math.max(
   <div class="t-cap num" style="text-align:center;margin-top:6px">${nf(n)}개 중 ${nf((c-1)*PG+1)} ~ ${nf(Math.min(n,c*PG))}번째</div></nav>`};
 let SCNT={};   // 전체보기 제품 수(대분류 · 중분류) — 모드를 바꾸면 다시 셈
 const scopeOf=x=>{const m=midOf(x.sub);return [m.dom,m.mid]};
-const scopeItems=sc=>{const MO={};return ALL().filter(x=>{const m=MO[x.sub]||(MO[x.sub]=midOf(x.sub));return m.dom===sc||m.mid===sc})};
-const scopeN=sc=>SCNT[sc]??(SCNT[sc]=scopeItems(sc).length);
+let SCI={},AGC={};   // 전체보기 제품 · 갈래 — 제품이 바뀌면 realIdx 가 비움
+const inSc=sc=>x=>{const m=midOf(x.sub);return m.dom===sc||m.mid===sc};
+const scopeItems=sc=>[...P.map(p=>itemOf(p.id)).filter(inSc(sc)),...(SCI[sc]||(SCI[sc]=mAll().filter(inSc(sc))))];
+// 대분류 · 중분류 제품 수는 한 번에 모두 셈(카테고리 화면이 수십 칸을 한꺼번에 물음)
+const scopeN=sc=>{if(!SCNT._){SCNT={_:1};ALL().forEach(x=>{const m=midOf(x.sub);SCNT[m.dom]=(SCNT[m.dom]||0)+1;SCNT[m.mid]=(SCNT[m.mid]||0)+1})}return SCNT[sc]||0};
 /* ── 소분류 단위 계산 — 목록 · 상세 · 표가 모두 이 함수들만 씁니다 ── */
 const byId=id=>P.find(p=>p.id===id);
 const pOf=id=>byId(id)||itemOf(id);   // 상세를 그릴 제품 — 실제 모드의 분석 전 제품(st)도 상세(분석 중 · 후기가 아직 적어요)를 가짐
@@ -1320,7 +1324,11 @@ const norm=p=>({...p,full:1,cs:Object.fromEntries(p.cats.filter(c=>!c.defect).ma
  pro:(topPts(p,'+')[0]||{x:[0,'']}).x[1],con:(topPts(p,'-')[0]||{x:[0,'']}).x[1]});
 let MIDX=null;   // 목록용 제품 찾기표 — 실제 제품이 2만 개가 넘어 find 로는 느림(모드를 바꾸면 다시 만듦)
 const itemOf=id=>{const p=byId(id);if(p)return norm(p);const m=(MIDX||(MIDX=new Map(MINIS.map(x=>[x.id,x])))).get(id);return m&&(m.st?m:{...m,full:0,dom:midOf(m.sub).dom,mid:midOf(m.sub).mid})};
-const allIn=sub=>[...P.filter(p=>p.sub===sub).map(p=>p.id),...MINIS.filter(m=>m.sub===sub).map(m=>m.id)].map(itemOf);
+// 제품 찾기표 — 실제 제품이 6만 개가 넘어, 부를 때마다 전체를 새로 만들면 브랜드 모아보기 한 번에 수십 초 걸렸음(제품이 바뀌면 realIdx 가 비움)
+let MALL=null,MBY=null;
+const mAll=()=>MALL||(MALL=MINIS.map(m=>itemOf(m.id)));
+const mBy=(k,v)=>{const t=(MBY||(MBY={}))[k]||(MBY[k]=mAll().reduce((g,x)=>((g.get(x[k])||g.set(x[k],[]).get(x[k])).push(x),g),new Map()));return t.get(v)||[]};
+const allIn=sub=>[...P.filter(p=>p.sub===sub).map(p=>itemOf(p.id)),...mBy('sub',sub)];
 const subCount=sub=>allIn(sub).length;
 const allPend=sub=>{const xs=allIn(sub);return xs.length>0&&xs.every(pend)};   // 분석이 끝난 제품이 하나도 없는 소분류 → 리뷰 많은 순이 기본
 const lkey=sub=>allPend(sub)&&!SORTS(sub).some(k=>k[0]===S.lsort)?'rv':S.lsort;
@@ -1701,7 +1709,7 @@ const pcLeft=p=>{if(pend(p))return pcLeftPend(p);const thin=LAB(p)==='표본 부
  ${storeBtn(p,'pstore','',`<span style="display:flex;align-items:center;gap:8px">${ic('ext',18,'var(--ink2)')}브랜드스토어에서 상세 보기</span><span class="t-sub num">${won(p.price)}</span>`)}
  </aside>`};
 
-const pcTable=p=>{const rows=sameSub(p),hasVol=rows.some(x=>x.vol);
+const pcTable=p=>{const all=sameSub(p),rows=all.filter(x=>x.id===p.id||!pend(x)),hasVol=rows.some(x=>x.vol);
  return `<section class="sect" id="c-table"><div class="t-h">같은 ${p.sub} 한눈에</div>
  <div class="t-sub" style="margin-top:3px">같은 기준으로 모은 후기를 나란히 놓았어요. 문제를 말한 후기 비율이 낮을수록 아쉽다는 이야기가 적었던 제품이에요.</div>
  <div class="ptw"><table class="ptable"><thead><tr><th>제품</th><th>후기지수</th><th class="r">모은 후기</th><th class="r">가격</th>${hasVol?'<th class="r">단위 가격</th>':''}</tr></thead><tbody>
@@ -1710,6 +1718,7 @@ const pcTable=p=>{const rows=sameSub(p),hasVol=rows.some(x=>x.vol);
   <td><span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-weight:600;color:${LCOL(x.L)}"><span class="dot" style="background:${LDOT(x.L)}"></span>${idxLab(x,x.L)}</span></td>
   <td class="r num">${nf(x.n)}건</td><td class="r num">${won(x.price)}</td>${hasVol?`<td class="r num t-sub">${x.vol?unitPrice(x):'—'}</td>`:''}</tr>`).join('')}
  </tbody></table></div>
+ ${all.length>rows.length?`<button class="more" data-a="list:${p.sub}" style="margin-top:12px">후기 분석 중인 제품까지 ${p.sub} ${nf(all.length)}개 모두 보기 ${ic('chev',14,'var(--brand)',2.2)}</button>`:''}
  </section>`};
 
 const pcExp=p=>`<section class="sect" id="c-exp"><div class="t-h">구매 경험</div>
@@ -1775,7 +1784,9 @@ const priceOn=()=>S.f.pmin!=null||S.f.pmax!=null;
 const filtN=()=>(S.f.good?1:0)+(priceOn()?1:0)+S.f.brands.length;
 const filt=items=>items.filter(x=>(!S.f.good||labOf(x)==='대체로 만족')&&(S.f.pmin==null||x.price>=S.f.pmin)&&(S.f.pmax==null||x.price<=S.f.pmax)&&(!S.f.brands.length||S.f.brands.includes(x.brand)));
 // 소분류의 대분류 · 중분류는 카테고리표(TAX)에서 찾음 — 상세 제품이 없는 소분류도 알 수 있게
-function midOf(sub){for(const [dom,mids] of Object.entries(TAX))for(const [mid,subs] of mids)if(subs.includes(sub))return {dom,mid,sub};return {dom:null,mid:null,sub}}
+// 소분류 → 대분류 · 중분류: 제품 6만 개마다 분류표를 처음부터 뒤지면 느려서 한 번 찾은 것은 기억
+const MIDC=new Map();
+function midOf(sub){let r=MIDC.get(sub);if(r)return r;r={dom:null,mid:null,sub};for(const [dom,mids] of Object.entries(TAX))for(const [mid,subs] of mids)if(subs.includes(sub)){r={dom,mid,sub};break}MIDC.set(sub,r);return r}
 const sibSubs=sub=>{const {dom,mid}=midOf(sub);return TAX[dom].find(m=>m[0]===mid)[1]};
 const hasSub=sub=>P.some(p=>p.sub===sub)||S.real&&REALSUBS.has(sub);
 
@@ -1903,7 +1914,8 @@ const AGRPS=[['대체로 만족','후기지수 85 이상이에요. 문제를 말
  ['대체로 불만','후기지수 65 미만이에요. 문제를 말한 후기가 많았어요.'],['표본 부족','제품 이야기를 한 후기가 30건이 되면 후기지수를 보여드려요.'],
  ['후기 분석 중','진짜 후기를 모두 읽으면 후기지수를 보여드려요. 지금은 리뷰가 많은 순이에요.'],['후기가 아직 적어요','리뷰가 200건이 안 돼서 아직 후기지수를 매기지 않아요. 리뷰가 많은 순이에요.']];
 const ATOP=10;
-const allGroups=sc=>{const g={};scopeItems(sc).forEach(x=>{const l=labOf(x);(g[l]||(g[l]=[])).push(x)});
+const allGroups=sc=>AGC[sc+S.launch]||(AGC[sc+S.launch]=allGroups0(sc));
+const allGroups0=sc=>{const g={};scopeItems(sc).forEach(x=>{const l=labOf(x);(g[l]||(g[l]=[])).push(x)});
  return AGRPS.filter(([l])=>g[l]).map(([l,c])=>({l,c,xs:sortItems(g[l],'default')}))};
 const aDom=sc=>TAX[sc]?sc:Object.keys(TAX).find(d=>TAX[d].some(([m])=>m===sc));
 // 위쪽 이동 칩: 대분류면 중분류들, 중분류면 그 소분류들
@@ -2061,7 +2073,7 @@ const pcCompare=sub=>{const all=cmpList({sub}),mid=sub?midOf(sub).mid:null;
 /* ════ 홈 ════
    처음 온 사람: 검색 · 신뢰 문장 · 카테고리 · 고민별 · 별점만 보면 놓치는 이야기
    다시 온 사람: 위에 ‘찜한 제품 소식’ · ‘최근 본 제품’이 더해짐 */
-const ALL=()=>[...P.map(p=>p.id),...MINIS.map(m=>m.id)].map(itemOf);
+const ALL=()=>[...P.map(p=>itemOf(p.id)),...mAll()];
 // 신뢰 문장 — 읽은 리뷰와 제외한 리뷰의 합 (샘플 기준)
 const readStats=()=>{const xs=ALL();const found=xs.reduce((a,x)=>a+(x.full?x.found:x.st?0:x.nv.c),0),n=xs.reduce((a,x)=>a+x.n,0);return {found,excl:found-n,n}};
 // 찜한 제품 소식 (가상) — 실제로는 주간 수집 때 전주와 비교해 생김
@@ -2402,7 +2414,8 @@ const pcInfo=()=>pcProto()+pcGnb({sub:null,mid:null})+`<div class="wrap" style="
 const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
 const cho=t=>[...t].map(c=>{const n=c.charCodeAt(0)-0xAC00;return n>=0&&n<11172?CHO[Math.floor(n/588)]:c}).join('');
 const ALIAS=[['후라이','프라이'],['썬','선'],['냄비','냄비'],['쿠숀','쿠션'],['에센스','에센스'],['세럼','세럼']];
-const normC=t=>{let s=t.replace(/[\s·]/g,'');ALIAS.forEach(([a,b])=>{s=s.split(a).join(b)});return s};
+const ALIASM=Object.fromEntries(ALIAS.filter(([a,b])=>a!==b)),ALIASR=new RegExp(Object.keys(ALIASM).join('|'),'g');   // 한 번에 바꿈(제품 6만 개를 다듬음)
+const normC=t=>t.replace(/[\s·]/g,'').replace(ALIASR,m=>ALIASM[m]);
 function catMatches(q){q=normC(q.trim());if(!q)return[];const onlyCho=/^[ㄱ-ㅎ]+$/.test(q),out=[];
  Object.entries(TAX).forEach(([dom,mids])=>mids.forEach(([mid,subs])=>subs.forEach(sub=>{const n=normC(sub),m=normC(mid);
   const hit=onlyCho?cho(n).includes(q):(n.includes(q)||m.includes(q));
@@ -2519,12 +2532,13 @@ const POPQ=['선크림','젖병','인덕션 프라이팬','수분크림','유모
 const escA=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const tokens=q=>q.trim().split(/\s+/).map(normC).filter(Boolean);
 const tokHit=(t,text)=>/^[ㄱ-ㅎ]+$/.test(t)?cho(text).includes(t):text.includes(t);
-const itemText=x=>normC(x.brand+x.name+x.sub+midOf(x.sub).mid);
+let ITXT=new Map();   // 검색용 제품 글 — 글자를 칠 때마다 6만 개를 다시 다듬지 않게(제품이 바뀌면 realIdx 가 비움)
+const itemText=x=>{let t=ITXT.get(x.id);if(t===undefined)ITXT.set(x.id,t=normC(x.brand+x.name+x.sub+midOf(x.sub).mid));return t};
 function searchAll(q){const ts=tokens(q);if(!ts.length)return {subs:[],brands:[],items:[],loose:false,ts};
  let subs=ALLSUBS.filter(s=>{const n=normC(s);return ts.some(t=>tokHit(t,n)||(t.length>=2&&t.includes(n)))});
  // 검색어에 더 긴 카테고리 이름이 통째로 들어 있으면 그 안의 짧은 이름은 뺌 — ‘선크림’에 ‘크림’이 끼지 않게 (‘젖병’은 ‘젖병소독기’ 때문에 빠지지 않음)
  subs=subs.filter(s=>{const n=normC(s);return !subs.some(o=>o!==s&&normC(o).length>n.length&&normC(o).includes(n)&&ts.some(t=>t.includes(normC(o))))}).sort((a,b)=>hasSub(b)-hasSub(a));
- const brands=[...new Set(ALL().map(x=>x.brand))].filter(b=>ts.some(t=>tokHit(t,normC(b))));
+ const brands=allBrands().filter(b=>ts.some(t=>tokHit(t,normC(b))));
  let items=ALL().filter(x=>ts.every(t=>tokHit(t,itemText(x)))),loose=false;
  // 일부 단어만 맞으면(‘건성 크림’) 비우지 않고 맞은 카테고리 전체를 보여주되 그 사실을 알림
  if(!items.length){const hs=subs.filter(hasSub);if(hs.length){items=hs.flatMap(allIn);loose=true}}
@@ -2556,7 +2570,7 @@ const reqBlock=(q,big)=>{const done=!!S.requested[q],n=reqCount(q)+(done?1:0);
  ${done?`<div class="t-body" style="margin-top:12px;color:var(--brand);font-weight:700;display:flex;align-items:center;gap:6px">${ic('check',18,'var(--brand)',2.6)}요청했어요. 후기가 모이면 찜 탭에서 알려드릴게요</div>`
   :`<button class="tbtn" style="margin-top:12px;background:var(--surface)" data-a="sreq:${escA(q)}">‘${escA(q)}’ 후기 모아주세요</button>`}</div>`};
 
-const resHTML=(q,pc)=>{const r=searchAll(q),hs=r.subs.filter(hasSub);
+const resHTML=(q,pc)=>{const r=searchAll(q),hs=r.subs.filter(hasSub);pgFor(JSON.stringify(['s',q]));
  if(!r.items.length)return `<div class="sblk">${reqBlock(q,true)}
   ${r.subs.length?`<div class="shd" style="margin-top:24px"><span>이런 카테고리는 어때요?</span></div><div class="fchips">${r.subs.slice(0,6).map(s=>`<button class="chip" data-a="${hasSub(s)?'list:'+s:'say:'+s+'은 아직 준비 중이에요'}">${s}</button>`).join('')}</div>`:''}
   <div class="shd" style="margin-top:24px"><span>${S.real?'이런 종류는 어때요?':'지금 많이 찾는 말'}</span></div><div class="fchips">${(S.real?REALTOP:POPQ).slice(0,6).map(x=>`<button class="chip" data-a="sgo:${escA(x)}">${x}</button>`).join('')}</div></div>`;
@@ -2567,8 +2581,8 @@ const resHTML=(q,pc)=>{const r=searchAll(q),hs=r.subs.filter(hasSub);
   ${ic('chev',20,'var(--brand)',2.2)}</button>`}).join('')}
  ${r.brands.length?`<div class="fchips" style="margin-top:12px"><span class="t-cap" style="align-self:center">브랜드</span>${r.brands.map(b=>`<button class="chip" data-a="brand:${escA(b)}">${b}</button>`).join('')}</div>`:''}
  ${r.loose?(()=>{const miss=r.ts.filter(t=>!hs.some(s=>normC(s).includes(t)||t.includes(normC(s)))).join(' ');return `<div class="snote">‘${escA(miss)}’${J(miss,'과','와')} 맞는 제품은 없어서, ${hs.join(' · ')} 전체를 보여드려요.</div>`})():''}
- <div class="t-cap num" style="margin-top:16px">제품 ${r.items.length}개<i class="vb" aria-hidden="true"></i>후기지수 높은 순</div></div>
- <div class="${pc?'sgrid':''}">${r.items.map(x=>lcard(x,'default')).join('')}</div>
+ <div class="t-cap num" id="c-lstart" style="margin-top:16px;scroll-margin-top:90px">제품 ${nf(r.items.length)}개<i class="vb" aria-hidden="true"></i>후기지수 높은 순</div></div>
+ <div class="${pc?'sgrid':''}">${pgSlice(r.items,!pc).map(x=>lcard(x,'default')).join('')}</div>${pager(r.items.length,pc)}
  <div class="sblk">${reqBlock(q,false)}</div>`};
 
 /* 모바일 검색 화면 */
@@ -2706,8 +2720,8 @@ const pcStory=()=>{const p=byId(S.pid),s=storyParts(p,S.storyK,true);
 
 /* ════ 브랜드 ════
    후기지수는 브랜드를 평가하지 않음 — 브랜드 평점 · 브랜드 라벨 없음. 제품을 모아 보여주고, 라벨은 제품마다 따로 */
-const brandItems=b=>ALL().filter(x=>x.brand===b);
-const allBrands=()=>[...new Set(ALL().map(x=>x.brand))].sort((a,b)=>a.localeCompare(b,'ko'));
+const brandItems=b=>[...P.filter(p=>p.brand===b).map(p=>itemOf(p.id)),...mBy('brand',b)];
+let BNS=null;const allBrands=()=>BNS||(BNS=[...new Set(ALL().map(x=>x.brand))].sort((a,b)=>a.localeCompare(b,'ko')));
 const choKey=b=>{const c=cho(b[0]);return /[ㄱ-ㅎ]/.test(c)?({ㄲ:'ㄱ',ㄸ:'ㄷ',ㅃ:'ㅂ',ㅆ:'ㅅ',ㅉ:'ㅈ'}[c]||c):'A~Z'};
 const brandLink=b=>`<button class="blink" data-a="brand:${escA(b)}">${b}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`;
 
@@ -2773,10 +2787,12 @@ const brandBody=()=>{const s=brandParts(S.brand);return `<div class="scr" id="sc
  <div class="foot"><div class="t-cap">별점과 리뷰 수는 네이버 쇼핑에서 그대로 옮겨 왔어요.</div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div></div>`};
 // 브랜드 모아보기 — 가나다순, 초성으로 묶음
 // 브랜드 모아보기 — 대분류로 좁히고(그 대분류 제품이 있는 브랜드만), 자음으로 묶음 (2026-10-13 대분류 칩 추가)
-const bIn=(b,d)=>brandItems(b).filter(x=>!d||midOf(x.sub).dom===d);
-const brandIndex=pc=>{const all=allBrands(),d=S.bdom,bs=all.filter(b=>bIn(b,d).length),keys=[...new Set(bs.map(choKey))];
+const bIn=(b,d)=>brandItems(b).filter(x=>!d||(x.dom||midOf(x.sub).dom)===d);
+// 브랜드마다 대분류별 제품 수 — 브랜드 1,000곳 × 대분류를 매번 거르지 않게(제품이 바뀌면 realIdx 가 비움)
+let BDN=null;const bN=(b,d)=>{if(!BDN){BDN=new Map();ALL().forEach(x=>{const c=BDN.get(x.brand)||BDN.set(x.brand,{}).get(x.brand),k=x.dom||midOf(x.sub).dom;c['']=(c['']||0)+1;c[k]=(c[k]||0)+1})}return (BDN.get(b)||{})[d||'']||0};
+const brandIndex=pc=>{const all=allBrands(),d=S.bdom,bs=all.filter(b=>bN(b,d)),keys=[...new Set(bs.map(choKey))];
  return `<div class="t-sub" style="margin-top:4px">후기지수가 후기를 모은 ${d?d+' ':''}브랜드 ${bs.length}곳이에요. 브랜드 공식 스토어가 있는 곳만 모아요.</div>
- <div class="dseg bdseg" role="tablist" style="margin-top:12px">${[[null,'전체',all.length],...Object.keys(TAX).map(k=>[k,k,all.filter(b=>bIn(b,k).length).length])]
+ <div class="dseg bdseg" role="tablist" style="margin-top:12px">${[[null,'전체',all.length],...Object.keys(TAX).map(k=>[k,k,all.filter(b=>bN(b,k)).length])]
   .map(([v,t,n])=>`<button role="tab" aria-selected="${d===v}" class="${d===v?'on':''}" data-a="bdom:${v||''}">${t} <span class="num" style="opacity:.7">${n}</span></button>`).join('')}</div>
  <div class="fchips" style="margin-top:10px">${keys.map(k=>`<button class="chip" data-a="bjump:${k}">${k}</button>`).join('')}</div>
  ${keys.map(k=>`<section class="bidx" id="bk-${k}"><div class="sgh" style="font-size:14px">${k}</div><div class="${pc?'bcols':''}">
