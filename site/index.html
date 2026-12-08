@@ -150,6 +150,23 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 .pt .ct{font-size:13px;color:var(--sub);flex-shrink:0;padding-top:2px;text-align:right}
 .mk{width:20px;height:20px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center;margin-top:1px}
 .mk.g{background:var(--brandBg)}.mk.b{background:var(--badBg)}
+/* 피드백 시안(2026-12-08) — 상세 「이야기별로 보기」 한 줄 목록 · 라벨 배지 · 점수 링 · 비슷한 제품과 바로 비교 */
+.crows{border-top:1px solid var(--line);margin-top:10px}
+.catr{border-bottom:1px solid var(--line);scroll-margin-top:96px}
+.crh{width:100%;display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 0;text-align:left;color:var(--ink)}
+.crh>svg{flex-shrink:0;transition-property:transform;transition-duration:150ms}.catr.on .crh>svg{transform:rotate(90deg)}
+.crn{flex:1;min-width:0;display:flex;align-items:center;gap:5px;font-size:15px;font-weight:600;letter-spacing:-.02em}
+.crbar{width:52px;height:6px;border-radius:3px;background:var(--badBg);overflow:hidden;flex-shrink:0}.crbar i{display:block;height:100%;background:var(--brand)}
+.crp{min-width:46px;text-align:right;font-size:15px;font-weight:700}
+.crt{font-size:12px;color:var(--sub);background:var(--surface2);border-radius:6px;padding:2px 0;width:48px;text-align:center;white-space:nowrap;flex-shrink:0}.crt:empty{background:none}
+.crb{padding:0 0 14px}
+.catg{margin-top:20px;display:flex;flex-direction:column;gap:1px;font-size:15px;font-weight:700;letter-spacing:-.02em}
+.lbadge{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;padding:3px 9px 3px 6px;border-radius:999px;white-space:nowrap;vertical-align:middle}
+.lbadge.big{font-size:15px;padding:5px 12px 5px 8px;gap:6px}
+.lring{position:relative;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;vertical-align:middle}.lring svg{position:absolute;inset:0}
+.lring b{position:relative;font-weight:800;letter-spacing:-.03em}
+.simc{margin-top:22px}.simr{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.simn{font-size:14px;font-weight:600;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dsum{display:flex;flex-direction:column;gap:6px}.dsum>div{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink2)}.dsum b{color:var(--ink);font-weight:700}   /* 상세 맨 위 요약 — 가장 좋은 곳 · 가장 아쉬운 곳 */
 .tnote{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--tiny);margin-top:2px}
 
@@ -966,6 +983,7 @@ const I={
  share:'<path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a1 1 0 001 1h12a1 1 0 001-1v-7"/>',
  heart:'<path d="M12 20s-7.2-4.5-9.3-8.8C1.2 8.1 3 4.8 6.5 4.8c2.1 0 3.3 1.2 4 2.3L12 8.9l1.5-1.8c.7-1.1 1.9-2.3 4-2.3 3.5 0 5.3 3.3 3.8 6.4C19.2 15.5 12 20 12 20z"/>',
  plus:'<path d="M12 6v12M6 12h12"/>', minus:'<path d="M6 12h12"/>',
+ okc:'<circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.3l2.6 2.6 5-5.2"/>', half:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 010 17z" fill="currentColor"/>', alc:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.8v5M12 16.2v.1"/>',
  up:'<path d="M7 10v12"/><path d="M15 5.9L14 10h5.8a2 2 0 011.9 2.6l-2.3 8a2 2 0 01-1.9 1.4H4a2 2 0 01-2-2v-8a2 2 0 012-2h2.8a2 2 0 001.8-1.1L12 2a3.1 3.1 0 013 3.9z"/>',
  down:'<path d="M17 14V2"/><path d="M9 18.1L10 14H4.2a2 2 0 01-1.9-2.6l2.3-8A2 2 0 016.5 2H20a2 2 0 012 2v8a2 2 0 01-2 2h-2.8a2 2 0 00-1.8 1.1L12 22a3.1 3.1 0 01-3-3.9z"/>',
  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
@@ -1433,8 +1451,9 @@ const indexCard=p=>{if(pend(p))return pendCard(p);const L=LAB(p),thin=L==='표�
    ${thin?`<div class="t-title" style="margin-top:8px;color:var(--sub);font-size:20px">아직 모으는 중</div>
      <div class="prog" role="img" aria-label="30건 중 ${p.evalN}건"><i style="width:${Math.min(100,p.evalN/30*100)}%"></i></div>
      <div class="t-sub num" style="margin-top:6px">제품 이야기 ${p.evalN} / 30건</div>`
+   :S.bv==='b'?`<div style="margin-top:8px">${lring(idxR(rateOf(p)),L,92)}</div><div class="t-body" style="margin-top:6px;font-weight:700;color:${LCOL(L)}">${L}</div>`
    :`<div class="hidx" style="margin-top:8px;font-size:44px">${idxR(rateOf(p))}</div>
-     <div class="t-body" style="margin-top:4px;font-weight:700;color:${LCOL(L)}">${L}</div>
+     ${S.bv==='a'?`<div style="margin-top:6px">${lbadge(L,1)}</div>`:`<div class="t-body" style="margin-top:4px;font-weight:700;color:${LCOL(L)}">${L}</div>`}
      <div class="t-sub num" style="margin-top:2px">모은 후기 ${nf(p.n)}건</div>${SOFT(p)?`<div class="t-cap" style="margin-top:2px">후기가 더 모이면 바뀔 수 있어요</div>`:''}`}
   </div>
   <div class="dcol">
@@ -1477,6 +1496,26 @@ const chipBar=p=>`<div class="chips"><div class="cwrap">
   <span>한 달 써 본 분 이야기만 보기 <span class="num" style="color:var(--meta)">(${p.month}건)</span></span>
   <span class="sw ${S.month?'on':''}"><i></i></span></button></div>`;
 
+// 묶음은 카테고리의 성격(시간 · 취향 · 초기 불량)으로만 나눔 — 템플릿마다 따로 정하지 않아도 모든 소분류에 맞음
+const CGRP=[['오래 써 봐야 아는 것','한 달 넘게 써 본 후기만 셌어요',c=>c.time],['쓰면서 바로 느끼는 것','',c=>!c.time&&!c.disp&&!c.defect],
+ ['사람마다 갈리는 것','좋고 싫음이 갈려서 후기지수에는 넣지 않아요',c=>c.disp&&!c.time],['받자마자 문제','',c=>c.defect]];
+const catRow=(p,c)=>{const st=statOf(p,c),o=!!(S.copen||{})[c.k],small=st.m<10,tier=!S.month&&!c.defect?tierOf(norm(p),c.k):null;
+ const pts=c.pts.map(x=>[x[0],x[1],cnt(c,x)]).filter(x=>x[2]>0);
+ const right=c.defect?`<span class="t-sub num">${st.b}건</span>`:small?`<span class="t-cap num">아직 적어요</span>`
+  :`<span class="crbar" aria-hidden="true"><i style="width:${st.g/st.m*100}%"></i></span><span class="crp num">${pct(st.g,st.m)}%</span>`;
+ return `<div class="catr ${o?'on':''}" id="c-${c.k}"><button class="crh" data-a="copen:${c.k}" aria-expanded="${o}" aria-label="${c.name}${c.defect?` ${st.b}건`:small?'':` 좋다 ${pct(st.g,st.m)}%`}${tier?' · '+tier:''}">
+  <span class="crn">${c.time?ic('clock',15,'var(--sub)',2):''}${c.name}</span>${right}<span class="crt">${tier||''}</span>${ic('chev',16,'var(--meta)',2.2)}</button>
+  ${o?`<div class="crb"><div class="t-cap num">${st.bn} ${nf(st.base)}건 중 ${nf(st.m)}건이 이 이야기를 했어요${c.disp?' · 후기지수에는 넣지 않아요':''}</div>
+   ${small&&!c.defect?`<div class="t-cap num">좋다 ${st.g}건 · 아쉽다 ${st.b}건 — 아직 적어서 비율은 보여드리지 않아요</div>`:''}
+   <div style="margin-top:4px">${pts.map(x=>`<div class="pt">${mk(x[0])}<div class="tx t-body">${x[1]}</div><div class="ct num">${x[2]}건</div></div>`).join('')||'<div class="t-sub" style="padding:8px 0">한 달 써 본 분의 이야기는 아직 없어요</div>'}</div>
+   ${!small&&!c.defect?`<button class="more" data-a="story:${c.k}">이 이야기만 자세히 ${ic('chev',14,'var(--brand)',2.2)}</button>`:''}</div>`:''}</div>`};
+const catsCompact=(p,grouped)=>{const cs=p.cats.filter(c=>c.m>0),rows=xs=>`<div class="crows">${xs.map(c=>catRow(p,c)).join('')}</div>`;
+ return `<section class="sect" id="c-cats2"><div class="t-h">이야기별로 보기</div>
+ <div class="t-cap" style="margin-top:3px">${bySent('% 는 그 이야기를 한 후기 중 좋다는 후기예요. 누르면 어떤 말을 했는지 보여드려요.')}</div>
+ <button class="mtog" style="width:100%;margin-top:8px;padding-left:0;padding-right:0" data-a="month" aria-pressed="${S.month}">
+  <span>한 달 써 본 분 이야기만 보기 <span class="num" style="color:var(--meta)">(${p.month}건)</span></span><span class="sw ${S.month?'on':''}"><i></i></span></button>
+ ${grouped?CGRP.map(([t,cap,f])=>{const xs=cs.filter(f);return xs.length?`<div class="catg">${t}${cap?`<span class="t-cap" style="font-weight:400">${cap}</span>`:''}</div>${rows(xs)}`:''}).join(''):rows(cs)}
+ </section>`};
 const catBlock=(p,c)=>{const st=statOf(p,c);
  const tier=!S.month&&!c.defect?tierOf(norm(p),c.k):null, small=st.m<10;
  const pts=c.pts.map(x=>[x[0],x[1],cnt(c,x)]).filter(x=>x[2]>0);
@@ -1610,8 +1649,7 @@ const footer=p=>`${moaLine(p)}<div class="foot">
  <div class="t-cap" style="margin-top:8px">${p.real?'프로토타입 안내: 이 제품의 숫자는 네이버 스토어 실제 후기로 분석했어요(12.04 수집)':'프로토타입 안내: 프라이팬은 실제 후기로 분석했고, 다른 제품은 가상이에요'}</div></div>`;
 
 const body=p=>pend(p)?pendBody(p):`<div class="scr" id="scr">
- ${header(p)}${indexCard(p)}${highlights(p)}${chipBar(p)}
- ${p.cats.filter(c=>c.m>0).map(c=>catBlock(p,c)).join('')}
+ ${header(p)}${indexCard(p)}${highlights(p)}${simCmp(p)}${S.dv?catsCompact(p,S.dv==='b'):chipBar(p)+p.cats.filter(c=>c.m>0).map(c=>catBlock(p,c)).join('')}
  ${expBlock(p)}
  <button class="rowbtn" data-a="sheet:cons" style="border-top:.5px solid var(--line)"><span style="display:flex;align-items:center;gap:10px">${mk('-')}<span class="t-body" style="font-weight:700">아쉽다는 이야기만 모아보기</span></span>
   <span class="t-sub num" style="display:flex;align-items:center;gap:2px">${consAll(p).length}가지 ${ic('chev',16,'var(--meta)',2)}</span></button>
@@ -1630,9 +1668,16 @@ const bottomBar=p=>{if(pend(p)){const f=!!S.fav[p.id];return `<div class="bottom
  const what=p.sub.length<=6?p.sub:'같은 종류';
  return `<div class="bottom">
  <button class="sq" data-a="fav" aria-pressed="${f}" aria-label="찜">${ic('heart',22,f?'var(--brand)':'var(--ink2)',1.8,f?'var(--brand)':'none')}<span>${f?'찜함':'찜'}</span></button>
- <button class="sq" data-a="cmp" aria-pressed="${c}" aria-label="비교함에 담기" style="${c?'border-color:var(--brand);color:var(--brand)':''}">${ic('cmpi',22,c?'var(--brand)':'var(--ink2)')}<span class="num">${c?`담음 ${cmpN}`:'담기'}</span></button>
+ <button class="sq" data-a="cmp" aria-pressed="${c}" aria-label="비교함에 담기" style="${c?'border-color:var(--brand);color:var(--brand)':''}">${ic('cmpi',22,c?'var(--brand)':'var(--ink2)')}<span class="num">${c?`담음 ${cmpN}`:'비교함'}</span></button>
  ${thin?`<button class="main ${f?'on':''}" data-a="fav">${f?'후기 모이면 알려드릴게요':'후기 모이면 알려주세요'}</button>`
+ :c&&cmpN>=2?`<button class="main" data-a="compare:${p.sub}">비교함 보기 · ${cmpN}개 나란히</button>`
  :`<button class="main" data-a="list:${p.sub}">${what} ${nf(subCount(p.sub))}종과 비교</button>`}</div>`};
+// 비슷한 가격의 같은 소분류(후기지수가 있는 것) 2개 — 비교함을 몰라도 바로 나란히 볼 수 있게(2026-12-08 사용자 피드백)
+const simPicks=p=>allIn(p.sub).filter(x=>x.id!==p.id&&x.full&&!pend(x)&&!isThin(x)).sort((a,b)=>Math.abs(a.price-p.price)-Math.abs(b.price-p.price)).slice(0,2);
+const simCmp=(p,pc)=>{if(pend(p)||isThin(p))return '';const xs=simPicks(p);if(!xs.length)return '';
+ return `<div class="${pc?'':'pad '}simc"><div class="hlh">${ic('cmpi',18,'var(--ink2)')}비슷한 가격의 ${p.sub}${J(p.sub,'과','와')} 바로 비교</div>
+ ${xs.map(x=>{const L=labOf(x);return `<div class="simr">${thumb(x,44,44)}<div style="min-width:0;flex:1"><div class="t-cap">${x.brand}</div><div class="simn">${x.name}</div>
+  <div class="t-cap num"><b style="color:${LCOL(L)}">${idxR(rateX(x))} ${L}</b> · ${won(x.price)}</div></div><button class="cbtn" data-a="cmpwith:${x.id}">나란히 보기</button></div>`}).join('')}</div>`};
 
 /* 「후기지수는 어떻게 만드나요」 창 (2026-12-05 대표 요청) — 어떤 제품 → 어떤 후기 → 숫자 → 나누는 기준 → 알아 두세요(한계) 순서
    계산식 대신 「문제를 말하지 않은 후기의 비율」(= 100 − 문제를 말한 후기 비율)과 예시로 설명 */
@@ -1710,8 +1755,9 @@ const pcLeft=p=>{if(pend(p))return pcLeftPend(p);const thin=LAB(p)==='표본 부
  <div class="lbtns"><button class="lbtn ${f?'on':''}" data-a="fav" aria-pressed="${f}">${ic('heart',19,f?'var(--brand)':'var(--ink2)',1.8,f?'var(--brand)':'none')}${f?'찜함':'찜하기'}</button>
   <button class="lbtn ${c?'on':''}" data-a="cmp" aria-pressed="${c}">${ic('cmpi',19,c?'var(--brand)':'var(--ink2)')}${c?'비교함에 있음':'비교함에 담기'}</button></div>
  ${thin?`<button class="pmainbtn ${f?'on':''}" data-a="fav">${f?'후기 모이면 알려드릴게요':'후기 모이면 알려주세요'}</button>`
+  :c&&cmpList(p).length>=2?`<button class="pmainbtn" data-a="compare:${p.sub}">비교함 보기 · ${cmpList(p).length}개 나란히</button>`
   :`<button class="pmainbtn" data-a="list:${p.sub}">같은 ${p.sub} ${nf(subCount(p.sub))}종과 비교</button>`}
- ${highlights(p).replace('<div class="pad">','<div>')}
+ ${highlights(p).replace('<div class="pad">','<div>')}${simCmp(p,1)}
  ${priceChart(p,{cls:'phc-pc'})}
  ${storeBtn(p,'pstore','',`<span style="display:flex;align-items:center;gap:8px">${ic('ext',18,'var(--ink2)')}브랜드스토어에서 상세 보기</span><span class="t-sub num">${won(p.price)}</span>`)}
  </aside>`};
@@ -1760,8 +1806,8 @@ const pcTray=p=>{const L=cmpList(p);if(!L.length)return'';
 const pcPage=p=>pend(p)?pcPend(p):pcProto()+pcGnb(p)+`<div class="wrap">
  <div class="pcrumb"><button data-a="mega:${p.dom}">${p.dom}</button><span aria-hidden="true">›</span><button data-a="mega:${p.dom}">${p.mid}</button><span aria-hidden="true">›</span><button data-a="list:${p.sub}" style="font-weight:600;color:var(--ink2);text-decoration:underline;text-underline-offset:3px">${p.sub}</button></div>
  <div class="pmain">${pcLeft(p)}
-  <main class="pright">${chipBar(p)}
-   <div class="cgrid">${p.cats.filter(c=>c.m>0).map(c=>catBlock(p,c)).join('')}</div>
+  <main class="pright">${S.dv?catsCompact(p,S.dv==='b'):`${chipBar(p)}
+   <div class="cgrid">${p.cats.filter(c=>c.m>0).map(c=>catBlock(p,c)).join('')}</div>`}
    ${pcExp(p)}
    <button class="rowbtn" data-a="sheet:cons" style="margin-top:28px;border-top:1px solid var(--line)"><span style="display:flex;align-items:center;gap:10px">${mk('-')}<span class="t-body" style="font-weight:700">아쉽다는 이야기만 모아보기</span></span>
     <span class="t-sub num" style="display:flex;align-items:center;gap:2px">${consAll(p).length}가지 ${ic('chev',16,'var(--meta)',2)}</span></button>
@@ -1780,7 +1826,12 @@ function sortItems(items,key){const L=items.slice();const thin=(a,b)=>isThin(a)-
  if(key.startsWith('cat:')){const k=key.slice(4),ok=x=>x.cs[k]&&x.cs[k][0]>=30;
   return L.sort((a,b)=>pd(a,b)||(pend(a)?pf(a,b):0)||thin(a,b)||ok(b)-ok(a)||(ok(a)?shareK(b,k)-shareK(a,k):(b.cs[k]?b.cs[k][0]:0)-(a.cs[k]?a.cs[k][0]:0))||b.n-a.n)}
  return L.sort((a,b)=>pd(a,b)||(pend(a)?pf(a,b):thin(a,b)||f(a,b)))}
-const idxLab=(x,L)=>L==='표본 부족'||pend(x)?L:`<span class="hidx" style="font-size:20px;margin-right:2px">${idxR(rateX(x))}</span>${L}`;   // 표 · 비교의 ‘후기지수’ 칸: 숫자 · 라벨
+const LIC=l=>l==='대체로 만족'?'okc':l==='의견 갈림'?'half':l==='대체로 불만'?'alc':'clock';
+const LBG=l=>l==='대체로 만족'?'var(--brandBg)':l==='의견 갈림'?'var(--accentBg)':'var(--badBg)';
+const lbadge=(L,big)=>`<span class="lbadge ${big?'big':''}" style="color:${LCOL(L)};background:${LBG(L)}">${ic(LIC(L),big?18:15,'currentColor',2.2)}${L}</span>`;
+const lring=(v,L,sz)=>{const r=sz/2-3,C=2*Math.PI*r,w=sz>60?6:4;return `<span class="lring" style="width:${sz}px;height:${sz}px"><svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" aria-hidden="true"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="var(--line)" stroke-width="${w}"/><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${LDOT(L)}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${(C*v/100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${sz/2} ${sz/2})"/></svg><b class="num" style="font-size:${Math.round(sz*.34)}px">${v}</b></span>`};
+const idxLab=(x,L)=>L==='표본 부족'||pend(x)?L:S.bv==='a'?`<span class="hidx" style="font-size:20px;margin-right:4px">${idxR(rateX(x))}</span>${lbadge(L)}`
+ :S.bv==='b'?`${lring(idxR(rateX(x)),L,36)}<span style="margin-left:6px">${L}</span>`:`<span class="hidx" style="font-size:20px;margin-right:2px">${idxR(rateX(x))}</span>${L}`;   // 표 · 비교의 ‘후기지수’ 칸: 숫자 · 라벨   // 표 · 비교의 ‘후기지수’ 칸: 숫자 · 라벨
 const SORTS=sub=>allPend(sub)?[['rv','리뷰 많은 순'],['price','가격 낮은 순'],['nv','네이버 별점 높은 순']]:[['default','후기지수 높은 순'],['n','모은 후기 많은 순'],['price','가격 낮은 순'],
  ...(allIn(sub).some(x=>x.vol)?[['unit','단위 가격 낮은 순']]:[]),['month','한 달 써 본 후기 많은 순'],['nv','네이버 별점 높은 순']];
 const sortName=(sub,key)=>key.startsWith('cat:')?`‘${tplOf(sub).find(c=>c.k===key.slice(4)).name}’ 좋다 순`:SORTS(sub).find(x=>x[0]===key)[1];
@@ -1819,8 +1870,8 @@ const lcard=(x,key,wsub)=>{const L=labOf(x);return `<div class="lcard">
  <button class="lmain" data-a="open:${x.id}">${thumb(x,76,76)}
   <div style="min-width:0;flex:1"><div class="t-cap" style="color:var(--sub)">${x.brand}${wsub?` · ${x.sub}`:''}</div>
    <div class="lname">${x.name}</div>
-   <div style="display:flex;align-items:baseline;gap:6px;margin-top:5px;font-size:13px">${isThin(x)?`<span class="dot" style="background:${LDOT(L)};align-self:center"></span>`:`<span class="hidx" style="font-size:24px">${idxR(rateX(x))}</span>`}
-    <span style="font-weight:700;color:${LCOL(L)}">${L}</span>${pend(x)?'':`<span class="num" style="color:var(--sub)">· 모은 후기 ${nf(x.n)}건</span>`}</div>
+   <div style="display:flex;align-items:${S.bv&&!isThin(x)?'center':'baseline'};flex-wrap:wrap;gap:6px;margin-top:5px;font-size:13px">${isThin(x)?`<span class="dot" style="background:${LDOT(L)};align-self:center"></span>`:S.bv==='b'?`<span style="align-self:center">${lring(idxR(rateX(x)),L,38)}</span>`:`<span class="hidx" style="font-size:24px">${idxR(rateX(x))}</span>`}
+    ${S.bv==='a'&&!isThin(x)?`<span style="align-self:center">${lbadge(L)}</span>`:`<span style="font-weight:700;color:${LCOL(L)}${S.bv==='b'&&!isThin(x)?';align-self:center':''}">${L}</span>`}${pend(x)?'':`<span class="num" style="color:var(--sub)">· 모은 후기 ${nf(x.n)}건</span>`}</div>
    <div class="lkey">${keyLine(x,key)}</div>
    ${isThin(x)?'':`<div class="lpc"><span>${mk('+')}${x.pro}</span><span>${mk('-')}${x.con}</span></div>`}
   </div></button>
@@ -1874,7 +1925,7 @@ const tabBar=(sub,act=1)=>{const key=typeof act==='number'?['home','cats','cmp',
 const pcRow=(x,catCol,wsub)=>{const L=labOf(x),v=catCol&&x.cs[catCol.k],t=catCol&&tierOf(x,catCol.k);return `<tr data-a="open:${x.id}">
     <td><div style="display:flex;align-items:center;gap:12px">${thumb(x,60,60)}<div style="min-width:0"><div class="t-cap" style="color:var(--sub)">${x.brand}${wsub?` · ${x.sub}`:''}</div>
      <div style="font-weight:600;letter-spacing:-.02em;text-wrap:balance">${x.name}</div>${isThin(x)?'':`<div class="lpc pc"><span>${mk('+')}${x.pro}</span><span>${mk('-')}${x.con}</span></div>`}</div></div></td>
-    <td><span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-weight:600;color:${LCOL(L)}"><span class="dot" style="background:${LDOT(L)}"></span>${idxLab(x,L)}</span>
+    <td><span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-weight:600;color:${LCOL(L)}">${S.bv&&!(L==='표본 부족'||pend(x))?'':`<span class="dot" style="background:${LDOT(L)}"></span>`}${idxLab(x,L)}</span>
      <div class="t-cap num" style="margin-top:2px;white-space:nowrap">${pend(x)?nvTxt(x):isThin(x)?`제품 이야기 ${x.evalN} / 30건`:`모은 후기 ${nf(x.n)}건`}</div></td>
     ${catCol?`<td class="r num">${v&&v[0]>=30&&!isThin(x)?`<b>${pct(v[1],v[0])}%</b>${t?`<div class="t-cap">${t}</div>`:''}`:'<span class="t-cap">아직 적어요</span>'}</td>`:''}
     <td class="r num" style="white-space:nowrap"><b>${won(x.price)}</b>${x.vol?`<div class="t-cap">${unitPrice(x)}</div>`:''}</td>
@@ -1980,7 +2031,7 @@ const okK=(x,k)=>!isThin(x)&&x.cs[k]&&x.cs[k][0]>=30;
 // 줄 정의 — 모바일(두 개)과 PC(최대 네 개)가 같은 줄을 씀
 function cmpRows(items,sub){const rows=[];
  const cell=(h,sub2='')=>`<div class="cv">${h}</div>${sub2?`<div class="t-cap num">${sub2}</div>`:''}`;
- rows.push({g:'기본',label:'후기지수',cells:items.map(x=>{const L=labOf(x);return cell(`<span style="display:inline-flex;align-items:center;gap:6px;font-weight:700;color:${LCOL(L)}"><span class="dot" style="background:${LDOT(L)}"></span>${idxLab(x,L)}</span>`)})});
+ rows.push({g:'기본',label:'후기지수',cells:items.map(x=>{const L=labOf(x);return cell(`<span style="display:inline-flex;align-items:center;gap:6px;font-weight:700;color:${LCOL(L)}">${S.bv&&!(L==='표본 부족'||pend(x))?'':`<span class="dot" style="background:${LDOT(L)}"></span>`}${idxLab(x,L)}</span>`)})});
  rows.push({g:'기본',label:'모은 후기',cells:items.map(x=>cell(`<span class="num">${nf(x.n)}건</span>`,`네이버 리뷰 ${nf(x.nv.c)}건 중`))});
  rows.push({g:'기본',label:'문제를 말한 후기',cells:items.map(x=>isThin(x)?cell('<span class="t-sub">아직 적어요</span>'):cell(`<span class="num">${(rateX(x)*100).toFixed(1)}%</span>`))});
  rows.push({g:'기본',label:'네이버 별점',cells:items.map(x=>cell(`<span style="display:inline-flex;align-items:center;gap:3px">${ic('star',15,'var(--star)',1.2,'var(--star)')}<span class="num">${x.nv.r}</span></span>`))});
@@ -3272,7 +3323,7 @@ function opsCand(){const xs=opsCands(),key=S.opsGroup==='brand'?(x=>x.brand):(x=
  ${groups.length?`<div class="opsw" style="margin-top:14px"><table class="opst"><thead><tr><th>제품</th><th>후기지수</th><th class="r">소비자가</th><th class="r">기록 최저가</th><th class="r">기준선</th><th class="r">모은 후기</th><th class="r">요청</th><th>기준</th><th></th></tr></thead><tbody>
  ${groups.map(g=>{const gx=shown.filter(x=>key(x)===g),isB=S.opsGroup==='brand';return `<tr class="opsgr"><td colspan="9"><div class="opsgh"><b>${g}</b><span class="num t-cap">${gx.length}개</span>
    ${isB?'':`<span class="t-cap" style="margin-left:auto">${midOf(g).dom} › ${midOf(g).mid}</span>`}</div></td></tr>
-  ${gx.map(x=>{const c=opsCheck(x),open=S.opsOpen===x.id,L=labOf(x);return `<tr class="${c.ok?'':'opsdim'}"><td>${opsProd(x)}</td><td><span class="opsl" style="color:${LCOL(L)}"><span class="dot" style="background:${LDOT(L)}"></span>${idxLab(x,L)}</span></td><td class="r num">${won(x.price)}</td><td class="r num">${won(c.low90)}</td>
+  ${gx.map(x=>{const c=opsCheck(x),open=S.opsOpen===x.id,L=labOf(x);return `<tr class="${c.ok?'':'opsdim'}"><td>${opsProd(x)}</td><td><span class="opsl" style="color:${LCOL(L)}">${S.bv&&!(L==='표본 부족'||pend(x))?'':`<span class="dot" style="background:${LDOT(L)}"></span>`}${idxLab(x,L)}</span></td><td class="r num">${won(x.price)}</td><td class="r num">${won(c.low90)}</td>
    <td class="r num" style="white-space:nowrap">${won(c.line)} <span class="t-cap">${offPct(x.price,c.line)}%</span>${opsShort(x)}</td><td class="r num">${nf(x.n)}</td><td class="r num"><b>${nf(reqN(x))}</b>명</td>
    <td>${c.checks.filter(k=>!k[1]).map(k=>`<span class="opsx">${k[0]}</span>`).join('')||'<span class="opsok">모두 통과</span>'}</td>
    <td class="r">${c.ok?`<button class="tbtn" data-a="opsprep:${x.id}">${open?'접기':'열기 준비'}</button>`:''}</td></tr>
@@ -3409,7 +3460,7 @@ function opsProds(){const xs=ALL(),warn=opsWarns();const st=x=>isThin(x)?'표본
   ${[...OPS_PENDING.map(x=>[x,'후기 분석 중']),...OPS_FEW.map(x=>[x,'후기가 아직 적어요'])].map(([x,s])=>`<tr><td><div class="t-cap" style="color:var(--sub)">${x.brand}</div><div style="font-weight:600;white-space:nowrap">${x.name}</div></td><td>${x.sub}</td><td class="r num">${nf(x.rv)}건</td><td><span class="opsv no">${s}</span></td></tr>`).join('')}</tbody></table></div>
  ${opsSecH('후기를 모은 제품','이상 신호가 있는 제품이 맨 위에 와요.',xs.length)}
  <div class="opsw"><table class="opst"><thead><tr><th>제품</th><th>후기지수</th><th class="r">네이버 리뷰</th><th class="r">모은 후기</th><th>마지막 수집</th><th>이상 신호</th><th></th></tr></thead><tbody>
-  ${rows.map(x=>{const w=warn.includes(x.id)?OPS_WARN[x.id]:'',L=labOf(x);return `<tr><td>${opsProd(x)}</td><td><span class="opsl" style="color:${LCOL(L)}"><span class="dot" style="background:${LDOT(L)}"></span>${idxLab(x,L)}</span></td>
+  ${rows.map(x=>{const w=warn.includes(x.id)?OPS_WARN[x.id]:'',L=labOf(x);return `<tr><td>${opsProd(x)}</td><td><span class="opsl" style="color:${LCOL(L)}">${S.bv&&!(L==='표본 부족'||pend(x))?'':`<span class="dot" style="background:${LDOT(L)}"></span>`}${idxLab(x,L)}</span></td>
    <td class="r num">${nf(x.nv.c)}</td><td class="r num">${nf(x.n)}</td><td class="num t-sub">${x.seen||'2026.09.21'}</td>
    <td>${w?`<span class="opsv opsrev">확인 필요</span> <span class="t-cap">${w}</span>`:'<span class="t-cap">없음</span>'}</td>
    <td class="r">${w?`<div style="display:flex;gap:6px;justify-content:flex-end"><button class="tbtn" data-a="say:다시 수집을 걸어 뒀어요">다시 수집</button><button class="tbtn" data-a="opsdone:w-${x.id}">확인했어요</button></div>`:''}</td></tr>`}).join('')}</tbody></table></div>`}
@@ -3460,7 +3511,7 @@ function opsMstat(){const ds=DEALS,hit=ds.filter(d=>d.state!=='gathering'||dReac
    <td class="num">${r?'넘음':`<span class="t-cap">${nf(dLeft(d))}명 남음</span>`}</td><td class="r num">${fin?won(p):'-'}</td><td class="r num">${fin?nf(s)+'개':'-'}</td><td class="r num">${fin?won(s*p):'-'}</td></tr>`}).join('')}</tbody></table></div>
  ${opsSecH('찜이 많은데 아직 열지 않은 제품','다음에 열 후보예요.')}
  <div class="opsw"><table class="opst"><thead><tr><th>제품</th><th>후기지수</th><th class="r">찜</th><th class="r">소비자가</th><th></th></tr></thead><tbody>
-  ${want.map(x=>{const L=labOf(x);return `<tr><td>${opsProd(x)}</td><td><span class="opsl" style="color:${LCOL(L)}"><span class="dot" style="background:${LDOT(L)}"></span>${idxLab(x,L)}</span></td><td class="r num">${nf(opsJjim(x))}</td><td class="r num">${won(x.price)}</td><td class="r"><button class="tbtn" data-a="opstab:cand">후보에서 보기</button></td></tr>`}).join('')||`<tr><td colspan="5" class="t-sub">지금 후보가 없어요</td></tr>`}</tbody></table></div>
+  ${want.map(x=>{const L=labOf(x);return `<tr><td>${opsProd(x)}</td><td><span class="opsl" style="color:${LCOL(L)}">${S.bv&&!(L==='표본 부족'||pend(x))?'':`<span class="dot" style="background:${LDOT(L)}"></span>`}${idxLab(x,L)}</span></td><td class="r num">${nf(opsJjim(x))}</td><td class="r num">${won(x.price)}</td><td class="r"><button class="tbtn" data-a="opstab:cand">후보에서 보기</button></td></tr>`}).join('')||`<tr><td colspan="5" class="t-sub">지금 후보가 없어요</td></tr>`}</tbody></table></div>
  <div class="t-cap" style="margin-top:14px">프로토타입 안내: 구매 수는 가상이에요. 실제로는 브랜드가 알려준 판매 수를 넣어요.</div>`}
 
 const opsNavBtn=([k,t],n)=>`<button class="${S.opsTab===k?'on':''}" data-a="opstab:${k}">${t}${n?` <span class="num">${n}</span>`:''}</button>`;
@@ -3482,6 +3533,7 @@ const protoFab=()=>{if(S.sheet)return '';   // 창이 열려 있으면 숨김 �
   <div style="font-size:15px;font-weight:700">프로토타입 바로가기</div><div class="t-cap" style="margin-top:2px">${S.real?'실제 서비스에는 없는 버튼이에요. 지금은 실제 주방 제품이에요.':'실제 서비스에는 없는 버튼이에요. 제품과 숫자는 모두 가상이에요.'}</div>
   ${E.length?`<div class="warn" style="margin-top:10px;border-radius:10px">데이터 정합성 확인 필요: ${E.join(' / ')}</div>`:''}
   ${grp('보는 제품',[[S.real?'설계 예시 보기 (가짜 제품 · 모든 화면)':'실제 제품으로 돌아가기','mode',false]])}
+  ${grp('피드백 시안 (12-08)',[['상세 — 지금 모습','dv:',!S.dv],['상세 A · 한 줄씩 보고 눌러 펼침','dv:a',S.dv==='a'],['상세 B · A + 성격별로 묶음','dv:b',S.dv==='b'],['라벨 — 지금 모습','bv:',!S.bv],['라벨 A · 아이콘 배지','bv:a',S.bv==='a'],['라벨 B · 점수 링','bv:b',S.bv==='b']])}
   ${wide?grp('화면',[['모바일로 보기','view:mo',S.view==='mo'],['PC로 보기','view:pc',S.view==='pc']]):''}
   ${S.real?grp('제품 상세',P.map(p=>[`${LAB(p)} · ${p.brand} ${p.sub}`,'pick:'+p.id,S.screen==='detail'&&S.pid===p.id])):''}
   ${S.real?'':grp('처음 · 다시 온 사람',[['홈 (처음 온 사람 · 기록 없음)','demoFirst',false],['검색으로 처음 온 사람 (‘아기 젖병’)','demoEntry',false],['다시 온 사람의 홈 (크림 · 프라이팬 관심)','demo1',false],['새로고침 (다시 섞기)','reseed',false]])}
@@ -3582,7 +3634,13 @@ document.addEventListener('click',e=>{
    say(S.fav[x.id]?(pend(x)?'후기 분석이 끝나면 찜 탭에서 알려드릴게요':labOf(x)==='표본 부족'?'후기가 30건 모이면 찜 탭에서 알려드릴게요':'찜했어요. 가격이 내리거나 한 달 써 본 후기가 늘면 찜 탭에서 알려드릴게요'):'찜을 풀었어요');break}
   case'cmp':{const x=itemOf(v||S.pid);if(pend(x)&&!S.cmp[x.id]){say('후기 분석이 끝나면 비교할 수 있어요');break}if(S.cmp[x.id])delete S.cmp[x.id];else{const same=cmpList(x);
     if(same.length>=4){say(`${x.sub} 비교함은 4개까지 담을 수 있어요`);break}S.cmp[x.id]=1}
-   S.keepTop=1;draw();say(S.cmp[x.id]?`${x.sub} 비교함에 담았어요`:'비교함에서 뺐어요');break}
+   S.keepTop=1;draw();say(S.cmp[x.id]?(cmpList(x).length<2?`${x.sub} 비교함에 담았어요. 하나 더 담으면 나란히 비교해요`:`${x.sub} 비교함에 담았어요`):'비교함에서 뺐어요');break}
+  case'cmpwith':{const p=pOf(S.pid),x=itemOf(v);if(!p||!x)break;const others=cmpList(p).filter(y=>y.id!==p.id&&y.id!==x.id).length;
+   if(others+2>4){say(`${p.sub} 비교함은 4개까지 담을 수 있어요`);break}S.cmp[p.id]=1;S.cmp[x.id]=1;
+   if(S.screen!=='compare')S.cmpPrev={screen:S.screen,pid:S.pid,lsub:S.lsub,lsort:S.lsort};S.screen='compare';S.csub=pickCsub(p.sub);S.sheet=null;S.mega=null;S.crowXs={};S.resetTop=1;draw();break}
+  case'copen':S.copen={...(S.copen||{}),[v]:!(S.copen||{})[v]};S.keepTop=1;draw();break;
+  case'dv':S.dv=v||0;S.copen={};S.keepTop=1;draw();break;
+  case'bv':S.bv=v||0;S.keepTop=1;draw();break;
   case'sheet':S.sheet=v;S.keepTop=1;draw();break;
   case'close':S.sheet=null;S.pendJoin=null;S.keepTop=1;draw();break;
   case'view':S.view=v;S.mega=null;S.act=null;S.crowXs={};S.resetTop=1;draw();break;
@@ -3766,6 +3824,7 @@ window.addEventListener('resize',()=>{if(window.innerWidth<PCW&&S.view==='pc'){S
 (function cdLoop(){document.querySelectorAll('[data-cd]').forEach(e=>{const d=dealOf(e.dataset.cd);if(!d)return;const t=ddayText(d);if(e.textContent!==t)e.textContent=t});requestAnimationFrame(cdLoop)})();
 setInterval(()=>{S.phI++;document.querySelectorAll('[data-ph]').forEach(e=>e.textContent=PH[S.phI%PH.length])},2800);
 setMode(!/[?&]sample\b/.test(location.search));   // 주소에 ?sample 이면 설계 예시(가짜 제품)
+{const q=new URLSearchParams(location.search),ok=v=>['a','b'].includes(v)?v:0;S.dv=ok(q.get('dv'));S.bv=ok(q.get('bv'));const p=q.get('p');if(p&&byId(p)){S.screen='detail';S.pid=p}}   // ?p=f1 : 그 제품 상세로 바로(시안 비교 링크용)   // 피드백 시안: ?dv=a|b (상세) · ?bv=a|b (라벨)
 draw();
 if(S.real)realMore();
 </script>
