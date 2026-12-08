@@ -237,6 +237,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 .veil{position:absolute;inset:0;background:var(--veil);z-index:20;display:flex;align-items:flex-end}
 .sheet{width:100%;max-height:82%;overflow-y:auto;background:var(--surface);border-radius:22px 22px 0 0;padding:10px 0 24px}
 .grab{width:38px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 10px}
+.toast .tact{display:inline-block;margin-left:10px;min-height:32px;font-size:14px;font-weight:700;color:inherit;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .toast{position:absolute;left:16px;right:16px;bottom:84px;z-index:30;background:var(--ink);color:var(--surface);border-radius:12px;padding:13px 15px;font-size:14px;line-height:1.5}
 .warn{background:var(--accentBg);color:var(--ink);font-size:12px;padding:8px 14px}
 
@@ -1407,8 +1408,8 @@ let toastT=0;
 const paintToast=()=>{let t=app.querySelector('.toast');
  if(!S.toast){if(t)t.remove();return}
  if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');app.appendChild(t)}
- t.textContent=S.toast};
-let toastAt='';const say=m=>{S.toast=m;toastAt=S.screen+'|'+S.pid;paintToast();clearTimeout(toastT);toastT=setTimeout(()=>{S.toast=null;paintToast()},2400)};
+ t.textContent=S.toast;if(S.toastAct){const b=document.createElement('button');b.className='tact';b.dataset.a=S.toastAct[1];b.textContent=S.toastAct[0];t.appendChild(b)}};
+let toastAt='';const say=(m,act)=>{S.toast=m;S.toastAct=act||null;toastAt=S.screen+'|'+S.pid;paintToast();clearTimeout(toastT);toastT=setTimeout(()=>{S.toast=null;paintToast()},act?5000:2400)};   // act=[버튼 글, 동작] — 버튼이 있으면 누를 시간을 더 줌
 
 /* ── 계산 ── */
 const evalCats=p=>p.cats.filter(c=>!c.defect&&c.m>0);
@@ -1719,7 +1720,7 @@ const sheet=p=>{if(!S.sheet)return'';
  const inner=['bsort','bfilter'].includes(S.sheet)?bSheet():S.sheet==='mcats'?`<div class="pad"><div class="t-h">카테고리</div><div class="t-cap" style="margin-top:2px">모아 사기가 열린 곳만 보여드려요</div><div class="mtree" style="margin-top:10px">${mcatTree()}</div></div>`
   :S.sheet==='msort'?`<div class="pad"><div class="t-h">정렬</div><div style="margin-top:8px">${MSORTS.map(([k,t])=>`<button class="srow" data-a="msort:${k}"><span>${t}</span>${S.msort===k?ic('check',20,'var(--brand)',2.6):''}</button>`).join('')}</div></div>`
   :S.sheet==='mfilter'?`<div class="pad"><div class="t-h">필터</div>${mfilters()}<div style="display:flex;gap:8px;margin-top:20px"><button class="tbtn" style="flex:0 0 auto" data-a="mreset">초기화</button><button class="main" style="height:48px" data-a="close">${mList().length}개 보기</button></div></div>`
-  :S.sheet==='moahow'?moaHowSheet():S.sheet==='login'?loginSheet():S.sheet==='noti'?notiSheet():(S.sheet==='sort'||S.sheet==='filter')?listSheet(S.lsub):S.sheet==='cons'?`<div class="pad"><div class="t-h">아쉽다는 이야기만 모아보기</div>
+  :S.sheet==='moahow'?moaHowSheet():S.sheet==='login'?loginSheet():S.sheet==='phone'?phoneSheet():S.sheet==='noti'?notiSheet():(S.sheet==='sort'||S.sheet==='filter')?listSheet(S.lsub):S.sheet==='cons'?`<div class="pad"><div class="t-h">아쉽다는 이야기만 모아보기</div>
    <div class="t-sub" style="margin-top:3px">제품 이야기 중 아쉽다는 것만, 여러 번 나온 순서예요.</div>
    <div style="margin-top:10px">${consAll(p).map(({c,x})=>`<div class="pt">${mk('-')}<div class="tx"><div class="t-body">${x[1]}</div>
     <div class="t-cap">${c.name}${c.time?` · 한 달 써 본 후기 ${p.month}건 중`:''}</div></div><div class="ct num">${x[2]}건</div></div>`).join('')||'<div class="t-sub">아직 없어요</div>'}</div></div>`
@@ -2758,7 +2759,15 @@ const pcFavs=()=>{const f=favBody(true);return pcProto()+pcGnb({sub:null,mid:nul
 /* 창: 연결(로그인) · 알림 설정 */
 const loginSheet=()=>`<div class="pad"><div class="t-h">${S.pendJoin?'참여하시려면 연결해 주세요':'알림을 받으려면 연결해 주세요'}</div>
  <button class="lgbtn kakao" data-a="login:kakao">카카오로 계속하기</button><button class="lgbtn naver" data-a="login:naver">네이버로 계속하기</button>
- <div class="t-cap" style="margin-top:12px">${S.pendJoin?'성사되면 연결하신 곳으로 알려드려요.':'찜과 비교함은 연결하지 않아도 그대로 쓸 수 있어요.'}</div></div>`;
+ <div class="t-cap" style="margin-top:12px">${S.pendJoin?'연결한 뒤 휴대폰 번호를 한 번 적으면 참여돼요.':'찜과 비교함은 연결하지 않아도 그대로 쓸 수 있어요.'}</div></div>`;
+const phoneSheet=()=>`<div class="pad"><div class="t-h">열리면 알려 드릴 번호를 적어 주세요</div>
+ <div class="t-sub" style="margin-top:4px">구매 기간이 짧아서 문자로 한 번 더 알려드려요.<br>한 사람이 한 번만 참여했는지도 이 번호로 확인해요.</div>
+ <label class="t-cap" for="jphone" style="display:block;margin-top:16px;font-weight:700;color:var(--ink2)">휴대폰 번호</label>
+ <input id="jphone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000" value="${S.jpv||''}" style="width:100%;height:52px;margin-top:6px;padding:0 14px;border:1px solid var(--line);border-radius:14px;font-size:17px;background:var(--surface);color:var(--ink)">
+ <div id="jperr" role="alert" class="t-cap" style="color:var(--accent);min-height:20px;margin-top:4px"></div>
+ <button class="ck" data-a="jagree" role="checkbox" aria-checked="${!!S.jagree}"><span class="box ${S.jagree?'on':''}">${S.jagree?ic('check',14,'#fff',3):''}</span>모아 사기가 열리면 문자로 받을게요 (필수)</button>
+ <button class="main" data-a="jphone" style="display:block;width:100%;margin-top:12px">참여하기</button>
+ <div class="t-cap" style="margin-top:12px">번호는 모아 사기 알림과 참여 확인에만 써요.</div></div>`;
 const notiSheet=()=>`<div class="pad"><div class="t-h">알림 설정</div><div class="t-sub" style="margin-top:4px">${chName()}${J(chName(),'으로','로')} 알려드려요.</div>
  <div style="margin-top:8px">${NOTI.map(([k,t])=>`<button class="srow" data-a="notipref:${k}"><span>${t}</span><span class="sw ${S.notiPref[k]?'on':''}"><i></i></span></button>`).join('')}</div>
  <button class="plink" style="margin-top:14px;color:var(--sub)" data-a="logout">연결 끊기</button></div>`;
@@ -3673,7 +3682,9 @@ document.addEventListener('click',e=>{
   case'launch':S.launch=!S.launch;S.protoOpen=false;S.keepTop=1;draw();say(S.launch?'뷰티 · 육아용품을 후기 분석 전 모습으로 바꿨어요':'모든 대분류를 분석이 끝난 모습으로 돌렸어요');break;
   case'pnoti':S.pnoti[v]=!S.pnoti[v];S.keepTop=1;draw();say(S.pnoti[v]?`${v} 후기 분석이 끝나면 알려드릴게요`:'알림을 풀었어요');break;
   case'fav':{const x=itemOf(v||S.pid);S.fav[x.id]=!S.fav[x.id];S.keepTop=1;draw();
-   say(S.fav[x.id]?(pend(x)?'후기 분석이 끝나면 찜 탭에서 알려드릴게요':labOf(x)==='표본 부족'?'후기가 30건 모이면 찜 탭에서 알려드릴게요':'찜했어요. 가격이 내리거나 한 달 써 본 후기가 늘면 찜 탭에서 알려드릴게요'):'찜을 풀었어요');break}
+   const fn=Object.values(S.fav).filter(Boolean).length;
+   if(S.fav[x.id]&&!S.user&&fn===3&&!S.favNudged){S.favNudged=1;say('찜 3개가 이 기기에만 저장돼 있어요.',['연결해서 이어 보기','sheet:login']);break}
+   say(S.fav[x.id]?(pend(x)?'후기 분석이 끝나면 찜 탭에서 알려드릴게요':labOf(x)==='표본 부족'?'후기가 30건 모이면 찜 탭에서 알려드릴게요':S.user?'찜했어요. 가격이 내리거나 한 달 써 본 후기가 늘면 알려드릴게요':'찜했어요.'):'찜을 풀었어요',S.fav[x.id]&&!S.user?[pend(x)?'알림 받기':'가격 내리면 알림 받기','sheet:login']:null);break}
   case'cmp':{const x=itemOf(v||S.pid);if(pend(x)&&!S.cmp[x.id]){say('후기 분석이 끝나면 비교할 수 있어요');break}if(S.cmp[x.id])delete S.cmp[x.id];else{const same=cmpList(x);
     if(same.length>=4){say(`${x.sub} 비교함은 4개까지 담을 수 있어요`);break}S.cmp[x.id]=1}
    S.keepTop=1;draw();say(S.cmp[x.id]?(cmpList(x).length<2?`${x.sub} 비교함에 담았어요. 하나 더 담으면 나란히 비교해요`:`${x.sub} 비교함에 담았어요`):'비교함에서 뺐어요');break}
@@ -3683,7 +3694,11 @@ document.addEventListener('click',e=>{
   case'copen':S.copen={...(S.copen||{}),[v]:!(S.copen||{})[v]};S.keepTop=1;draw();break;
   case'dv':S.dv=v||0;S.copen={};S.keepTop=1;draw();break;
   case'bv':S.bv=v||0;S.keepTop=1;draw();break;
-  case'sheet':S.sheet=v;S.keepTop=1;draw();break;
+  case'sheet':S.toast=null;   /* 창이 열리면 알림 띠가 창의 버튼을 가리지 않게 */ S.sheet=v;S.keepTop=1;draw();break;
+  case'jagree':{const i=document.getElementById('jphone');S.jpv=i?i.value:'';S.jagree=!S.jagree;S.keepTop=1;draw();break}
+  case'jphone':{const i=document.getElementById('jphone'),e=document.getElementById('jperr'),ok=/^01[016789]\d{7,8}$/.test((i.value||'').replace(/\D/g,''));
+   if(!ok||!S.jagree){e.textContent=!ok?'휴대폰 번호를 다시 확인해 주세요':'알림 문자를 받아야 참여할 수 있어요';if(!ok)i.focus();break}
+   S.user.phone=true;S.jpv='';const [id]=S.pendJoin||[];S.pendJoin=null;S.sheet=null;if(id)S.joins[id]=true;S.keepTop=1;draw();say(id?`참여했어요. ${dWhen(dealOf(id))} 브랜드에 제안해요`:'저장했어요');break}
   case'close':S.sheet=null;S.pendJoin=null;S.keepTop=1;draw();break;
   case'view':S.view=v;S.mega=null;S.act=null;S.crowXs={};S.resetTop=1;draw();break;
   case'mega':S.mega=S.mega===v?null:v;S.cq='';S.keepTop=1;draw();break;
@@ -3745,7 +3760,7 @@ document.addEventListener('click',e=>{
   case'deal':if(S.screen!=='deal')S.mPrev={screen:S.screen,pid:S.pid,lsub:S.lsub,dPrev:S.dPrev};S.did=v;S.screen='deal';S.sheet=null;S.resetTop=1;draw();break;
   case'dealback':Object.assign(S,S.mPrev||{screen:'moa'});S.mPrev=null;S.resetTop=1;navBack=1;draw();break;
   case'moajoin':{const d=dealOf(v);if(d.state!=='gathering')break;
-   if(!S.user){S.pendJoin=[v];S.sheet='login';S.keepTop=1;draw();break}
+   if(!S.user||!S.user.phone){S.pendJoin=[v];S.sheet=S.user?'phone':'login';S.keepTop=1;draw();break}
    S.joins[v]=true;S.keepTop=1;draw();say(`참여했어요. ${dWhen(d)} 브랜드에 제안해요`);break}
   case'moaleave':delete S.joins[v];S.keepTop=1;draw();say('참여를 취소했어요');break;
   case'moanext':S.moaNext[v]=!S.moaNext[v];S.keepTop=1;draw();say(S.moaNext[v]?'다음 모아 사기가 열리면 알려드릴게요':'알림을 껐어요');break;
@@ -3779,7 +3794,7 @@ document.addEventListener('click',e=>{
   case'storyback':S.screen='detail';S.goAfter=S.storyK;S.act=S.storyK;S.resetTop=1;draw();break;
   /* 찜 */
   case'favs':S.screen='favs';S.sheet=null;S.mega=null;S.sOpen=false;S.crowXs={};S.resetTop=1;draw();break;
-  case'login':S.user={ch:v};S.sheet=null;if(S.pendJoin){const [id]=S.pendJoin;S.joins[id]=true;S.pendJoin=null;S.keepTop=1;draw();say('연결했어요. 참여했어요');break}S.keepTop=1;draw();say('연결했어요. 찜한 제품이 달라지면 알려드릴게요');break;
+  case'login':S.user={ch:v};S.sheet=null;if(S.pendJoin){S.sheet='phone';S.keepTop=1;draw();break}S.keepTop=1;draw();say('연결했어요. 찜한 제품이 달라지면 알려드릴게요');break;
   case'logout':S.user=null;S.sheet=null;S.keepTop=1;draw();say('연결을 끊었어요. 찜은 이 기기에 그대로 있어요');break;
   case'notipref':S.notiPref[v]=!S.notiPref[v];S.keepTop=1;draw();break;
   case'unreq':delete S.requested[v];S.keepTop=1;draw();say('요청을 취소했어요');break;
