@@ -3538,7 +3538,6 @@ const protoFab=()=>{if(S.sheet)return '';   // 창이 열려 있으면 숨김 �
   <div style="font-size:15px;font-weight:700">프로토타입 바로가기</div><div class="t-cap" style="margin-top:2px">${S.real?'실제 서비스에는 없는 버튼이에요. 지금은 실제 주방 제품이에요.':'실제 서비스에는 없는 버튼이에요. 제품과 숫자는 모두 가상이에요.'}</div>
   ${E.length?`<div class="warn" style="margin-top:10px;border-radius:10px">데이터 정합성 확인 필요: ${E.join(' / ')}</div>`:''}
   ${grp('보는 제품',[[S.real?'설계 예시 보기 (가짜 제품 · 모든 화면)':'실제 제품으로 돌아가기','mode',false]])}
-  ${grp('피드백 시안 (12-08)',[['라벨 — 지금 모습','bv:',!S.bv],['라벨 A · 아이콘 배지','bv:a',S.bv==='a'],['라벨 B · 점수 링','bv:b',S.bv==='b'],['라벨 C · 점수 링 + 아이콘 배지','bv:c',S.bv==='c'],['라벨 D · 링 안에 아이콘 + 숫자','bv:d',S.bv==='d']])}
   ${wide?grp('화면',[['모바일로 보기','view:mo',S.view==='mo'],['PC로 보기','view:pc',S.view==='pc']]):''}
   ${S.real?grp('제품 상세',P.map(p=>[`${LAB(p)} · ${p.brand} ${p.sub}`,'pick:'+p.id,S.screen==='detail'&&S.pid===p.id])):''}
   ${S.real?'':grp('처음 · 다시 온 사람',[['홈 (처음 온 사람 · 기록 없음)','demoFirst',false],['검색으로 처음 온 사람 (‘아기 젖병’)','demoEntry',false],['다시 온 사람의 홈 (크림 · 프라이팬 관심)','demo1',false],['새로고침 (다시 섞기)','reseed',false]])}
@@ -3829,7 +3828,7 @@ window.addEventListener('resize',()=>{if(window.innerWidth<PCW&&S.view==='pc'){S
 (function cdLoop(){document.querySelectorAll('[data-cd]').forEach(e=>{const d=dealOf(e.dataset.cd);if(!d)return;const t=ddayText(d);if(e.textContent!==t)e.textContent=t});requestAnimationFrame(cdLoop)})();
 setInterval(()=>{S.phI++;document.querySelectorAll('[data-ph]').forEach(e=>e.textContent=PH[S.phI%PH.length])},2800);
 setMode(!/[?&]sample\b/.test(location.search));   // 주소에 ?sample 이면 설계 예시(가짜 제품)
-{const q=new URLSearchParams(location.search),ok=v=>['a','b'].includes(v)?v:0;const okb=v=>['a','b','c','d'].includes(v)?v:0;S.dv=q.get('dv')==='0'?0:ok(q.get('dv'))||'b';S.bv=okb(q.get('bv'));const p=q.get('p');if(p&&byId(p)){S.screen='detail';S.pid=p}}   // ?p=f1 : 그 제품 상세로 바로(시안 비교 링크용)   // 피드백 시안: ?dv=a|b (상세) · ?bv=a|b (라벨)
+{const q=new URLSearchParams(location.search),ok=v=>['a','b'].includes(v)?v:0;const okb=v=>['a','b','c','d'].includes(v)?v:0;S.dv=q.get('dv')==='0'?0:ok(q.get('dv'))||'b';S.bv=q.get('bv')==='0'?0:okb(q.get('bv'))||'c';const p=q.get('p');if(p&&byId(p)){S.screen='detail';S.pid=p}}   // ?p=f1 : 그 제품 상세로 바로(시안 비교 링크용)   // 12-08 확정: 상세 B · 라벨 C(점수 링 + 아이콘 배지). 비교용으로 ?dv=0|a · ?bv=0|a|b|d — 후기 데이터가 다 모이면 사용성 시험 뒤 다시 손봄
 draw();
 if(S.real)realMore();
 </script>
