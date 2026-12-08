@@ -95,7 +95,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 /* ── 화면 틀: PC 에서는 휴대폰 모양, 모바일에서는 꽉 채움 ── */
 .phone{width:100%;max-width:390px;height:min(844px,calc(100dvh - 40px));background:var(--surface);border-radius:30px;
  overflow:hidden;display:flex;flex-direction:column;position:relative;box-shadow:0 0 0 .5px var(--line),0 24px 60px -18px rgba(0,0,0,.22)}
-@media (max-width:520px){body{padding:0;background:var(--surface)}.phone{max-width:none;height:100dvh;border-radius:0;box-shadow:none}}
+@media (max-width:520px){body{padding:0;background:var(--surface)}.phone{max-width:none;height:100dvh;border-radius:0;box-shadow:none}
+ /* 아이폰 상단(상태 막대)을 누르면 iOS 는 창만 맨 위로 올림 → 창을 1px 스크롤되게 두고 화면은 붙여 둠(아래 ttArm) */
+ html,body{height:auto}body:not(.pcmode){min-height:calc(100dvh + 1px)}.phone{position:sticky;top:0}}
 
 /* 프로토타입 전용 띠 — 서비스 화면이 아님 */
 .proto{flex-shrink:0;background:var(--surface2);border-bottom:.5px solid var(--line);padding:6px 14px;padding-top:calc(6px + env(safe-area-inset-top,0px))}
@@ -1281,13 +1283,17 @@ const MINIS=[
    가짜 제품은 「샘플」의 설계 예시로만(주소에 ?sample · 화면 검사도 이 모드) ── */
 const P0=[...P],M0=[...MINIS],MID_GLY={'조리팬':'pan','무쇠·주물':'pan','냄비·솥':'pot'};
 let REAL=null,REALSUBS=new Set(),REALTOP=[];   // REALTOP: 리뷰가 많은 소분류 8개 — 실제 모드 검색의 바로 가기
-const realItems=()=>REAL||(REAL=(()=>{const D=window.RK;if(!D)return [];
- return D.r.map(([pno,s,b,name,price,rate,cnt,st,img,f])=>{const sub=D.subs[s],{dom,mid}=midOf(sub);return {id:'k'+pno,full:0,real:1,dom,mid,sub,brand:D.brands[b],name,price,pno,
+const realItems=()=>REAL||(REAL=[window.RK,window.RK2].filter(Boolean).flatMap(D=>D.r.map(([pno,s,b,name,price,rate,cnt,st,img,f])=>{const sub=D.subs[s],{dom,mid}=midOf(sub);return {id:'k'+pno,full:0,real:1,dom,mid,sub,brand:D.brands[b],name,price,pno,
   url:`https://brand.naver.com/${D.stores[st]}/products/${pno}`,img:img?D.img+img:'',gly:MID_GLY[mid]||'jar',tint:'gray',
-  n:0,evalN:0,probN:0,month:0,nv:{r:rate/100,c:cnt,chk:D.day.slice(5)},cs:{},pro:'',con:'',st:f&1?'pend':'few',soldout:!!(f&2)}})})());
+  n:0,evalN:0,probN:0,month:0,nv:{r:rate/100,c:cnt,chk:D.day.slice(5)},cs:{},pro:'',con:'',st:f&1?'pend':'few',soldout:!!(f&2)}})));
 function setMode(real){S.real=real;P.splice(0,P.length,...(real?P0.filter(p=>p.real):P0));MINIS.splice(0,MINIS.length,...(real?realItems():M0));
- S.moaOn=!real;S.launch=real;S.pid=P[0].id;S.pg=1;S.pgSig=null;MIDX=null;SCNT={};S.hdom=S.cdom=real?'주방용품':'뷰티';REALSUBS=new Set(real?MINIS.map(m=>m.sub):[]);
+ S.moaOn=!real;S.launch=real;S.pid=P[0].id;S.pg=1;S.pgSig=null;S.hdom=S.cdom=real?'주방용품':'뷰티';realIdx(real)}
+// 제품이 바뀌면 다시 셀 것들
+function realIdx(real){MIDX=null;SCNT={};REALSUBS=new Set(real?MINIS.map(m=>m.sub):[]);
  if(real){const t={};MINIS.forEach(m=>t[m.sub]=(t[m.sub]||0)+m.nv.c);REALTOP=Object.keys(t).sort((a,b)=>t[b]-t[a]).slice(0,8)}}
+// 뷰티 · 육아(real-beauty.js · 8MB)는 주방 첫 화면을 그린 뒤 받아 붙임 — 첫 화면이 늦지 않게. 받는 동안 뷰티 · 육아는 「준비하고 있어요」
+function realMore(){if(window.RK2)return;const sc=document.createElement('script');sc.src='real-beauty.js';
+ sc.onload=()=>{REAL=null;if(S.real){MINIS.splice(0,MINIS.length,...realItems());realIdx(true);S.keepTop=1;draw()}};document.head.appendChild(sc)}
 const PG=30;   // 목록 한 쪽에 30개 — 아래로 끝없이 늘리지 않고 쪽으로 넘김(돌아가 찾기 쉽게)
 const pgOf=n=>Math.max(1,Math.ceil(n/PG));
 // 목록이 바뀌면(소분류 · 정렬 · 필터 · 갈래) 1쪽부터
@@ -1544,7 +1550,7 @@ const pendCard=p=>`<div class="pad"><div class="dcard"><div class="dcols">
    <div class="t-sub num" style="margin-top:4px">리뷰 ${nf(p.nv.c)}건</div>`:'<div class="t-title" style="margin-top:8px;color:var(--sub);font-size:20px">리뷰 없음</div>'}<div class="t-cap num">${p.nv.chk} 확인</div></div></div>
  <div class="dmsg"><div class="t-body" style="color:var(--ink2)">${bySent(few(p)?'리뷰가 200건이 안 돼서 아직 후기지수를 매기지 않아요. 200건이 모이면 분석해서 알려드릴게요.':`리뷰 ${nf(p.nv.c)}건을 모두 읽고 있어요. 끝나면 후기지수로 알려드릴게요.`)}</div></div></div></div>`;
 const pendBtnT=(p,f)=>few(p)?(f?'후기가 모이면 알려드릴게요':'후기가 모이면 알려주세요'):f?'분석이 끝나면 알려드릴게요':'분석이 끝나면 알려주세요';
-const protoNote=()=>S.real?`프로토타입 안내: 프라이팬 ${P.length}개는 실제 후기로 분석했고, 다른 제품은 네이버 별점 · 리뷰 수만 보여요(${window.RK?RK.day:''} 수집)`:'프로토타입 안내: 프라이팬은 실제 후기로 분석했고, 다른 제품은 가상이에요';
+const protoNote=()=>S.real?`프로토타입 안내: 프라이팬 ${P.length}개는 실제 후기로 분석했고, 다른 제품은 네이버 별점 · 리뷰 수만 보여요(${[window.RK&&'주방 '+RK.day,window.RK2&&'뷰티 · 육아 '+RK2.day].filter(Boolean).join(' · ')} 수집)`:'프로토타입 안내: 프라이팬은 실제 후기로 분석했고, 다른 제품은 가상이에요';
 const pendFoot=p=>`${moaLine(p)}<div class="foot">${p.dom==='육아용품'?`<div class="t-cap" style="color:var(--ink2);margin-bottom:6px">${SAFETY}</div>`:''}
  <div class="t-cap">별점과 리뷰 수는 네이버 쇼핑에서 그대로 옮겨 왔어요.</div>
  <div class="t-cap" style="margin-top:8px">${S.real?protoNote():'프로토타입 안내: ‘런칭 첫 모습’ — 뷰티 · 육아용품은 후기 분석 전으로 보여요'}</div></div>`;
@@ -3503,7 +3509,7 @@ function draw(){navY=scrY();
  document.body.classList.remove('pcmode');app.className='phone';
  const old=document.getElementById('scr');const top=old?old.scrollTop:0;
  app.innerHTML=protoFab()+(S.screen==='console'?`<div class="top"><div style="flex:1;font-size:17px;font-weight:700;padding-left:6px">운영 콘솔</div></div><div class="scr" id="scr"><div style="padding:60px 24px;text-align:center"><div class="t-h">운영 콘솔은 PC에서만 열려요</div><div class="t-sub" style="margin-top:6px">화면이 넓어야 후보 표와 브랜드 답변을 한눈에 볼 수 있어요.</div><button class="tbtn" style="margin-top:14px" data-a="home">서비스 화면으로</button></div></div>`:S.screen==='moa'?moaTop()+moaBody()+tabBar(null,'moa'):S.screen==='deal'?dealTop()+dealBody():S.screen==='noti'?notiTop()+notiScreen():S.screen==='info'?infoTop()+infoScreen():S.screen==='brand'?brandTop('브랜드')+brandBody()+bCmpFloat():S.screen==='brands'?(S.brandsInTab?catsTop()+catSegEl('brand')+brandsBody()+tabBar(null,1):brandTop('브랜드 모아보기')+brandsBody()):S.screen==='story'?storyTop()+storyBody():S.screen==='favs'?favTop()+favScreen()+tabBar(null,3):S.screen==='search'?searchTop()+searchBody():S.screen==='cats'?catsTop()+catSegEl('cat')+catsBody()+tabBar(null,1):S.screen==='home'?homeTop()+homeBody()+tabBar(S.lastSub,0):S.screen==='compare'?cmpTop(S.csub)+cmpBody(S.csub)+tabBar(S.csub,2):S.screen==='all'?allTop()+allBody()+tabBar(null,1):list?listTop(S.lsub)+listBody(S.lsub)+tabBar(S.lsub):topBar()+body(p)+bottomBar(p))+sheet(p)+toast;
- const sc=document.getElementById('scr');if(sc)sc.scrollTop=S.keepTop?top:(S.resetTop?0:top);S.keepTop=0;S.resetTop=0;bindChips();bindCats();focusQ();goAfterDraw();navSync()}
+ const sc=document.getElementById('scr');if(sc)sc.scrollTop=S.keepTop?top:(S.resetTop?0:top);S.keepTop=0;S.resetTop=0;bindChips();bindCats();focusQ();goAfterDraw();navSync();ttArm()}
 
 const goAll=sc=>{S.prev=null;S.cq='';S.screen='all';S.ascope=sc;S.agrp=null;S.sheet=null;S.mega=null;S.crowXs={};S.resetTop=1;draw()};
 const goList=sub=>{S.prev=null;S.cq='';S.screen='list';S.lsub=sub;S.lsort='default';S.f={good:false,pmin:null,pmax:null,brands:[]};S.sheet=null;S.mega=null;S.crowXs={};S.resetTop=1;draw()};
@@ -3516,6 +3522,13 @@ document.addEventListener('touchmove',e=>{if(ptrY===null)return;const sc=documen
 document.addEventListener('touchend',e=>{if(ptrY===null)return;const sc=document.getElementById('scr'),d=e.changedTouches[0].clientY-ptrY;ptrY=null;
  if(sc){sc.style.transition='transform .18s ease-out';sc.style.transform='';setTimeout(()=>{sc.style.transition=''},200)}
  if(d>=110){const l=document.querySelector('.logo[data-a="home"]');if(l)setTimeout(()=>l.click(),180)}},{passive:true});
+// 아이폰 상단을 누르면 맨 위로: 화면은 #scr 안에서 스크롤돼 iOS 기본 동작이 듣지 않음 → 창을 1px 내려 두고, 창이 0이 되면(상단 탭) #scr 를 맨 위로
+// 손가락이 화면에 닿아 있을 때 창이 0이 된 것(머리 칸을 끌어내림)은 상단 탭이 아니므로 무시
+const TT=matchMedia('(max-width:520px)');let ttTouch=0;
+const ttArm=()=>{if(S.view!=='pc'&&TT.matches&&window.scrollY<1)window.scrollTo(0,1)};
+document.addEventListener('touchstart',()=>{ttTouch++},{passive:true});document.addEventListener('touchend',e=>{ttTouch=e.touches.length;setTimeout(ttArm,60)},{passive:true});
+window.addEventListener('scroll',()=>{if(S.view==='pc'||!TT.matches||window.scrollY>0||ttTouch)return;
+ const sc=document.getElementById('scr');if(sc&&sc.scrollTop>0)sc.scrollTo({top:0,behavior:'smooth'});setTimeout(ttArm,500)},{passive:true});
 document.addEventListener('click',e=>{
  if(e.target.closest('[data-stop]')&&!e.target.closest('[data-a]'))return;
  const el=e.target.closest('[data-a]');
@@ -3533,7 +3546,7 @@ document.addEventListener('click',e=>{
   case'agrp':S.agrp=v||null;S.crowXs={};S.resetTop=1;draw();break;
   case'pg':{const n=Number(v);if(n>=1){S.pg=n;S.goAfter='lstart';S.keepTop=1;draw()}break}
   case'pgm':{const n=Number(v);if(n>=1){S.pg=n;S.keepTop=1;draw()}break}   // 모바일 더 보기 — 보던 자리 그대로
-  case'mode':setMode(!S.real);Object.assign(S,{protoOpen:false,screen:'home',fav:{},cmp:{},recent:[],recentSubs:[],resetTop:1});draw();say(S.real?'실제 주방 제품으로 돌아왔어요':'설계 예시(가짜 제품)로 바꿨어요');break;
+  case'mode':setMode(!S.real);if(S.real)realMore();Object.assign(S,{protoOpen:false,screen:'home',fav:{},cmp:{},recent:[],recentSubs:[],resetTop:1});draw();say(S.real?'실제 주방 제품으로 돌아왔어요':'설계 예시(가짜 제품)로 바꿨어요');break;
   case'say':say(v);break;
   case'proto':S.protoOpen=!S.protoOpen;S.keepTop=1;draw();break;
   case'month':S.month=!S.month;S.keepTop=1;draw();break;
@@ -3731,6 +3744,7 @@ window.addEventListener('resize',()=>{if(window.innerWidth<PCW&&S.view==='pc'){S
 setInterval(()=>{S.phI++;document.querySelectorAll('[data-ph]').forEach(e=>e.textContent=PH[S.phI%PH.length])},2800);
 setMode(!/[?&]sample\b/.test(location.search));   // 주소에 ?sample 이면 설계 예시(가짜 제품)
 draw();
+if(S.real)realMore();
 </script>
 </body>
 </html>
