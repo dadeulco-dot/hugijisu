@@ -1479,7 +1479,7 @@ const indexCard=p=>{if(pend(p))return pendCard(p);const L=LAB(p),thin=L==='표�
 
 // 같은 소분류에서 상위권인 카테고리(취향 빼고) — 등수 대신 구간(2-6). 화해 「크림 · 수분 2위」 자리 (12-08 비교 검토 ③)
 const topTier=p=>{const n=norm(p),cs=idxCats(p).filter(c=>tierOf(n,c.k)==='상위권').sort((a,b)=>share(b)-share(a));if(!cs.length)return '';
- return `<div class="dtier"><span class="crt" style="background:var(--brandBg);color:var(--brand);font-weight:700">상위권</span><span>${p.sub} ${nf(subCount(p.sub))}종 중 <b>${cs[0].name}</b>${cs.length>1?` 외 ${cs.length-1}가지`:''}</span></div>`};
+ return `<div class="dtier"><span class="crt" style="background:var(--brandBg);color:var(--brand);font-weight:700">상위권</span><span>분석한 ${nf(allIn(p.sub).filter(y=>!isThin(y)).length)}종 중 <b>${cs[0].name}</b>${cs.length>1?` 외 ${cs.length-1}가지`:''}</span></div>`};
 const ptRow=(p,c,x,withDen)=>`<div class="pt">${mk(x[0])}
  <div class="tx"><div class="t-body">${x[1]}</div>
   ${withDen&&c.time?`<div class="tnote">${ic('clock',13,'var(--tiny)',2)}한 달 써 본 후기 ${p.month}건 중</div>`:''}</div>
@@ -1635,7 +1635,7 @@ const pcPend=p=>pcProto()+pcGnb(p)+`<div class="wrap">
  <div class="pcrumb"><button data-a="mega:${p.dom}">${p.dom}</button><span aria-hidden="true">›</span><button data-a="mega:${p.dom}">${p.mid}</button><span aria-hidden="true">›</span><button data-a="list:${p.sub}" style="font-weight:600;color:var(--ink2);text-decoration:underline;text-underline-offset:3px">${p.sub}</button></div>
  <div class="pmain">${pcLeftPend(p)}
   <main class="pright"><div class="pnote" style="margin-top:0"><div class="t-h">${few(p)?'이 제품은 후기가 아직 적어요':'이 제품 후기를 분석하고 있어요'}</div>
-   <div class="t-sub" style="margin-top:4px">${few(p)?'리뷰가 200건이 넘는 제품부터 진짜 후기를 모두 읽어요. 200건이 모이면 좋다 · 아쉽다는 이야기를 카테고리별로 나눠 보여드려요.':`${p.dom}${J(p.dom,'은','는')} 리뷰가 많은 소분류부터 진짜 후기를 모두 읽고 있어요. 끝나면 좋다 · 아쉽다는 이야기를 카테고리별로 나눠 보여드려요.`}</div></div>
+   <div class="t-sub" style="margin-top:4px">${few(p)?'리뷰가 200건 이상인 제품부터 진짜 후기를 모두 읽어요. 200건이 모이면 좋다 · 아쉽다는 이야기를 카테고리별로 나눠 보여드려요.':`${p.dom}${J(p.dom,'은','는')} 리뷰가 많은 소분류부터 진짜 후기를 모두 읽고 있어요. 끝나면 좋다 · 아쉽다는 이야기를 카테고리별로 나눠 보여드려요.`}</div></div>
    ${siblings(p).replace('<div class="pad" style="display:flex','<div style="display:flex')}
    ${pendFoot(p)}</main></div></div>`+pcTray(p);
 const pendHome=(dom,pc)=>{const od=pendOrder(dom),xs=ALL().filter(x=>midOf(x.sub).dom===dom).sort((a,b)=>b.nv.c-a.nv.c).slice(0,8),pad=pc?'':'pad';
@@ -1694,7 +1694,7 @@ const hwkSec=(t,body)=>`<div class="hwk"><div class="hwkt">${t}</div>${body}</di
 const hwkLi=xs=>xs.map(x=>`<div class="hwkl t-body">${x}</div>`).join('');
 const methodSheet=()=>`<div class="pad"><div class="t-h">후기지수는 이렇게 만들어요</div>
  ${hwkSec('어떤 제품을 보나요',hwkLi(['네이버 브랜드스토어에서 파는 제품만 봐요. 브랜드가 직접 파는 곳이라, 산 사람이 쓴 후기만 있어요.',
-  '후기가 200건 넘게 쌓인 제품만 후기지수를 매겨요. 몇 사람 의견에 숫자가 크게 흔들리지 않게요.',
+  '리뷰가 200건 이상 쌓인 제품만 후기지수를 매겨요. 몇 사람 의견에 숫자가 크게 흔들리지 않게요.',
   '브랜드 크기가 아니라 후기 수로 정해요. 작은 브랜드도 후기가 쌓이면 똑같이 들어와요.',
   '후기가 200건이 안 되는 제품도 볼 수 있어요. 후기지수 대신 ‘후기가 아직 적어요’로 보여드려요.']))}
  ${hwkSec('어떤 후기를 세나요',hwkLi(['후기를 하나하나 모두 읽고, 제품 이야기가 담긴 후기만 남겨요. 내용 없는 짧은 글, 다른 옵션 이야기, 같은 글을 여러 번 올린 것은 빼요.',
@@ -1884,8 +1884,9 @@ const keyLine=(x,key)=>{if(pend(x))return x.nv.c?`네이버 별점 <b class="num
  if(key==='n')return `모은 후기 <b class="num">${nf(x.n)}건</b> <span style="color:var(--sub)" class="num">&nbsp;· 리뷰 ${nf(x.nv.c)}건 중</span>`;
  return `<span style="color:var(--sub)" class="num">제품 이야기 ${nf(x.evalN)}건 중 문제 언급 ${(rateX(x)*100).toFixed(1)}%</span>`};
 
-const distBar=items=>{const cnt=LABS.map(l=>[l,items.filter(x=>labOf(x)===l).length]).filter(x=>x[1]);
- return `<div class="bar" style="height:8px;margin-top:14px" role="img" aria-label="${cnt.map(([l,n])=>l+' '+n+'개').join(', ')}">${cnt.map(([l,n])=>`<i style="width:${n/items.length*100}%;background:${LDOT(l)}"></i>`).join('')}</div>
+const NW=t=>`<span style="white-space:nowrap">${t}</span>`;   // 「궁중팬·웍」 같은 이름이 가운뎃점에서 줄바꿈되지 않게
+const distBar=items=>{const cnt=LABS.map(l=>[l,items.filter(x=>labOf(x)===l).length]).filter(x=>x[1]),pn=items.filter(pend).length;items=items.filter(x=>!pend(x));   // 막대는 분석을 마친 제품만
+ return (pn?`<div class="t-cap" style="margin-top:12px;margin-bottom:-8px">후기 분석을 마친 <b class="num" style="color:var(--ink2)">${nf(items.length)}종</b> · 나머지 ${nf(pn)}종은 분석 전이에요</div>`:'')+`<div class="bar" style="height:8px;margin-top:14px" role="img" aria-label="${cnt.map(([l,n])=>l+' '+n+'개').join(', ')}">${cnt.map(([l,n])=>`<i style="width:${n/items.length*100}%;background:${LDOT(l)}"></i>`).join('')}</div>
  <div style="display:flex;gap:6px 14px;flex-wrap:wrap;margin-top:9px;font-size:13px;color:var(--ink2)">${cnt.map(([l,n])=>`<span style="display:inline-flex;align-items:center;gap:5px"><span class="dot" style="background:${LDOT(l)}"></span>${l} <b class="num">${n}</b></span>`).join('')}</div>`};
 
 const favBtn=(x,s=22)=>{const f=!!S.fav[x.id];return `<button class="ib2" data-a="fav:${x.id}" aria-pressed="${f}" aria-label="${x.name} 찜">${ic('heart',s,f?'var(--brand)':'var(--meta)',1.8,f?'var(--brand)':'none')}</button>`};
@@ -2180,7 +2181,7 @@ const MID2SUB={'조리팬':'프라이팬','냄비·솥':'편수냄비','스킨�
 // 별점만 보면 놓치는 이야기 — 별점 4.5 이상인데 ‘의견 갈림’·‘대체로 불만’ (코드가 뽑음)
 const gapItems=dom=>ALL().filter(x=>midOf(x.sub).dom===dom&&x.nv.r>=4.5&&['의견 갈림','대체로 불만'].includes(labOf(x)))
  .sort((a,b)=>rateX(b)-rateX(a));
-const weakCat=x=>tplOf(x.sub).filter(c=>okK(x,c.k)).sort((a,b)=>shareK(x,a.k)-shareK(x,b.k))[0];
+const weakCat=x=>tplOf(x.sub).filter(c=>!c.disp&&okK(x,c.k)).sort((a,b)=>shareK(x,a.k)-shareK(x,b.k))[0];
 const PH=['인덕션 프라이팬','건성 크림','가벼운 냄비','끈적이지 않는 크림','코팅 오래가는 팬'];
 
 const miniCard=(x,sub2)=>{const L=labOf(x);return `<button class="mini" data-a="open:${x.id}">${thumb(x,136,104,'th')}
@@ -2230,7 +2231,7 @@ const heroPair=()=>{const p=heroPick();if(!p)return '';
 const heroStats=st=>{const xs=ALL();return [['브랜드',new Set(xs.map(x=>x.brand)).size,'곳'],['제품',xs.length,'개'],['읽은 후기',st.found,'건']]
  .map(([t,v,u])=>`<span style="white-space:nowrap">${t} <b style="color:var(--ink)">${nf(v)}${u}</b></span>`).join('<i class="vb" aria-hidden="true"></i>')};
 const heroText=st=>`<h1 class="t-title" style="font-size:26px">별점은 거의 같은데,<br>후기는 달랐어요</h1>
- <div class="t-sub num" style="margin-top:8px">후기가 <b style="color:var(--ink)">200건</b> 넘게 쌓인 제품만 후기지수를 매겨요.<br>네이버 브랜드스토어 후기를 하나하나 모두 읽어요.</div>
+ <div class="t-sub num" style="margin-top:8px">리뷰가 <b style="color:var(--ink)">200건</b> 이상 쌓인 제품만 후기지수를 매겨요.<br>네이버 브랜드스토어 후기를 하나하나 모두 읽어요.</div>
  <div class="t-sub num hstat">${heroStats(st)}</div>
  <button class="more" data-a="sheet:method">후기지수는 어떻게 만드나요 ${ic('chev',14,'var(--brand)',2.2)}</button>`;
 const domSeg=dom=>`<div class="dseg" role="tablist">${Object.keys(TAX).map(d=>`<button role="tab" aria-selected="${d===dom}" class="${d===dom?'on':''}" data-a="hdom:${d}">${d}</button>`).join('')}</div>`;
@@ -2822,7 +2823,7 @@ const brandLink=b=>`<button class="blink" data-a="brand:${escA(b)}">${b}<svg wid
 
 const brandParts=(b,pc)=>{const xs=brandItems(b),subs=[...new Set(xs.map(x=>x.sub))],doms=[...new Set(xs.map(x=>midOf(x.sub).dom))],f=!!S.follow[b];
  const head=`<div class="t-cap">${doms.join(', ')}</div><h1 class="t-title" style="margin-top:2px">${b}</h1>
-  <div class="t-sub num" style="margin-top:4px">제품 ${xs.length}개<i class="vb" aria-hidden="true"></i>${subs.join(', ')}</div>
+  <div class="t-sub num" style="margin-top:4px">제품 ${xs.length}개<i class="vb" aria-hidden="true"></i>${subs.map(NW).join(', ')}</div>
   <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
    <button class="tbtn ${f?'on':''}" data-a="follow:${escA(b)}" aria-pressed="${f}" style="${f?'border-color:var(--brand);color:var(--brand);background:var(--brandBg)':''}">${f?ic('check',16,'var(--brand)',2.6)+'새 제품 알림 받는 중':'새 제품이 모이면 알려주세요'}</button>
    <button class="tbtn" data-a="say:새 창에서 ${escA(b)} 브랜드스토어가 열려요">${ic('ext',16,'var(--ink2)')}브랜드스토어</button></div>
@@ -2843,7 +2844,7 @@ const bCmpSub=()=>(S.bsub?[S.bsub]:bSubs()).find(s=>cmpList({sub:s}).length)||nu
 // 카드 — 큰 사진 · 이름 · 라벨 · 모은 후기 · 가격 · 찜 · 비교
 const bcard=x=>{const L=labOf(x);return `<div class="bcd"><button class="bcdm" data-a="open:${x.id}">${thumb(x,160,160,'thumb mth')}
  <div class="bcdn">${x.name.replace(/ (?=\S+$)/,'\u00a0')}</div>
- <div class="bcdl"><span class="dot" style="background:${LDOT(L)}"></span><b style="color:${LCOL(L)}">${L}</b><span class="num">· 후기 ${nf(x.n)}건</span></div></button>
+ <div class="bcdl"><span class="dot" style="background:${LDOT(L)}"></span><b style="color:${LCOL(L)}">${L}</b><span class="num">· ${pend(x)?'리뷰 '+nf(x.nv.c):'후기 '+nf(x.n)}건</span></div></button>
  <div class="bcdf"><span class="num">${won(x.price)}</span><span style="display:flex;gap:2px;align-items:center">${favBtn(x,20)}${cmpBtn(x)}</span></div></div>`};
 const bHead=()=>{const n=bShown().length,sub=S.bsub,more=sub&&subCount(sub)>bAll().filter(x=>x.sub===sub).length;
  return `<div class="bhd"><span class="t-sub num">${sub||'전체'} ${n}개${bfN()?` <button class="plink" data-a="bfreset">조건 풀기</button>`:''}</span>
@@ -2886,13 +2887,13 @@ const bIn=(b,d)=>brandItems(b).filter(x=>!d||(x.dom||midOf(x.sub).dom)===d);
 // 브랜드마다 대분류별 제품 수 — 브랜드 1,000곳 × 대분류를 매번 거르지 않게(제품이 바뀌면 realIdx 가 비움)
 let BDN=null;const bN=(b,d)=>{if(!BDN){BDN=new Map();ALL().forEach(x=>{const c=BDN.get(x.brand)||BDN.set(x.brand,{}).get(x.brand),k=x.dom||midOf(x.sub).dom;c['']=(c['']||0)+1;c[k]=(c[k]||0)+1})}return (BDN.get(b)||{})[d||'']||0};
 const brandIndex=pc=>{const all=allBrands(),d=S.bdom,bs=all.filter(b=>bN(b,d)),keys=[...new Set(bs.map(choKey))];
- return `<div class="t-sub" style="margin-top:4px">후기지수가 후기를 모은 ${d?d+' ':''}브랜드 ${bs.length}곳이에요. 브랜드 공식 스토어가 있는 곳만 모아요.</div>
+ return `<div class="t-sub" style="margin-top:4px">후기지수가 후기를 모은 ${d?d+' ':''}브랜드 ${nf(bs.length)}곳이에요. 브랜드 공식 스토어가 있는 곳만 모아요.</div>
  <div class="dseg bdseg" role="tablist" style="margin-top:12px">${[[null,'전체',all.length],...Object.keys(TAX).map(k=>[k,k,all.filter(b=>bN(b,k)).length])]
-  .map(([v,t,n])=>`<button role="tab" aria-selected="${d===v}" class="${d===v?'on':''}" data-a="bdom:${v||''}">${t} <span class="num" style="opacity:.7">${n}</span></button>`).join('')}</div>
+  .map(([v,t,n])=>`<button role="tab" aria-selected="${d===v}" class="${d===v?'on':''}" data-a="bdom:${v||''}">${t} <span class="num" style="opacity:.7">${nf(n)}</span></button>`).join('')}</div>
  <div class="fchips" style="margin-top:10px">${keys.map(k=>`<button class="chip" data-a="bjump:${k}">${k}</button>`).join('')}</div>
  ${keys.map(k=>`<section class="bidx" id="bk-${k}"><div class="sgh" style="font-size:14px">${k}</div><div class="${pc?'bcols':''}">
   ${bs.filter(b=>choKey(b)===k).map(b=>{const xs=bIn(b,d);return `<button class="srow2" data-a="brand:${escA(b)}"><span style="flex:1;min-width:0;text-align:left"><b style="font-weight:600">${b}</b>
-   <span class="t-cap" style="display:block">${[...new Set(xs.map(x=>x.sub))].join(', ')}</span></span><span class="t-cap num">${xs.length}개</span>${ic('chev',14,'var(--meta)',2)}</button>`}).join('')}</div></section>`).join('')}
+   <span class="t-cap" style="display:block">${[...new Set(xs.map(x=>x.sub))].map(NW).join(', ')}</span></span><span class="t-cap num">${xs.length}개</span>${ic('chev',14,'var(--meta)',2)}</button>`}).join('')}</div></section>`).join('')}
  <div class="bidxpad" aria-hidden="true"></div>`};   // 맨 아래 여백 — 마지막 초성(ㅎ)을 눌러도 그 묶음이 화면 위로 올라오게
 const brandsBody=()=>`<div class="scr" id="scr"><div class="pad" style="padding-top:12px">${brandIndex(false)}</div>
  <div class="foot"><div class="t-cap">${protoNote()}</div></div></div>`;
@@ -3080,7 +3081,7 @@ function dStatus(d){const p=dDealPrice(d),c=dCount(d),j=myJoin(d);
  return {one:'이번엔 성사되지 않았어요',two:`${d.why}. 사람이 다시 모이면 다시 제안해요.`}}
 const dSt=d=>['done','failed'].includes(d.state)||(d.state==='open'&&!canBuy(d))?'past':d.state==='proposing'?'talking':d.state;
 const MSTATES=[['gathering','사람을 모으는 중'],['talking','브랜드와 협상 중'],['open','지금 살 수 있어요'],['past','지난 모아 사기']];
-const MSORTS=[['hot','추천순 (참여 많은 순)'],['near','제안에 가까운 순'],['end','곧 끝나는 순'],['off','할인율 높은 순 (열린 것)'],['price','소비자가 낮은 순'],['new','새로 열린 순']];
+const MSORTS=[['hot','참여 많은 순'],['near','제안에 가까운 순'],['end','곧 끝나는 순'],['off','할인율 높은 순 (열린 것)'],['price','소비자가 낮은 순'],['new','새로 열린 순']];
 const dSoon=d=>d.state==='gathering'&&!dReached(d)&&dLeft(d)<=needOf(d)*.2;   // 제안 인원까지 20% 안쪽
 const nearKey=d=>d.state!=='gathering'?1e9:dReached(d)?0:dLeft(d)/needOf(d);
 const mfOk=d=>{const f=S.mf,x=dItem(d);if(pend(x))return false;return f.states.includes(dSt(d))&&(f.pmin==null||x.price>=f.pmin)&&(f.pmax==null||x.price<=f.pmax)&&(!f.off||dOff(d)>=f.off)
