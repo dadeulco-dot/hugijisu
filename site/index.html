@@ -505,6 +505,7 @@ body.pcmode{display:block;padding:0;background:var(--surface)}
 .pfab{position:fixed;left:12px;bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:40}
 .phone:has(.cfloat) .pfab{bottom:calc(140px + env(safe-area-inset-bottom,0px))}
 @media (min-width:521px){body:not(.pcmode) .pfab{left:20px;bottom:20px}}
+@media (max-width:520px){body:not(.pcmode) .pfab,body:not(.pcmode) .phone:has(.cfloat) .pfab{left:auto;right:0;bottom:auto;top:34%}body:not(.pcmode) .pfb{height:auto;width:26px;padding:10px 0;border-radius:10px 0 0 10px;writing-mode:vertical-rl;letter-spacing:.08em}body:not(.pcmode) .pfp{left:auto;right:32px;bottom:auto;top:-60px}}
 body.pcmode .pfab{left:20px;bottom:100px}
 .pfb{height:34px;padding:0 14px;border-radius:17px;background:var(--ink);color:var(--surface);font-size:13px;font-weight:700;box-shadow:0 4px 14px -4px rgba(0,0,0,.35);opacity:.92}
 .pfb:hover{opacity:1}
@@ -1315,7 +1316,7 @@ function setMode(real){S.real=real;P.splice(0,P.length,...(real?P0.filter(p=>p.r
  S.moaOn=!real;S.launch=real;S.pid=P[0].id;S.pg=1;S.pgSig=null;S.hdom=S.cdom=real?'주방용품':'뷰티';realIdx(real)}
 // 제품이 바뀌면 다시 셀 것들
 function realIdx(real){MIDX=null;MALL=null;MBY=null;ITXT=new Map();BNS=null;BDN=null;SCI={};AGC={};SCNT={};REALSUBS=new Set(real?MINIS.map(m=>m.sub):[]);
- if(real){const t={};MINIS.forEach(m=>t[m.sub]=(t[m.sub]||0)+m.nv.c);REALTOP=Object.keys(t).sort((a,b)=>t[b]-t[a]).slice(0,8)}
+ if(real){const t={};MINIS.forEach(m=>t[m.sub]=(t[m.sub]||0)+m.nv.c);REALTOP=Object.keys(t).sort((a,b)=>t[b]-t[a])}
  (window.requestIdleCallback||setTimeout)(()=>{mAll().forEach(itemText);allBrands();bN('')})}
 // 뷰티 · 육아(real-beauty.js · 8MB)는 주방 첫 화면을 그린 뒤 받아 붙임 — 첫 화면이 늦지 않게. 받는 동안 뷰티 · 육아는 「준비하고 있어요」
 function realMore(){if(window.RK2)return;const sc=document.createElement('script');sc.src='real-beauty.js';
@@ -1407,7 +1408,7 @@ const paintToast=()=>{let t=app.querySelector('.toast');
  if(!S.toast){if(t)t.remove();return}
  if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');app.appendChild(t)}
  t.textContent=S.toast};
-const say=m=>{S.toast=m;paintToast();clearTimeout(toastT);toastT=setTimeout(()=>{S.toast=null;paintToast()},2400)};
+let toastAt='';const say=m=>{S.toast=m;toastAt=S.screen+'|'+S.pid;paintToast();clearTimeout(toastT);toastT=setTimeout(()=>{S.toast=null;paintToast()},2400)};
 
 /* ── 계산 ── */
 const evalCats=p=>p.cats.filter(c=>!c.defect&&c.m>0);
@@ -1710,7 +1711,7 @@ const methodSheet=()=>`<div class="pad"><div class="t-h">후기지수는 이렇�
  ${hwkSec('숫자에 따라 이렇게 나눠요',`<div>${[['제품 이야기를 한 후기 30건 미만','표본 부족'],['후기지수 85 이상','대체로 만족'],['65 이상 85 미만','의견 갈림'],['65 미만','대체로 불만']]
     .map(([a,l])=>`<div class="ln t-body" style="padding:10px 0;border-bottom:.5px solid var(--line)"><span style="color:var(--sub)">${a}</span>
      <span style="display:flex;align-items:center;gap:6px;font-weight:700;color:${LCOL(l)}"><span class="dot" style="background:${LDOT(l)}"></span>${l}</span></div>`).join('')}</div>
-  <div class="t-sub" style="margin-top:10px">제품 이야기를 한 후기가 30건이 안 되면 숫자를 보여 드리지 않고, 100건이 안 되면 ‘후기가 더 모이면 바뀔 수 있어요’를 함께 적어요.</div>`)}
+  <div class="t-sub" style="margin-top:10px">제품 이야기를 한 후기가 30건이 안 되면 숫자를 보여 드리지 않아요. 100건이 안 되면 ‘후기가 더 모이면 바뀔 수 있어요’를 함께 적어요.</div>`)}
  ${hwkSec('알아 두세요',hwkLi(['후기지수는 후기에 담긴 이야기를 센 숫자예요. 숫자가 낮다고 제품이 나쁘다는 뜻은 아니에요. 쓰는 사람과 쓰는 방법에 따라 잘 맞는 제품이 달라요.',
   '후기지수가 제품을 직접 써 보거나 품질과 안전을 확인한 결과는 아니에요. 후기에 대해서만 이야기해요.',
   '후기지수는 좋고 나쁨을 정하지 않아요. 모든 제품을 같은 기준으로 세어 보여 드릴 뿐이에요.']))}</div>`;
@@ -1772,7 +1773,7 @@ const pcLeft=p=>{if(pend(p))return pcLeftPend(p);const thin=LAB(p)==='표본 부
  </aside>`};
 
 const pcTable=p=>{const all=sameSub(p),rows=all.filter(x=>x.id===p.id||!pend(x)),hasVol=rows.some(x=>x.vol);
- return `<section class="sect" id="c-table"><div class="t-h">같은 ${p.sub} 한눈에</div>
+ return `<section class="sect" id="c-table"><div class="t-h">같은 ${p.sub} 나란히 보기</div>
  <div class="t-sub" style="margin-top:3px">같은 기준으로 모은 후기를 나란히 놓았어요. 문제를 말한 후기 비율이 낮을수록 아쉽다는 이야기가 적었던 제품이에요.</div>
  <div class="ptw"><table class="ptable"><thead><tr><th>제품</th><th>후기지수</th><th class="r">모은 후기</th><th class="r">가격</th>${hasVol?'<th class="r">단위 가격</th>':''}</tr></thead><tbody>
  ${rows.map(x=>`<tr class="${x.id===p.id?'me':''}" data-a="${x.id===p.id?'say:지금 보고 계신 제품이에요':x.full?'pick:'+x.id:'say:프로토타입에서는 샘플 '+P.length+'개만 상세가 있어요'}">
@@ -2452,7 +2453,7 @@ const aboutBody=()=>{const fp=allIn('프라이팬').filter(x=>x.real&&!isThin(x)
    <div class="abt-cr"><span class="abt-cl">네이버 별점</span>${bar(rmin,rmax,5)}<b class="num">${rmin}~${rmax}</b></div>
    <div class="abt-cr"><span class="abt-cl">후기지수</span>${bar(imin,imax,100)}<b class="num">${imin}~${imax}</b></div>
    <div class="t-cap" style="margin-top:8px">막대는 별점 5점, 후기지수 100점을 끝으로 한 범위예요. 실제 후기로 계산했어요.</div></div>
-  <p class="t-body abt-p"><b>후기지수는 이 수고를 대신하려고 만들었어요.</b><br>브랜드스토어가 있는 브랜드의 제품을 종류별로 한곳에 모으고, 광고 글 대신 산 사람이 쓴 브랜드스토어 후기만 하나하나 모두 읽어요. 내용 없는 글이나 같은 글을 복사해 올린 것은 빼고, 남은 후기 중 문제를 말하지 않은 후기가 얼마나 되는지 숫자 하나로 알려드려요.</p></section>
+  <p class="t-body abt-p"><b>후기지수는 이 수고를 대신하려고 만들었어요.</b><br>브랜드스토어가 있는 브랜드의 제품을 종류별로 한곳에 모아요. 광고 글 대신, 산 사람이 브랜드스토어에 쓴 후기만 하나하나 읽어요. 내용 없는 글과 복사해 올린 글은 빼고, 남은 후기 중 문제를 말하지 않은 후기가 얼마나 되는지 숫자 하나로 알려드려요.</p></section>
 
  <section class="abt-sec"><h2 class="abt-h2">이렇게 써 주세요</h2>
   ${use.map(([t,d])=>`<div class="abt-li"><div class="abt-lt">${t}</div><div class="t-body abt-ld">${d}</div></div>`).join('')}</section>
@@ -2647,7 +2648,7 @@ const preHTML=()=>`<div class="sblk">
  ${S.real?'':`<div class="shd" style="margin-top:${S.recentQ.length?22:0}px"><span>지금 많이 찾는 말</span><span class="t-cap">샘플</span></div>
  <div class="popq">${POPQ.map((q,i)=>`<button data-a="sgo:${escA(q)}"><span class="num pn">${i+1}</span>${q}</button>`).join('')}</div>`}
  <div class="shd" style="margin-top:${S.real&&!S.recentQ.length?0:22}px"><span>바로 가기</span></div>
- <div class="fchips">${(S.real?REALTOP:LSUBS).map(s=>`<button class="chip" data-a="list:${s}">${s} <span class="num" style="color:var(--meta)">${nf(subCount(s))}</span></button>`).join('')}</div></div>`;
+ <div class="fchips">${(S.real?REALTOP.filter(s=>midOf(s).dom===S.hdom).slice(0,8):LSUBS).map(s=>`<button class="chip" data-a="list:${s}">${s} <span class="num" style="color:var(--meta)">${nf(subCount(s))}</span></button>`).join('')}</div></div>`;
 
 const sugHTML=q=>{const r=searchAll(q),items=r.loose?[]:r.items.slice(0,5);
  const row=(a,main,side)=>`<button class="srow2" data-a="${a}">${main}<span class="t-cap num" style="flex-shrink:0">${side||''}</span></button>`;
@@ -3607,7 +3608,7 @@ function navSync(){const id=navId(),leaveY=navY,moved=navLast!==null&&id!==navLa
  navBack=0;navPop=false;navLast=id}
 window.addEventListener('popstate',e=>{if(!e.state)return;const{_y,...st}=e.state;Object.assign(S,st,{sheet:null,mega:null,sOpen:false,resetTop:1});navPop=true;draw();
  setY(_y||0);requestAnimationFrame(()=>setY(_y||0))});   // 그림 · 글꼴이 늦게 자리를 잡아도 한 번 더 맞춤
-function draw(){navY=scrY();
+function draw(){if(S.toast&&toastAt!==S.screen+'|'+S.pid){S.toast=null;clearTimeout(toastT)}navY=scrY();
  // PC 에는 카테고리 화면이 따로 없음(펼침 메뉴가 대신함) — 모바일에서 PC 로 바꾸면 원래 화면으로
  if(S.screen==='cats'&&S.view==='pc'){if(S.prev)Object.assign(S,S.prev);else S.screen='home';S.prev=null;S.mega=S.cdom}
  const p=pOf(S.pid),app=document.getElementById('app'),list=S.screen==='list';
