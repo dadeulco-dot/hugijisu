@@ -167,6 +167,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 .lring b{position:relative;font-weight:800;letter-spacing:-.03em}
 .simc{margin-top:22px}.simr{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .simn{font-size:14px;font-weight:600;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dtier{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink2);margin-bottom:8px}.dtier b{color:var(--ink)}
 .dsum{display:flex;flex-direction:column;gap:6px}.dsum>div{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink2)}.dsum b{color:var(--ink);font-weight:700}   /* 상세 맨 위 요약 — 가장 좋은 곳 · 가장 아쉬운 곳 */
 .tnote{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--tiny);margin-top:2px}
 
@@ -1466,6 +1467,7 @@ const indexCard=p=>{if(pend(p))return pendCard(p);const L=LAB(p),thin=L==='표�
   </div>
  </div>
  <div class="dmsg">
+  ${thin?'':topTier(p)}
   ${gap?`<div class="t-body" style="font-weight:700">별점은 높은데 모은 후기에서는 ${split?'의견이 갈려요':'아쉬움이 많아요'}.</div>`:''}
   ${thin||!b?`<div class="t-body" style="${gap?'margin-top:2px;':''}color:var(--ink2)">${bySent(msg)}</div>`
    :`<div class="dsum" style="${gap?'margin-top:8px':''}"><div>${mk('+')}<span><b>${b.name}</b> 좋다 <b class="num">${pct(b.g,b.m)}%</b></span></div>
@@ -1473,6 +1475,9 @@ const indexCard=p=>{if(pend(p))return pendCard(p);const L=LAB(p),thin=L==='표�
   ${thin?'':`<div class="t-sub num" style="margin-top:6px;white-space:nowrap">제품 이야기 ${nf(p.evalN)}건 중 문제 언급 ${nf(p.probN)}건</div>`}
  </div></div></div>`};
 
+// 같은 소분류에서 상위권인 카테고리(취향 빼고) — 등수 대신 구간(2-6). 화해 「크림 · 수분 2위」 자리 (12-08 비교 검토 ③)
+const topTier=p=>{const n=norm(p),cs=idxCats(p).filter(c=>tierOf(n,c.k)==='상위권').sort((a,b)=>share(b)-share(a));if(!cs.length)return '';
+ return `<div class="dtier"><span class="crt" style="background:var(--brandBg);color:var(--brand);font-weight:700">상위권</span><span>${p.sub} ${nf(subCount(p.sub))}종 중 <b>${cs[0].name}</b>${cs.length>1?` 외 ${cs.length-1}가지`:''}</span></div>`};
 const ptRow=(p,c,x,withDen)=>`<div class="pt">${mk(x[0])}
  <div class="tx"><div class="t-body">${x[1]}</div>
   ${withDen&&c.time?`<div class="tnote">${ic('clock',13,'var(--tiny)',2)}한 달 써 본 후기 ${p.month}건 중</div>`:''}</div>
