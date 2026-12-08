@@ -385,7 +385,7 @@ body.pcmode{display:block;padding:0;background:var(--surface)}
 .rtrack input:focus-visible::-moz-range-thumb{box-shadow:0 0 0 3px var(--brand)}
 .rends{display:flex;justify-content:space-between;margin-top:2px}
 .lgrid{display:grid;grid-template-columns:220px minmax(0,1fr);gap:40px;align-items:start;padding-bottom:140px}
-.lside{position:sticky;top:88px}
+.lside{position:sticky;top:88px;max-height:calc(100vh - 104px);overflow-y:auto;overscroll-behavior:contain;padding-right:6px}
 .lside .sh{font-size:14px;font-weight:700;color:var(--ink);margin-bottom:6px}
 .lside .sl{display:flex;justify-content:space-between;width:100%;padding:8px 10px;border-radius:10px;font-size:15px;color:var(--ink2)}
 .lside .sl:hover{background:var(--surface2)}
@@ -1398,7 +1398,7 @@ const validateAll=()=>[...P.flatMap(p=>validate(p).map(e=>p.id+': '+e)),...MINIS
 const PCW=1024; // 이 폭 이상이면 PC 화면
 const S={pid:'f1',launch:false,pnoti:{},month:false,fav:{},cmp:{},sheet:null,toast:null,view:window.innerWidth>=PCW?'pc':'mo',mega:null,act:null,crowXs:{},spyHold:0,
  screen:'home',favSeg:'fav',bdom:null,bsub:null,bsort:'default',bf:{good:false,pmin:null,pmax:null},opsTab:'todo',opsDone:{},opsSold:{},opsMemo:{},opsCon:{},opsDocOpen:null,opsGroup:'brand',opsEx:false,opsBig:{},opsOpen:null,opsDraft:{},opsOffer:{},opsEndDays:{},opsLink:{},moaOn:true,moaSeg:'live',moaDom:'전체',mcat:{dom:null,mid:null,sub:null},mf:{states:['gathering','talking','open'],pmin:null,pmax:null,off:0,soon:false,brands:[],mine:false},msort:'hot',   /* mf 초기값은 MF0() 와 같게 — 상태를 만들 때는 MF0 가 아직 정의 전 */
- joins:{},moaNext:{},did:null,mPrev:null,pendJoin:null,dPrev:null,readNoti:{},nPrev:null,brand:null,follow:{},bPrev:null,storyK:null,goAfter:null,user:null,notiPref:{price:true,month:true,label:true,req:true},q:'',sqDone:false,recentQ:[],sOpen:false,requested:{},sPrev:null,focusSearch:false,hdom:'뷰티',hdomSet:false,pOff:false,entry:null,hrank:null,recent:[],phI:0,moaReq:{},hmDom:'전체',heroN:Math.floor(Math.random()*12),heroN0:0,cdom:'뷰티',cq:'',recentSubs:[],prev:null,catFocus:null,crTop:null,lsub:'프라이팬',lsort:'default',csub:'프라이팬',cpair:[],cdiff:true,lastSub:null,protoOpen:false,showSold:false,f:{good:false,pmin:null,pmax:null,brands:[]}};
+ joins:{},moaNext:{},did:null,mPrev:null,pendJoin:null,dPrev:null,readNoti:{},nPrev:null,brand:null,follow:{},bPrev:null,storyK:null,goAfter:null,user:null,notiPref:{price:true,month:true,label:true,req:true},q:'',sqDone:false,recentQ:[],sOpen:false,requested:{},sPrev:null,focusSearch:false,hdom:'뷰티',hdomSet:false,pOff:false,entry:null,hrank:null,recent:[],phI:0,moaReq:{},hmDom:'전체',heroN:Math.floor(Math.random()*12),heroN0:0,cdom:'뷰티',cq:'',recentSubs:[],prev:null,catFocus:null,crTop:null,lsub:'프라이팬',lsort:'default',csub:'프라이팬',cpair:[],cdiff:true,lastSub:null,protoOpen:false,showSold:true,f:{good:false,pmin:null,pmax:null,brands:[]}};
 S.heroN0=S.heroN;
 let toastT=0;
 // 안내가 뜨고 사라질 때 화면 전체를 다시 그리지 않고 안내 칸만 고침
@@ -1849,11 +1849,13 @@ const SORTS=sub=>allPend(sub)?[['rv','리뷰 많은 순'],['price','가격 낮�
 const sortName=(sub,key)=>key.startsWith('cat:')?`‘${tplOf(sub).find(c=>c.k===key.slice(4)).name}’ 좋다 순`:SORTS(sub).find(x=>x[0]===key)[1];
 /* 가격 범위: 막대의 양쪽 손잡이로 고름. null 이면 그 끝은 제한 없음 (1,000원 단위) */
 const PSTEP=1000;
-const priceBounds=xs=>{const ps=xs.map(x=>x.price);return [Math.floor(Math.min(...ps)/PSTEP)*PSTEP,Math.ceil(Math.max(...ps)/PSTEP)*PSTEP]};
+const nice=v=>{const m=10**Math.max(Math.floor(Math.log10(v))-1,3);return Math.ceil(v/m)*m};   // 위 두 자리로 올림(147,300 → 150,000)
+const priceBounds=xs=>{const ps=xs.map(x=>x.price).sort((a,b)=>a-b),lo=Math.floor(ps[0]/PSTEP)*PSTEP,max=Math.ceil(ps[ps.length-1]/PSTEP)*PSTEP,p95=nice(ps[Math.floor((ps.length-1)*.95)]);
+ return ps.length>=20&&p95<max?[lo,Math.max(p95,lo+PSTEP),1]:[lo,max,0]};   // 셋째 값 1 = 오른쪽 끝은 「이상」(그보다 비싼 제품도 포함)
 const priceOn=()=>S.f.pmin!=null||S.f.pmax!=null;
 const filtN=()=>(S.f.good?1:0)+(priceOn()?1:0)+S.f.brands.length;
 const filt=items=>items.filter(x=>(!S.f.good||labOf(x)==='대체로 만족')&&(S.f.pmin==null||x.price>=S.f.pmin)&&(S.f.pmax==null||x.price<=S.f.pmax)&&(!S.f.brands.length||S.f.brands.includes(x.brand))&&(S.showSold||!x.soldout));
-// 품절 숨기기(기본 켬 · 맘가이드 「단종 숨기기」 참고 12-08) — 지금 살 수 없는 제품은 기본으로 빼고, 켜면 함께 보여 줌
+// 품절 숨기기(맘가이드 「단종 숨기기」 참고 12-08) — 기본은 꺼짐(후기를 보러 오는 서비스라 품절 제품도 보여 줌 · 대표 12-08 22:30), 켜면 지금 살 수 없는 제품을 뺌
 const soldN=xs=>xs.reduce((a,x)=>a+!!x.soldout,0);
 const soldTog=n=>n?`<button class="soldsw" data-a="soldtog" role="switch" aria-checked="${!S.showSold}">품절 숨기기 <span class="num" style="color:var(--sub);font-weight:400">${nf(n)}</span><span class="sw sm ${S.showSold?'':'on'}"><i></i></span></button>`:'';
 const soldNote=n=>n&&!S.showSold?` · 품절 ${nf(n)}개 숨김`:'';
@@ -1960,7 +1962,7 @@ const pcList=sub=>{const all=allIn(sub),key=lkey(sub),items=sortItems(filt(all),
  <div class="pcrumb"><button data-a="mega:${dom}">${dom}</button><span aria-hidden="true">›</span><button data-a="mega:${dom}">${mid}</button><span aria-hidden="true">›</span><b>${sub}</b></div>
  <div class="lgrid"><aside class="lside">
   <div class="sh">${mid}</div><button class="sl" data-a="all:${mid}">전체보기 <span class="num">${nf(scopeN(mid))}</span></button>${sibSubs(sub).map(s=>`<button class="sl ${s===sub?'on':''}" data-a="${hasSub(s)?'list:'+s:'say:'+noSub(s)}">${s}${s===sub?` <span class="num">${nf(all.length)}</span>`:''}</button>`).join('')}
-  <div class="sh" style="margin-top:26px">좁혀 보기</div>
+  <div class="sh" style="margin-top:26px">필터</div>
   ${soldTog(soldN(all))}
   ${ap?'':`<button class="ck" data-a="fgood" aria-pressed="${S.f.good}"><span class="box ${S.f.good?'on':''}">${S.f.good?ic('check',14,'#fff',3):''}</span>‘대체로 만족’만</button>`}
   <div class="sh2">가격 범위</div>${rangeUI(all)}
@@ -2030,7 +2032,7 @@ const allBody=()=>{const sc=S.ascope,dom=aDom(sc),gs=allGroups(sc),n=gs.reduce((
 const aTable=(xs,top)=>`<div class="ptw" style="margin-top:${top}px"><table class="ptable ltable" style="table-layout:fixed"><thead><tr><th style="width:52%">제품</th><th style="width:22%">후기지수</th><th class="r" style="width:14%">가격</th><th style="width:12%"></th></tr></thead><tbody>
  ${xs.map(x=>pcRow(x,null,1)).join('')}</tbody></table></div>`;
 // PC 전체보기 왼쪽 칸 — 품절 숨기기 · 가격 범위 · 브랜드(제품 많은 순)
-const aFilt=sc=>{const all=scopeItems(sc),{bs,c,more}=fBrands(all);return `<div class="sh" style="margin-top:26px">좁혀 보기</div>${soldTog(soldN(all))}
+const aFilt=sc=>{const all=scopeItems(sc),{bs,c,more}=fBrands(all);return `<div class="sh" style="margin-top:26px">필터</div>${soldTog(soldN(all))}
   <div class="sh2">가격 범위</div>${rangeUI(all)}
   <div class="sh2">브랜드</div>${bs.map(b=>{const on=S.f.brands.includes(b);return `<button class="ck" data-a="fbrand:${b}" aria-pressed="${on}"><span class="box ${on?'on':''}">${on?ic('check',14,'#fff',3):''}</span>${b} <span class="num" style="color:var(--tiny)">${c[b]}</span></button>`}).join('')}
   ${more?`<button class="more" data-a="fball">브랜드 ${nf(more)}개 더 보기 ${ic('chev',14,'var(--brand)',2.2)}</button>`:''}${filtN()?`<button class="more" data-a="freset" style="margin-top:10px">필터 풀기</button>`:''}`};
@@ -2562,15 +2564,16 @@ function openCats(v){const isDom=!!TAX[v],isMid=!isDom&&Object.values(TAX).some(
 
 /* 가격 범위 막대 — 손잡이 두 개 (끌거나 방향키로 조절) */
 const rpos=(v,lo,hi)=>hi>lo?(v-lo)/(hi-lo):0;
-const rangeUI=xs=>{const [lo,hi]=priceBounds(xs);return rangeBox(lo,hi,S.f.pmin??lo,S.f.pmax??hi,'list')};
+const rangeUI=xs=>{const [lo,hi,open]=priceBounds(xs);return rangeBox(lo,hi,S.f.pmin??lo,S.f.pmax??hi,'list',open)};
 // 가격 범위 막대 부품 — scope: list(리뷰 목록) · moa(모아 사기)
-const rangeBox=(lo,hi,a,b,scope)=>{const pa=rpos(a,lo,hi),pb=rpos(b,lo,hi);
- return `<div class="rng" data-scope="${scope}" data-lo="${lo}" data-hi="${hi}">
- <div class="rvals"><span class="num" data-rv="a">${won(a)}</span><span aria-hidden="true">~</span><span class="num" data-rv="b">${won(b)}</span></div>
+const rvTxt=(v,hi,open)=>open&&v>=hi?won(hi)+' 이상':won(v);
+const rangeBox=(lo,hi,a,b,scope,open)=>{const pa=rpos(a,lo,hi),pb=rpos(b,lo,hi);
+ return `<div class="rng" data-scope="${scope}" data-lo="${lo}" data-hi="${hi}" data-open="${open?1:0}">
+ <div class="rvals"><span class="num" data-rv="a">${won(a)}</span><span aria-hidden="true">~</span><span class="num" data-rv="b">${rvTxt(b,hi,open)}</span></div>
  <div class="rtrack"><i class="rfill" style="left:calc(14px + (100% - 28px) * ${pa});right:calc(14px + (100% - 28px) * ${1-pb})"></i>
   <input type="range" data-r="a" min="${lo}" max="${hi}" step="${PSTEP}" value="${a}" aria-label="최저 가격" aria-valuetext="${won(a)}" style="z-index:${pa>.5?4:3}">
-  <input type="range" data-r="b" min="${lo}" max="${hi}" step="${PSTEP}" value="${b}" aria-label="최고 가격" aria-valuetext="${won(b)}" style="z-index:${pa>.5?3:4}"></div>
- <div class="rends t-cap num"><span>${won(lo)}</span><span>${won(hi)}</span></div></div>`};
+  <input type="range" data-r="b" min="${lo}" max="${hi}" step="${PSTEP}" value="${b}" aria-label="최고 가격" aria-valuetext="${rvTxt(b,hi,open)}" style="z-index:${pa>.5?3:4}"></div>
+ <div class="rends t-cap num"><span>${won(lo)}</span><span>${rvTxt(hi,hi,open)}</span></div></div>`};
 // 끄는 동안에는 화면을 다시 그리지 않고 막대와 숫자만 움직임 (다시 그리면 손잡이를 놓침)
 function rangeLive(inp){const w=inp.closest('.rng'),lo=+w.dataset.lo,hi=+w.dataset.hi,A=w.querySelector('[data-r="a"]'),B=w.querySelector('[data-r="b"]');
  let a=+A.value,b=+B.value;
@@ -2578,8 +2581,8 @@ function rangeLive(inp){const w=inp.closest('.rng'),lo=+w.dataset.lo,hi=+w.datas
  const pa=rpos(a,lo,hi),pb=rpos(b,lo,hi),f=w.querySelector('.rfill');
  f.style.left=`calc(14px + (100% - 28px) * ${pa})`;f.style.right=`calc(14px + (100% - 28px) * ${1-pb})`;
  A.style.zIndex=pa>.5?4:3;B.style.zIndex=pa>.5?3:4;
- w.querySelector('[data-rv="a"]').textContent=won(a);w.querySelector('[data-rv="b"]').textContent=won(b);
- A.setAttribute('aria-valuetext',won(a));B.setAttribute('aria-valuetext',won(b));return [a,b,lo,hi]}
+ w.querySelector('[data-rv="a"]').textContent=won(a);const op=w.dataset.open==='1';w.querySelector('[data-rv="b"]').textContent=rvTxt(b,hi,op);
+ A.setAttribute('aria-valuetext',won(a));B.setAttribute('aria-valuetext',rvTxt(b,hi,op));return [a,b,lo,hi]}
 
 /* 목록용 창: 정렬 · 필터 */
 const listSheet=sub=>{if(S.sheet==='sort')return `<div class="pad"><div class="t-h">정렬</div><div style="margin-top:8px">${SORTS(sub).map(([k,t])=>`<button class="srow" data-a="lsort:${k}"><span>${t}</span>${S.lsort===k?ic('check',20,'var(--brand)',2.6):''}</button>`).join('')}</div>
@@ -2857,11 +2860,11 @@ const bCmpFloat=()=>{const sub=bCmpSub();if(!sub)return '';const cn=cmpList({sub
  return `<div class="cfloat"><div style="display:flex;align-items:center;gap:6px;min-width:0">${cmpList({sub}).slice(0,3).map(x=>thumb(x,30,30)).join('')}
   <span style="font-size:14px;font-weight:700;margin-left:4px;white-space:nowrap">${sub} 비교함 <span class="num">${cn}</span></span></div>
  <button class="cgo" data-a="${cn<2?'say:같은 '+sub+' 하나를 더 담으면 비교할 수 있어요':'compare:'+sub}" ${cn<2?'aria-disabled="true"':''}>${cn<2?'하나 더 담아 주세요':'비교하기'}</button></div>`};
-// PC — 왼쪽 카테고리 · 좁혀 보기
+// PC — 왼쪽 카테고리 · 필터
 const bSide=()=>{const all=bAll(),doms=[...new Set(bSubs().map(s=>midOf(s).dom))];
  return `<aside class="lside bside"><div class="sh">카테고리</div><button class="sl ${!S.bsub?'on':''}" data-a="bsub:">전체 <span class="num">${all.length}</span></button>
  ${doms.map(d=>`<div class="sh2">${d}</div>${bSubs().filter(s=>midOf(s).dom===d).map(s=>`<button class="sl ${S.bsub===s?'on':''}" data-a="bsub:${s}">${s} <span class="num">${all.filter(x=>x.sub===s).length}</span></button>`).join('')}`).join('')}
- <div class="sh" style="margin-top:22px">좁혀 보기</div>
+ <div class="sh" style="margin-top:22px">필터</div>
  <button class="ck" data-a="bgood" aria-pressed="${S.bf.good}"><span class="box ${S.bf.good?'on':''}">${S.bf.good?ic('check',14,'#fff',3):''}</span>‘대체로 만족’만</button>
  ${bRange()?`<div class="sh2">가격 범위</div>${bRange()}`:''}
  ${bfN()?`<button class="more" data-a="bfreset" style="margin-top:10px">조건 풀기</button>`:''}</aside>`};
@@ -3187,7 +3190,7 @@ const mfilters=()=>{const f=S.mf,[lo,hi]=moaBounds(),brands=[...new Set(DEALS.ma
  return `<div class="sh2">진행 상태</div>${MSTATES.map(([k,t])=>{const on=f.states.includes(k);return `<button class="ck" data-a="mst:${k}" aria-pressed="${on}"><span class="box ${on?'on':''}">${on?ic('check',14,'#fff',3):''}</span>${t}</button>`}).join('')}
  <div class="sh2">소비자가</div>${rangeBox(lo,hi,f.pmin??lo,f.pmax??hi,'moa')}
  <div class="sh2">할인율 (열린 것)</div><div class="fchips">${[[0,'전체'],[10,'10% 이상'],[20,'20% 이상'],[30,'30% 이상']].map(([v,t])=>`<button class="chip ${f.off===v?'on':''}" data-a="moff:${v}">${t}</button>`).join('')}</div>
- <div class="sh2">더 좁혀 보기</div>
+ <div class="sh2">다른 조건</div>
  <button class="ck" data-a="msoon" aria-pressed="${f.soon}"><span class="box ${f.soon?'on':''}">${f.soon?ic('check',14,'#fff',3):''}</span>곧 제안 (제안 인원까지 20% 안쪽)</button>
  <button class="ck" data-a="mmine" aria-pressed="${f.mine}"><span class="box ${f.mine?'on':''}">${f.mine?ic('check',14,'#fff',3):''}</span>내가 참여한 것만</button>
  <div class="sh2">브랜드</div><div class="fchips">${brands.map(b=>`<button class="chip ${f.brands.includes(b)?'on':''}" data-a="mbrand:${escA(b)}">${b}</button>`).join('')}</div>`};
