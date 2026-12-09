@@ -2018,9 +2018,9 @@ const pcList=sub=>{const all=allIn(sub),key=lkey(sub),items=sortItems(filt(all),
 
 /* ════ 전체보기 — 대분류 · 중분류 제품을 후기지수 갈래로 나눔 ════
    갈래마다 후기지수 높은 순 10개(분석 전 갈래는 리뷰 많은 순) → 「모두 보기」는 그 갈래 전체를 쪽으로 넘겨 봄 */
-const AGRPS=[['대체로 만족','후기지수 85 이상이에요. 문제를 말한 후기가 적었어요.'],['의견 갈림','후기지수 65 ~ 84예요. 좋다는 후기와 아쉽다는 후기가 섞여 있어요.'],
- ['대체로 불만','후기지수 65 미만이에요. 문제를 말한 후기가 많았어요.'],['표본 부족','제품 이야기를 한 후기가 30건이 되면 후기지수를 보여드려요.'],
- ['후기 분석 중','진짜 후기를 모두 읽으면 후기지수를 보여드려요. 지금은 리뷰가 많은 순이에요.'],['후기가 아직 적어요','리뷰가 200건이 안 돼서 아직 후기지수를 매기지 않아요. 리뷰가 많은 순이에요.']];
+const AGRPS=[['대체로 만족','후기지수 85 이상'],['의견 갈림','후기지수 65 ~ 84'],
+ ['대체로 불만','후기지수 65 미만'],['표본 부족','제품 이야기를 한 후기 30건 미만'],
+ ['후기 분석 중','리뷰가 많은 순'],['후기가 아직 적어요','리뷰 200건 미만 · 리뷰가 많은 순']];
 const ATOP=10;
 const allGroups=sc=>{const k=sc+S.launch+S.showSold+JSON.stringify(S.f);return AGC[k]||(AGC[k]=allGroups0(sc))};
 const allGroups0=sc=>{const g={};filt(scopeItems(sc)).forEach(x=>{const l=labOf(x);(g[l]||(g[l]=[])).push(x)});
@@ -2043,7 +2043,7 @@ const allBody=()=>{const sc=S.ascope,dom=aDom(sc),gs=allGroups(sc),n=gs.reduce((
   <div class="crow" data-key="arow" style="padding-top:4px"><button class="chip on" data-a="${S.agrp?'agrp:':'say:지금 보고 계신 전체보기예요'}">전체보기</button>${aNav(sc).map(([t,a])=>`<button class="chip" data-a="${a}">${t}</button>`).join('')}</div>
   <div class="carr r"><button data-a="cscroll:1" aria-label="뒤로">${ic('chev',18,'var(--ink2)',2.2)}</button></div></div>
  <div class="pad" style="padding-top:12px">
-  ${g?`<h1 class="t-title">${sc} ${g.l}<br><span class="num">${nf(g.xs.length)}</span>개</h1><div class="t-sub" style="margin-top:6px">${bySent(g.c)}</div>`
+  ${g?`<h1 class="t-title">${sc} ${g.l}<br><span class="num">${nf(g.xs.length)}</span>종</h1><div class="t-sub" style="margin-top:6px">${bySent(g.c)}</div>`
   :`<h1 class="t-title">${sc} 전체 <span class="num">${nf(n)}</span>종,<br>후기지수로 나눠 봤어요</h1><div class="t-sub" style="margin-top:6px">${`후기지수가 높은 순으로 ${ATOP}종씩 보여드려요.`}</div>`}
   ${aGrpChips(gs)}${howLink}</div>
  <div class="ltool pad" style="align-items:center"><span class="t-cap num" style="flex:1;min-width:0">${nf(n)}종${filtN()?` · 전체 ${nf(scopeItems(sc).length)}종 중`:''}</span>${soldTog(soldN(scopeItems(sc)))}
@@ -2071,7 +2071,7 @@ const pcAll=()=>{const sc=S.ascope,dom=aDom(sc),gs=allGroups(sc),n=gs.reduce((a,
   ${aFilt(sc)}
  </aside>
  <main style="min-width:0">
-  ${g?`<h1 class="t-title">${sc} ${g.l} <span class="num">${nf(g.xs.length)}</span>개</h1><div class="t-sub" style="margin-top:6px">${bySent(g.c)}</div>`
+  ${g?`<h1 class="t-title">${sc} ${g.l} <span class="num">${nf(g.xs.length)}</span>종</h1><div class="t-sub" style="margin-top:6px">${bySent(g.c)}</div>`
   :`<h1 class="t-title">${sc} 전체 <span class="num">${nf(n)}</span>종, 후기지수로 나눠 봤어요</h1><div class="t-sub" style="margin-top:6px">${`후기지수가 높은 순으로 ${ATOP}종씩 보여드려요.`}</div>`}
   ${aGrpChips(gs,1)}<div style="display:flex;align-items:center;justify-content:space-between;gap:16px">${howLink}<span class="t-sub num">${nf(n)}종${filtN()?` · 전체 ${nf(scopeItems(sc).length)}종 중`:''}${soldNote(soldN(scopeItems(sc)))}</span></div>
   ${g?`<div class="sortrow" id="c-lstart" style="scroll-margin-top:90px"><span class="t-sub">${g.l==='후기 분석 중'||g.l==='후기가 아직 적어요'?'리뷰 많은 순':g.l==='표본 부족'?'모은 후기 많은 순':'후기지수 높은 순'}</span></div>
@@ -2740,7 +2740,7 @@ const favBody=pc=>{const gs=favGroups(),n=favItems().length,news=favItems().filt
   ${reqs.map(q=>`<div class="nrow" style="justify-content:space-between"><div style="min-width:0"><div style="font-size:14px;font-weight:600">‘${escA(q)}’</div><div class="t-cap num">모으는 중 · ${reqCount(q)+1}명이 기다려요</div></div>
    <button class="plink" data-a="unreq:${escA(q)}">요청 취소</button></div>`).join('')}</div>`:''}`;
  const main=empty?`<div style="padding:30px 4px 10px;text-align:center"><div class="t-h">아직 찜한 제품이 없어요</div>
-  <div class="t-sub" style="margin-top:6px">마음에 드는 제품에 ♡를 누르면 여기에 모여요.<br>가격이 내리거나 한 달 써 본 후기가 늘면 알려드려요.</div>
+  <div class="t-sub" style="margin-top:6px">마음에 드는 제품에 ♡를 누르면 여기에 모여요.</div>
   <button class="tbtn" style="margin-top:14px" data-a="cats:">카테고리 둘러보기</button></div>
   ${I.has&&forYou(I).length?`<div style="margin-top:22px"><div class="t-h">관심 가질 만한 제품</div><div class="hs" style="padding-left:0;padding-right:0">${forYou(I).map(x=>miniCard(x,`${x.sub}<i class="vb" aria-hidden="true"></i>모은 후기 ${nf(x.n)}건`)).join('')}</div></div>`:''}`
  :gs.map(([sub,xs])=>`<section class="fgrp"><div class="fgh"><span><b>${sub}</b> <span class="num" style="color:var(--meta)">${xs.length}</span></span>
@@ -2840,7 +2840,7 @@ const brandLink=b=>`<button class="blink" data-a="brand:${escA(b)}">${b}<svg wid
 
 const brandParts=(b,pc)=>{const xs=brandItems(b),subs=[...new Set(xs.map(x=>x.sub))],doms=[...new Set(xs.map(x=>midOf(x.sub).dom))],f=!!S.follow[b];
  const head=`<div class="t-cap">${doms.join(', ')}</div><h1 class="t-title" style="margin-top:2px">${b}</h1>
-  <div class="t-sub num" style="margin-top:4px">제품 ${xs.length}개<i class="vb" aria-hidden="true"></i>${subs.map(NW).join(', ')}</div>
+  <div class="t-sub num" style="margin-top:4px">제품 ${nf(xs.length)}종</div>
   <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
    <button class="tbtn ${f?'on':''}" data-a="follow:${escA(b)}" aria-pressed="${f}" style="${f?'border-color:var(--brand);color:var(--brand);background:var(--brandBg)':''}">${f?ic('check',16,'var(--brand)',2.6)+'새 제품 알림 받는 중':'새 제품이 모이면 알려주세요'}</button>
    <button class="tbtn" data-a="say:새 창에서 ${escA(b)} 브랜드스토어가 열려요">${ic('ext',16,'var(--ink2)')}브랜드스토어</button></div>
@@ -2864,7 +2864,7 @@ const bcard=x=>{const L=labOf(x);return `<div class="bcd"><button class="bcdm" d
  <div class="bcdl"><span class="dot" style="background:${LDOT(L)}"></span><b style="color:${LCOL(L)}">${L}</b><span class="num">· ${pend(x)?'리뷰 '+nf(x.nv.c):'후기 '+nf(x.n)}건</span></div></button>
  <div class="bcdf"><span class="num">${won(x.price)}</span><span style="display:flex;gap:2px;align-items:center">${favBtn(x,20)}${cmpBtn(x)}</span></div></div>`};
 const bHead=()=>{const n=bShown().length,sub=S.bsub,more=sub&&subCount(sub)>bAll().filter(x=>x.sub===sub).length;
- return `<div class="bhd"><span class="t-sub num">${sub||'전체'} ${n}개${bfN()?` <button class="plink" data-a="bfreset">조건 풀기</button>`:''}</span>
+ return `<div class="bhd"><span class="t-sub num">${sub||'전체'} ${nf(n)}종${bfN()?` <button class="plink" data-a="bfreset">조건 풀기</button>`:''}</span>
   ${more?`<button class="plink" data-a="list:${sub}">같은 ${sub} ${nf(subCount(sub))}종과 비교 ${ic('chev',13,'var(--brand)',2.2)}</button>`:''}</div>`};
 const bGrid=pc=>{const xs=bShown();return xs.length?`<div class="${pc?'mgrid4':'mgrid2'}">${xs.map(bcard).join('')}</div>`
  :`<div style="padding:40px 0;text-align:center"><div class="t-body">조건에 맞는 제품이 없어요</div><button class="tbtn" style="margin-top:10px" data-a="bfreset">조건 풀기</button></div>`};
@@ -2910,7 +2910,7 @@ const brandIndex=pc=>{const all=allBrands(),d=S.bdom,bs=all.filter(b=>bN(b,d)),k
  <div class="fchips" style="margin-top:10px">${keys.map(k=>`<button class="chip" data-a="bjump:${k}">${k}</button>`).join('')}</div>
  ${keys.map(k=>`<section class="bidx" id="bk-${k}"><div class="sgh" style="font-size:14px">${k}</div><div class="${pc?'bcols':''}">
   ${bs.filter(b=>choKey(b)===k).map(b=>{const xs=bIn(b,d);return `<button class="srow2" data-a="brand:${escA(b)}"><span style="flex:1;min-width:0;text-align:left"><b style="font-weight:600">${b}</b>
-   <span class="t-cap" style="display:block">${[...new Set(xs.map(x=>x.sub))].map(NW).join(', ')}</span></span><span class="t-cap num">${xs.length}종</span>${ic('chev',14,'var(--meta)',2)}</button>`}).join('')}</div></section>`).join('')}
+   <span class="t-cap" style="display:block">${(u=>u.slice(0,4).map(NW).join(', ')+(u.length>4?` 외 ${u.length-4}`:''))([...new Set(xs.map(x=>x.sub))])}</span></span><span class="t-cap num">${xs.length}종</span>${ic('chev',14,'var(--meta)',2)}</button>`}).join('')}</div></section>`).join('')}
  <div class="bidxpad" aria-hidden="true"></div>`};   // 맨 아래 여백 — 마지막 초성(ㅎ)을 눌러도 그 묶음이 화면 위로 올라오게
 const brandsBody=()=>`<div class="scr" id="scr"><div class="pad" style="padding-top:12px">${brandIndex(false)}</div>
  <div class="foot"><div class="t-cap">${protoNote()}</div></div></div>`;
