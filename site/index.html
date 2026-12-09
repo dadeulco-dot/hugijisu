@@ -13,7 +13,7 @@
 :root{
  --ink:#1B1B1D; --ink2:#3A3A3D; --sub:#5F5F65; --meta:#6E6E75; --tiny:#737379; --faint:#C9C9CF;
  --surface:#FFFFFF; --surface2:#F4F5F7; --line:#E8EAED; --line2:#F0F1F3;
- --brand:#0A5F49; --brandBg:#E6F2ED; --accent:#C2410C; --accentBg:#FDEEE6; --mid:#855A00; --midHi:#E8A800; --midBg:#FFF4D1;
+ --brand:#0A5F49; --brandBg:#E6F2ED; --accent:#C2410C; --accentBg:#FDEEE6; --mid:#855A00; --midHi:#E8A800; --midBg:#FFF4D1; --taste:#7F9BD1;
  --good:#0A5F49; --bad:#9A9AA0; --badBg:#EFF0F2; --star:#E8A33D;
  --page:#EEF0F2; --veil:rgba(20,20,22,.42);
  --tGreen:#E7F0EC; --tSand:#F1EEE9; --tGray:#EEF0F2;
@@ -21,7 +21,7 @@
 @media (prefers-color-scheme:dark){:root{
  --ink:#F3F3F5; --ink2:#DEDEE2; --sub:#B6B6BE; --meta:#A6A6AE; --tiny:#9C9CA4; --faint:#4A4A52;
  --surface:#18181B; --surface2:#232327; --line:#2E2E33; --line2:#29292E;
- --brand:#4CC39F; --brandBg:#16362D; --accent:#E8A176; --accentBg:#3A2820; --mid:#F0C552; --midHi:#E0AE2B; --midBg:#3A3014;
+ --brand:#4CC39F; --brandBg:#16362D; --accent:#E8A176; --accentBg:#3A2820; --mid:#F0C552; --midHi:#E0AE2B; --midBg:#3A3014; --taste:#8FA9DC;
  --good:#4CC39F; --bad:#7C7C84; --badBg:#2A2A2F; --star:#F0B85A;
  --page:#0E0E10; --veil:rgba(0,0,0,.6);
  --tGreen:#1E2D28; --tSand:#2D2923; --tGray:#26262A;
@@ -1535,10 +1535,12 @@ const CGRP=[['오래 써 봐야 아는 것','한 달 넘게 쓴 후기만 셌어
 // 등급은 후기지수와 같은 선(85 · 65)이라 한 번만 배우면 됨: 좋음 · 갈림 · 아쉬움. 취향 항목은 점수만(좋고 나쁨이 아님)
 const CSTATE=[['좋음','okc','var(--brand)','var(--brandBg)'],['갈림','half','var(--mid)','var(--midBg)'],['아쉬움','alc','var(--ink2)','var(--badBg)']];
 const cstate=v=>CSTATE[v>=85?0:v>=65?1:2];
+// 막대 색: 좋음 초록 · 갈림 노랑 · 아쉬움 옅은 회색(「대체로 불만」 고리와 같은 색) · 취향 항목은 파랑(좋고 나쁨의 줄 밖 — 2026-12-09 대표)
+const cbarCol=(v,disp)=>disp?'var(--taste)':cstate(v)[2].replace('--mid','--midHi').replace('--ink2','--bad');
 const catRow=(p,c)=>{const st=statOf(p,c),o=!!(S.copen||{})[c.k],small=st.m<10,sc=small||c.defect?null:scr(st.g,st.m),cst=sc===null||c.disp?null:cstate(sc);
  const pts=c.pts.map(x=>[x[0],x[1],cnt(c,x)]).filter(x=>x[2]>0);
  const right=c.defect?`<span class="t-sub num">${st.b}건</span>`:small?`<span class="t-cap num">아직 적어요</span>`
-  :`<span class="crbar" aria-hidden="true"><i style="width:${sc}%;background:${cst?cst[2].replace('--mid','--midHi'):'var(--meta)'}"></i></span><span class="crp num">${sc}<small>점</small></span>`;
+  :`<span class="crbar" aria-hidden="true"><i style="width:${sc}%;background:${cbarCol(sc,!cst)}"></i></span><span class="crp num">${sc}<small>점</small></span>`;
  return `<div class="catr ${o?'on':''}" id="c-${c.k}"><button class="crh" data-a="copen:${c.k}" aria-expanded="${o}" aria-label="${c.name}${c.defect?` ${st.b}건`:small?' 아직 적어요':` ${sc}점`}${cst?' · '+cst[0]:''}">
   <span class="crn">${c.time&&S.dv!=='b'?ic('clock',15,'var(--sub)',2):''}${c.name}</span>${right}<span class="crt"${cst?` style="color:${cst[2]};background:${cst[3]};font-weight:700"`:''}>${cst?cst[0]:''}</span>${ic('chev',16,'var(--meta)',2.2)}</button>
   ${o?`<div class="crb"><div class="t-cap num">${st.bn} ${nf(st.base)}건 중 ${nf(st.m)}건이 이 이야기를 했어요${small||c.defect?'':` · 좋다 ${nf(st.g)}건 · 아쉽다 ${nf(st.b)}건`}</div>
@@ -2099,7 +2101,7 @@ function cmpRows(items,sub){const rows=[];
    cells:items.map((x,i)=>{const v=x.cs[c.k];if(vals[i]==null)return cell('<span class="t-sub">아직 적어요</span>',`${v?v[0]:0}건`);
     const top=hi!=null&&dv[i]===hi&&real.filter(r=>r===hi).length===1;   // 맨 위가 같으면 아무도 굵게 하지 않음
     return `<div class="cv num" style="${top?'font-weight:800':''}">${scr(v[1],v[0])}점</div>
-     <div class="cbar"><i style="width:${vals[i]*100}%;background:${c.disp?'var(--meta)':cstate(scr(v[1],v[0]))[2].replace('--mid','--midHi')}"></i></div><div class="t-cap num">${nf(v[0])}건 중</div>`})})});
+     <div class="cbar"><i style="width:${vals[i]*100}%;background:${cbarCol(scr(v[1],v[0]),c.disp)}"></i></div><div class="t-cap num">${nf(v[0])}건 중</div>`})})});
  rows.push({g:'가장 많이 나온 이야기',label:'좋다는 이야기',cells:items.map(x=>isThin(x)?cell('<span class="t-sub">아직 적어요</span>'):`<div class="cpt">${mk('+')}<span>${x.pro}</span></div>`)});
  rows.push({g:'가장 많이 나온 이야기',label:'아쉽다는 이야기',cells:items.map(x=>isThin(x)?cell('<span class="t-sub">아직 적어요</span>'):`<div class="cpt">${mk('-')}<span>${x.con}</span></div>`)});
  rows.push({g:'한 달 써 본 뒤',label:'한 달 써 본 후기',cells:items.map(x=>cell(`<span class="num">${nf(x.month)}건</span>`))});
