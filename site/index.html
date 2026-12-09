@@ -545,8 +545,8 @@ body.pcmode .pfab{left:20px;bottom:100px}
 
 .phone .funnel{padding:14px 16px 8px}
 .rrow{display:flex;gap:12px;align-items:center;width:100%;padding:12px 0;border-bottom:.5px solid var(--line)}
-.tcards{display:grid;gap:8px}
-.tcard{border:1px solid var(--line);border-radius:16px;padding:14px 16px;text-align:left;width:100%}
+.tcards{display:grid;gap:8px;grid-template-columns:1fr 1fr}
+.tcard{border:1px solid var(--line);border-radius:14px;padding:14px 12px 14px 16px;text-align:left;width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:15px;font-weight:700;letter-spacing:-.02em;word-break:keep-all;min-height:52px}
 .tcard:hover{border-color:var(--brand)}
 .gdrow{display:flex;gap:12px;align-items:center;width:100%;padding:12px 0;border-bottom:.5px solid var(--line)}
 .gdrow .sn{background:var(--surface2);color:var(--ink2)}
@@ -1007,7 +1007,7 @@ const I={
  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
  chev:'<path d="M9 6l6 6-6 6"/>', ext:'<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/>',
  star:'<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z"/>',
- cmpi:'<path d="M12 4v16M8.5 20h7M5 7h14M5 7l-2.6 6.5h5.2zM19 7l-2.6 6.5h5.2z"/><path d="M2.4 13.5a2.6 2.6 0 005.2 0M16.4 13.5a2.6 2.6 0 005.2 0"/>',   // 저울 — 비교함(2026-12-09 대표)
+ cmpi:'<path d="M12 5v14M8.5 19h7M3 8.5h18M3 8.5a3 3 0 006 0M15 8.5a3 3 0 006 0"/>',   // 저울 — 비교함(2026-12-09 대표)
  menu:'<path d="M4 6.5h16M4 12h16M4 17.5h16"/>',   // 줄 셋 — 카테고리(쇼핑 앱에서 흔히 쓰는 모양)
  home:'<path d="M4 10.5L12 4l8 6.5V19a1 1 0 01-1 1h-4.5v-5.5h-5V20H5a1 1 0 01-1-1z"/>',
  moa:'<circle cx="8.5" cy="8" r="3"/><circle cx="16" cy="9" r="2.5"/><path d="M3 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><path d="M14.5 14.2c.5-.1 1-.2 1.5-.2 2.3 0 4.2 1.6 4.8 4.4"/>',
@@ -2296,10 +2296,7 @@ const rankBlock=(sub,n)=>{const xs=sortItems(allIn(sub),'n').filter(x=>labOf(x)=
  <button class="more" data-a="list:${sub}">${sub} ${nf(subCount(sub))}종 전체 보기 ${ic('chev',14,'var(--brand)',2.2)}</button>`};
 // ④ 고민별 카드 — 그 기준에서 지금 맨 앞인 제품을 미리 보여줌
 const themeCards=dom=>`<div class="tcards">${wOrder(THEMES[dom],t=>1+((interest().subs[t[1]]||0)>0?2:0),'theme').map(([t,sub,k])=>[t,sub,k,sortItems(allIn(sub),'cat:'+k).find(x=>okK(x,k))]).filter((r,_,a)=>r[3]||a.filter(q=>q[3]).length<2).map(([t,sub,k,top])=>{
- return `<button class="tcard" data-a="theme:${sub}:${k}"><div style="font-size:15px;font-weight:700;letter-spacing:-.02em">${t}</div>
-  ${top?`<div style="display:flex;gap:10px;align-items:center;margin-top:10px">${thumb(top,40,40)}<div style="min-width:0;text-align:left"><div class="t-cap">지금 맨 앞</div>
-   <div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${top.brand} ${top.name}</div>
-   <div class="t-cap num" style="color:var(--brand);font-weight:700">${pct(top.cs[k][1],top.cs[k][0])}점</div></div></div>`:'<div class="t-cap" style="margin-top:8px">아직 후기가 모이는 중이에요</div>'}</button>`}).join('')}</div>`;
+ return `<button class="tcard" data-a="theme:${sub}:${k}"><span>${t}</span>${ic('chev',16,'var(--meta)',2.2)}</button>`}).join('')}</div>`;
 // ⑤ 나란히 보면 달라요 — 둘 다 ‘대체로 만족’인데 한 카테고리에서 차이가 가장 큰 두 제품
 //    (홈에서 불만 제품끼리의 비교를 권하지 않음 — 그건 ‘별점만 보면 놓치는 이야기’가 다룸)
 function pairFor(sub){const xs=allIn(sub).filter(x=>!isThin(x));let best=null;
@@ -2380,7 +2377,7 @@ const homeBody=()=>{const h=homeParts(),sub=rankSub(),first=!h.favs.length&&!h.r
   <div style="margin-top:12px">${rankTabs(sub)}</div><div style="margin-top:4px">${rankBlock(sub,3)}</div></div></section>
  ${homeMoa(false)}
  <section class="hsec"><div class="pad"><div class="t-h">고민별로 찾아보기</div>
-  <div style="margin-top:12px">${themeCards(h.dom)}</div>${h.I.has?'':`<div class="why2">${whyLine(h.I)}</div>`}</div></section>
+  <div style="margin-top:12px">${themeCards(h.dom)}</div>${S.pOff&&!h.I.has?`<div class="why2">${whyLine(h.I)}</div>`:''}</div></section>
  ${pr.length?`<section class="hsec"><div class="pad"><div class="t-h">나란히 보면 달라요</div><div class="t-sub" style="margin-top:2px">같은 결과여도 들여다보면 다른 곳이 있어요.</div></div>
   <div class="hs pcs">${pr.map(pairCard).join('')}</div></section>`:''}`}
  ${h.recent.length?`<section class="hsec"><div class="pad t-h">최근 본 제품</div><div class="hs">${h.recent.map(x=>miniCard(x)).join('')}</div></section>`:''}
@@ -2402,7 +2399,7 @@ const pcHome=()=>{const h=homeParts(),sub=rankSub(),first=!h.favs.length&&!h.rec
   <section><div class="t-h">별점만 보면 놓치는 이야기</div><div class="t-sub" style="margin-top:2px">별점은 4.5 이상인데 후기는 갈린 제품이에요.</div>
    <div style="margin-top:8px">${h.gaps.map(gapCard).join('')||'<div class="t-sub">지금은 없어요</div>'}</div></section>
   <section><div class="t-h">고민별로 찾아보기</div>
-   <div style="margin-top:14px">${themeCards(h.dom)}</div>${h.I.has?'':`<div class="why2">${whyLine(h.I)}</div>`}</section>
+   <div style="margin-top:14px">${themeCards(h.dom)}</div>${S.pOff&&!h.I.has?`<div class="why2">${whyLine(h.I)}</div>`:''}</section>
  </div>
  <section style="margin-top:44px"><div class="t-h">모아보니 ‘대체로 만족’인 제품</div><div class="t-sub" style="margin-top:2px">모은 후기가 많은 순이에요.</div>
    <div style="margin-top:12px">${rankTabs(sub)}</div>
