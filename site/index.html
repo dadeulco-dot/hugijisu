@@ -13,7 +13,7 @@
 :root{
  --ink:#1B1B1D; --ink2:#3A3A3D; --sub:#5F5F65; --meta:#6E6E75; --tiny:#737379; --faint:#C9C9CF;
  --surface:#FFFFFF; --surface2:#F4F5F7; --line:#E8EAED; --line2:#F0F1F3;
- --brand:#0A5F49; --brandBg:#E6F2ED; --accent:#C2410C; --accentBg:#FDEEE6; --mid:#855A00; --midHi:#E8A800; --midBg:#FFF4D1; --taste:#7F9BD1;
+ --brand:#0A5F49; --brandBg:#E6F2ED; --accent:#C2410C; --accentBg:#FDEEE6; --mid:#855A00; --midHi:#E8A800; --midBg:#FFF4D1;
  --good:#0A5F49; --bad:#9A9AA0; --badBg:#EFF0F2; --star:#E8A33D;
  --page:#EEF0F2; --veil:rgba(20,20,22,.42);
  --tGreen:#E7F0EC; --tSand:#F1EEE9; --tGray:#EEF0F2;
@@ -21,7 +21,7 @@
 @media (prefers-color-scheme:dark){:root{
  --ink:#F3F3F5; --ink2:#DEDEE2; --sub:#B6B6BE; --meta:#A6A6AE; --tiny:#9C9CA4; --faint:#4A4A52;
  --surface:#18181B; --surface2:#232327; --line:#2E2E33; --line2:#29292E;
- --brand:#4CC39F; --brandBg:#16362D; --accent:#E8A176; --accentBg:#3A2820; --mid:#F0C552; --midHi:#E0AE2B; --midBg:#3A3014; --taste:#8FA9DC;
+ --brand:#4CC39F; --brandBg:#16362D; --accent:#E8A176; --accentBg:#3A2820; --mid:#F0C552; --midHi:#E0AE2B; --midBg:#3A3014;
  --good:#4CC39F; --bad:#7C7C84; --badBg:#2A2A2F; --star:#F0B85A;
  --page:#0E0E10; --veil:rgba(0,0,0,.6);
  --tGreen:#1E2D28; --tSand:#2D2923; --tGray:#26262A;
@@ -1401,6 +1401,7 @@ function validate(p){const E=[];
  p.cats.forEach(c=>{
   if(c.g+c.b>c.m)E.push(c.name+': 좋다+아쉽다 > 언급');
   if(c.time&&c.m>p.month)E.push(c.name+': 한 달 후기보다 많음');
+  // disp: 설계 예시 10종의 숫자는 무게 · 디자인을 지수에 넣기 전(12-03) 계산이라 이 두 검사에서만 봐줌 — 프라이팬 실제 결과로 바꾸면 지움
   if(!c.time&&c.m>(c.disp?p.n:p.evalN))E.push(c.name+': 제품 이야기 후기보다 많음');
   if(!c.time&&(c.mg+c.mb>c.mm||c.mm>p.month||c.mm>c.m))E.push(c.name+': 한 달 수치 오류');
   if(!c.defect&&!c.disp&&c.b>p.probN)E.push(c.name+': 아쉽다 > 문제를 말한 후기');
@@ -1436,7 +1437,7 @@ let toastAt='';const say=(m,act)=>{S.toast=m;S.toastAct=act||null;toastAt=S.scre
 
 /* ── 계산 ── */
 const evalCats=p=>p.cats.filter(c=>!c.defect&&c.m>0);
-const idxCats=p=>evalCats(p).filter(c=>!c.disp&&c.m>=30);   // 요약에 쓰는 카테고리 — 취향(디자인 등 · 후기지수에 안 넣음)은 빼고 30건 넘는 곳만
+const idxCats=p=>evalCats(p).filter(c=>c.m>=30);   // 요약에 쓰는 카테고리 — 30건 넘는 곳만(무게 · 디자인도 후기지수에 넣음 — 2026-12-10 대표)
 const statOf=(p,c)=>c.time?{m:c.m,g:c.g,b:c.b,base:p.month,bn:'한 달 써 본 후기'}
  :S.month?{m:c.mm,g:c.mg,b:c.mb,base:p.month,bn:'한 달 써 본 후기'}:{m:c.m,g:c.g,b:c.b,base:p.n,bn:'모은 후기'};
 const cnt=(c,pt)=>c.time?pt[2]:S.month?pt[3]:pt[2];
@@ -1502,7 +1503,7 @@ const indexCard=p=>{if(pend(p))return pendCard(p);const L=LAB(p),thin=L==='표�
   ${thin?'':`<div class="t-sub num" style="margin-top:6px;white-space:nowrap">제품 이야기 ${nf(p.evalN)}건 중 문제 언급 ${nf(p.probN)}건</div>`}
  </div></div></div>`};
 
-// 같은 소분류에서 상위권인 카테고리(취향 빼고) — 등수 대신 구간(2-6). 화해 「크림 · 수분 2위」 자리 (12-08 비교 검토 ③)
+// 같은 소분류에서 상위권인 카테고리 — 등수 대신 구간(2-6). 화해 「크림 · 수분 2위」 자리 (12-08 비교 검토 ③)
 const topTier=p=>{const n=norm(p),cs=idxCats(p).filter(c=>tierOf(n,c.k)==='상위권').sort((a,b)=>share(b)-share(a));if(!cs.length)return '';
  return `<div class="dtier"><span class="crt" style="background:var(--brandBg);color:var(--brand);font-weight:700">상위권</span><span>분석한 ${nf(allIn(p.sub).filter(y=>!isThin(y)).length)}종 중 <b>${cs[0].name}</b>${cs.length>1?` 외 ${cs.length-1}가지`:''}</span></div>`};
 const ptRow=(p,c,x,withDen)=>`<div class="pt">${mk(x[0])}
@@ -1530,16 +1531,15 @@ const chipBar=p=>`<div class="chips"><div class="cwrap">
   <span>한 달 써 본 분 이야기만 보기 <span class="num" style="color:var(--meta)">(${p.month}건)</span></span>
   <span class="sw ${S.month?'on':''}"><i></i></span></button></div>`;
 
-// 묶음은 카테고리의 성격(시간 · 취향 · 초기 불량)으로만 나눔 — 템플릿마다 따로 정하지 않아도 모든 소분류에 맞음
-const CGRP=[['오래 써 봐야 아는 것','한 달 넘게 쓴 후기만 셌어요',c=>c.time,'clock'],['쓰면서 바로 느끼는 것','',c=>!c.time&&!c.disp&&!c.defect,'check'],
- ['사람마다 갈리는 것','취향이라 후기지수에는 넣지 않아요',c=>c.disp&&!c.time,'half'],['받자마자 문제','',c=>c.defect,'alc']];
+// 묶음은 카테고리의 성격(시간 · 초기 불량)으로만 나눔 — 템플릿마다 따로 정하지 않아도 모든 소분류에 맞음
+const CGRP=[['오래 써 봐야 아는 것','한 달 넘게 쓴 후기만 셌어요',c=>c.time,'clock'],['쓰면서 바로 느끼는 것','',c=>!c.time&&!c.defect,'check'],['받자마자 문제','',c=>c.defect,'alc']];
 // 카테고리 점수와 등급 (2026-12-09 대표) — 다른 제품과 견준 구간(상대) 대신 **그 제품 자체의 점수**(절대)로. 점수 = 그 이야기를 한 후기 중 좋다는 후기의 비율(0~100).
-// 등급은 후기지수와 같은 선(85 · 65)이라 한 번만 배우면 됨: 좋음 · 갈림 · 아쉬움. 취향 항목은 점수만(좋고 나쁨이 아님)
+// 등급은 후기지수와 같은 선(85 · 65)이라 한 번만 배우면 됨: 좋음 · 갈림 · 아쉬움
 const CSTATE=[['좋음','okc','var(--brand)','var(--brandBg)'],['갈림','half','var(--mid)','var(--midBg)'],['아쉬움','alc','var(--ink2)','var(--badBg)']];
 const cstate=v=>CSTATE[v>=85?0:v>=65?1:2];
-// 막대 색: 좋음 초록 · 갈림 노랑 · 아쉬움 옅은 회색(「대체로 불만」 고리와 같은 색) · 취향 항목은 파랑(좋고 나쁨의 줄 밖 — 2026-12-09 대표)
-const cbarCol=(v,disp)=>disp?'var(--taste)':cstate(v)[2].replace('--mid','--midHi').replace('--ink2','--bad');
-const catRow=(p,c)=>{const st=statOf(p,c),o=!!(S.copen||{})[c.k],small=st.m<10,sc=small||c.defect?null:scr(st.g,st.m),cst=sc===null||c.disp?null:cstate(sc);
+// 막대 색: 좋음 초록 · 갈림 노랑 · 아쉬움 옅은 회색(「대체로 불만」 고리와 같은 색) · 무게 · 디자인도 같은 색 줄(후기지수에 넣음 — 2026-12-10 대표)
+const cbarCol=v=>cstate(v)[2].replace('--mid','--midHi').replace('--ink2','--bad');
+const catRow=(p,c)=>{const st=statOf(p,c),o=!!(S.copen||{})[c.k],small=st.m<10,sc=small||c.defect?null:scr(st.g,st.m),cst=sc===null?null:cstate(sc);
  const pts=c.pts.map(x=>[x[0],x[1],cnt(c,x)]).filter(x=>x[2]>0);
  const right=c.defect?`<span class="t-sub num">${st.b}건</span>`:small?`<span class="t-cap num">아직 적어요</span>`
   :`<span class="crbar" aria-hidden="true"><i style="width:${sc}%;background:${cbarCol(sc,!cst)}"></i></span><span class="crp num">${sc}<small>점</small></span>`;
@@ -1562,7 +1562,7 @@ const catBlock=(p,c)=>{const st=statOf(p,c);
  const pts=c.pts.map(x=>[x[0],x[1],cnt(c,x)]).filter(x=>x[2]>0);
  return `<section class="cat" id="c-${c.k}">
  <div class="chd"><div class="t-h" style="display:flex;align-items:center;gap:6px">${c.time?ic('clock',17,'var(--sub)',2):''}${c.name}</div>
-  ${!c.disp&&!c.defect&&!small?`<span class="tier">${cstate(scr(st.g,st.m))[0]}</span>`:''}</div>
+  ${!c.defect&&!small?`<span class="tier">${cstate(scr(st.g,st.m))[0]}</span>`:''}</div>
  <div class="t-sub num" style="margin-top:3px;text-wrap:nowrap">${st.bn} ${nf(st.base)}건 중<br>${nf(st.m)}건이 이 이야기를 했어요</div>
  ${c.defect?`<div class="stat"><span class="t-num num" style="color:var(--ink2)">${st.b}건</span>
    <span class="t-sub">받자마자 문제를 말한 후기 · ${st.bn==='모은 후기'?'제품 이야기를 한 후기':'한 달 써 본 후기'}의 ${(()=>{const d=st.bn==='모은 후기'?p.evalN:p.month,v=pct(st.b,d);return st.b&&!v?'1% 미만':v+'%'})()}</span></div>`
@@ -1908,7 +1908,7 @@ const keyLine=(x,key)=>{if(pend(x))return x.nv.c?`네이버 별점 <b class="num
  if(isThin(x))return `<span style="color:var(--sub)">제품 이야기 ${x.evalN} / 30건 · 아직 모으는 중</span>`;
  if(key.startsWith('cat:')){const k=key.slice(4),c=tplOf(x.sub).find(c=>c.k===k),v=x.cs[k];
   if(!v||v[0]<30)return `<span style="color:var(--sub)">‘${c.name}’ 이야기 ${v?v[0]:0}건 · 아직 적어요</span>`;
-  const sc=scr(v[1],v[0]),t=c.disp?'':cstate(sc)[0];return `‘${c.name}’ <b class="num">${sc}점</b>${t?` <span class="tier" style="margin-left:4px">${t}</span>`:''}`}
+  const sc=scr(v[1],v[0]),t=cstate(sc)[0];return `‘${c.name}’ <b class="num">${sc}점</b>${t?` <span class="tier" style="margin-left:4px">${t}</span>`:''}`}
  if(key==='month')return `한 달 써 본 후기 <b class="num">${nf(x.month)}건</b>`;
  if(key==='nv')return `네이버 별점 <b class="num">${x.nv.r}</b> <span style="color:var(--sub)" class="num">&nbsp;· 리뷰 ${nf(x.nv.c)}건</span>`;
  if(key==='n')return `모은 후기 <b class="num">${nf(x.n)}건</b> <span style="color:var(--sub)" class="num">&nbsp;· 리뷰 ${nf(x.nv.c)}건 중</span>`;
@@ -1976,7 +1976,7 @@ const tabBar=(sub,act=1)=>{const key=typeof act==='number'?['home','cats','cmp',
 
 /* PC 목록 */
 // PC 목록 표 한 줄 — 소분류 목록 · 전체보기가 같이 씀
-const pcRow=(x,catCol,wsub)=>{const L=labOf(x),v=catCol&&x.cs[catCol.k],t=catCol&&v&&v[0]&&!catCol.disp&&cstate(scr(v[1],v[0]))[0];return `<tr data-a="open:${x.id}">
+const pcRow=(x,catCol,wsub)=>{const L=labOf(x),v=catCol&&x.cs[catCol.k],t=catCol&&v&&v[0]&&cstate(scr(v[1],v[0]))[0];return `<tr data-a="open:${x.id}">
     <td><div style="display:flex;align-items:center;gap:12px">${thumb(x,60,60)}<div style="min-width:0"><div class="t-cap" style="color:var(--sub)">${x.brand}${wsub?` · ${x.sub}`:''}</div>
      <div style="font-weight:600;letter-spacing:-.02em;text-wrap:balance">${x.name}</div>${isThin(x)?'':`<div class="lpc pc"><span>${mk('+')}${x.pro}</span><span>${mk('-')}${x.con}</span></div>`}</div></div></td>
     <td><span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-weight:600;color:${LCOL(L)}">${S.bv&&!(L==='표본 부족'||pend(x))?'':`<span class="dot" style="background:${LDOT(L)}"></span>`}${idxLab(x,L)}</span>
@@ -2104,7 +2104,7 @@ function cmpRows(items,sub){const rows=[];
    cells:items.map((x,i)=>{const v=x.cs[c.k];if(vals[i]==null)return cell('<span class="t-sub">아직 적어요</span>',`${v?v[0]:0}건`);
     const top=hi!=null&&dv[i]===hi&&real.filter(r=>r===hi).length===1;   // 맨 위가 같으면 아무도 굵게 하지 않음
     return `<div class="cv num" style="${top?'font-weight:800':''}">${scr(v[1],v[0])}점</div>
-     <div class="cbar"><i style="width:${vals[i]*100}%;background:${cbarCol(scr(v[1],v[0]),c.disp)}"></i></div><div class="t-cap num">${nf(v[0])}건 중</div>`})})});
+     <div class="cbar"><i style="width:${vals[i]*100}%;background:${cbarCol(scr(v[1],v[0]))}"></i></div><div class="t-cap num">${nf(v[0])}건 중</div>`})})});
  rows.push({g:'가장 많이 나온 이야기',label:'좋다는 이야기',cells:items.map(x=>isThin(x)?cell('<span class="t-sub">아직 적어요</span>'):`<div class="cpt">${mk('+')}<span>${x.pro}</span></div>`)});
  rows.push({g:'가장 많이 나온 이야기',label:'아쉽다는 이야기',cells:items.map(x=>isThin(x)?cell('<span class="t-sub">아직 적어요</span>'):`<div class="cpt">${mk('-')}<span>${x.con}</span></div>`)});
  rows.push({g:'한 달 써 본 뒤',label:'한 달 써 본 후기',cells:items.map(x=>cell(`<span class="num">${nf(x.month)}건</span>`))});
@@ -2205,7 +2205,7 @@ const MID2SUB={'조리팬':'프라이팬','냄비·솥':'편수냄비','스킨�
 // 별점만 보면 놓치는 이야기 — 별점 4.5 이상인데 ‘의견 갈림’·‘대체로 불만’ (코드가 뽑음)
 const gapItems=dom=>ALL().filter(x=>midOf(x.sub).dom===dom&&x.nv.r>=4.5&&['의견 갈림','대체로 불만'].includes(labOf(x)))
  .sort((a,b)=>rateX(b)-rateX(a));
-const weakCat=x=>tplOf(x.sub).filter(c=>!c.disp&&okK(x,c.k)).sort((a,b)=>shareK(x,a.k)-shareK(x,b.k))[0];
+const weakCat=x=>tplOf(x.sub).filter(c=>okK(x,c.k)).sort((a,b)=>shareK(x,a.k)-shareK(x,b.k))[0];
 const PH=['인덕션 프라이팬','건성 크림','가벼운 냄비','끈적이지 않는 크림','코팅 오래가는 팬'];
 
 const miniCard=(x,sub2)=>{const L=labOf(x);return `<button class="mini" data-a="open:${x.id}">${thumb(x,136,104,'th')}
@@ -2803,7 +2803,7 @@ const storyParts=(p,k,pc)=>{const c=p.cats.find(x=>x.k===k),d=storyData(p,c),st=
   <h1 class="t-title" style="display:flex;align-items:center;gap:6px;margin-top:2px">${c.time?ic('clock',20,'var(--sub)',2):''}${c.name}</h1>
   <div class="t-sub num" style="margin-top:4px">${S.month&&!c.time?'한 달 써 본 후기':d.bn} ${nf(S.month&&!c.time?p.month:d.base)}건 중 ${nf(st.m)}건이 이 이야기를 했어요</div>
   <div class="stat" style="margin-top:12px"><span class="t-num num" style="color:var(--brand)">${scr(st.g,st.m)}점</span><span class="t-body num" style="color:var(--ink2)">좋다 ${nf(st.g)}건 · 아쉽다 ${nf(st.b)}건</span>
-   ${c.disp||st.m<10?'':`<span class="tier" style="margin-left:auto">${cstate(scr(st.g,st.m))[0]}</span>`}</div>
+   ${st.m<10?'':`<span class="tier" style="margin-left:auto">${cstate(scr(st.g,st.m))[0]}</span>`}</div>
   <div class="bar" style="height:10px;border-radius:5px"><i class="g" style="width:${st.g/st.m*100}%"></i><i class="b" style="width:${st.b/st.m*100}%"></i></div>
   ${c.time?'':`<button class="mtog" style="width:100%;padding:14px 0 0" data-a="month" aria-pressed="${S.month}"><span>한 달 써 본 분 이야기만 보기 <span class="num" style="color:var(--meta)">(${p.month}건)</span></span><span class="sw ${S.month?'on':''}"><i></i></span></button>`}`;
  const points=`<section class="stsec"><div class="t-h">나온 이야기 전부</div>
