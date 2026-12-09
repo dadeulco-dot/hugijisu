@@ -1695,23 +1695,24 @@ const body=p=>pend(p)?pendBody(p):`<div class="scr" id="scr">
  ${simCmp(p)}
  ${howBlock(p)}
  ${priceChart(p)}
- ${storeBtn(p,'rowbtn','border-top:.5px solid var(--line);margin-top:14px',`<span style="display:flex;align-items:center;gap:10px">${ic('ext',18,'var(--ink2)')}<span class="t-body" style="font-weight:600">브랜드스토어에서 상세 보기</span></span>
-  <span class="t-sub num">${won(p.price)}</span>`)}
+ ${LAB(p)==='표본 부족'?pendStore(p,'border-top:.5px solid var(--line);margin-top:14px'):''}
  ${siblings(p)}
  <!-- 공구 자리: 기능 스위치 FEATURE.deal 이 켜지면 이 위치에 붙입니다 (지금은 꺼 둠) -->
  ${footer(p)}
  </div>`;
 
+// 큰 버튼 = 사러 가기(브랜드스토어). 2026-12-09 대표: 후기를 다 본 사람의 다음 일은 구매 — 맨 아래 줄에 있어 찾기 어려웠고, 「N종과 비교」는 「같은 ○○ 더 보기」와 겹침
+const storeMain=(p,cls)=>p.url?`<a class="${cls}" href="${p.url}" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none">브랜드스토어에서 보기${ic('ext',17,'currentColor',2.2)}</a>`
+ :`<button class="${cls}" data-a="say:새 창에서 브랜드스토어가 열려요" style="display:flex;align-items:center;justify-content:center;gap:6px">브랜드스토어에서 보기${ic('ext',17,'currentColor',2.2)}</button>`;
 const bottomBar=p=>{if(pend(p)){const f=!!S.fav[p.id];return `<div class="bottom"><button class="main ${f?'on':''}" data-a="fav" aria-pressed="${f}">${pendBtnT(p,f)}</button></div>`}
  const thin=LAB(p)==='표본 부족',f=!!S.fav[p.id],c=!!S.cmp[p.id];
  const cmpN=cmpList(p).length;
- const what=p.sub.length<=6?p.sub:'같은 종류';
  return `<div class="bottom">
  <button class="sq" data-a="fav" aria-pressed="${f}" aria-label="찜">${ic('heart',22,f?'var(--brand)':'var(--ink2)',1.8,f?'var(--brand)':'none')}<span>${f?'찜함':'찜'}</span></button>
- <button class="sq" data-a="cmp" aria-pressed="${c}" aria-label="비교함에 담기" style="${c?'border-color:var(--brand);color:var(--brand)':''}">${ic('cmpi',22,c?'var(--brand)':'var(--ink2)')}<span class="num">${c?`담음 ${cmpN}`:'비교함'}</span></button>
+ ${c&&cmpN>=2?`<button class="sq cmpgo" data-a="compare:${p.sub}" aria-label="비교함 보기 ${cmpN}개" style="width:auto;padding:0 12px;border-color:var(--brand);color:var(--brand);background:var(--brandBg);font-weight:700">${ic('cmpi',22,'var(--brand)')}<span class="num">${cmpN}개 비교</span></button>`
+ :`<button class="sq" data-a="cmp" aria-pressed="${c}" aria-label="비교함에 담기" style="${c?'border-color:var(--brand);color:var(--brand)':''}">${ic('cmpi',22,c?'var(--brand)':'var(--ink2)')}<span class="num">${c?`담음 ${cmpN}`:'비교함'}</span></button>`}
  ${thin?`<button class="main ${f?'on':''}" data-a="fav">${f?'후기 모이면 알려드릴게요':'후기 모이면 알려주세요'}</button>`
- :c&&cmpN>=2?`<button class="main" data-a="compare:${p.sub}">비교함 보기 · ${cmpN}개 나란히</button>`
- :`<button class="main" data-a="list:${p.sub}">${what} ${nf(subCount(p.sub))}종과 비교</button>`}</div>`};
+ :storeMain(p,'main')}</div>`};
 // 비슷한 가격의 같은 소분류(후기지수가 있는 것) 2개 — 비교함을 몰라도 바로 나란히 볼 수 있게(2026-12-08 사용자 피드백)
 const simPicks=p=>allIn(p.sub).filter(x=>x.id!==p.id&&x.full&&!pend(x)&&!isThin(x)).sort((a,b)=>Math.abs(a.price-p.price)-Math.abs(b.price-p.price)).slice(0,2);
 const simCmp=(p,pc)=>{if(pend(p)||isThin(p))return '';const xs=simPicks(p);if(!xs.length)return '';
@@ -1793,13 +1794,13 @@ const pcLeft=p=>{if(pend(p))return pcLeftPend(p);const thin=LAB(p)==='표본 부
   ${p.vol?`<span class="t-cap num">${unitPrice(p)}</span>`:''}</div></div></div>
  ${indexCard(p).replace('<div class="pad">','<div>')}
  <div class="lbtns"><button class="lbtn ${f?'on':''}" data-a="fav" aria-pressed="${f}">${ic('heart',19,f?'var(--brand)':'var(--ink2)',1.8,f?'var(--brand)':'none')}${f?'찜함':'찜하기'}</button>
-  <button class="lbtn ${c?'on':''}" data-a="cmp" aria-pressed="${c}">${ic('cmpi',19,c?'var(--brand)':'var(--ink2)')}${c?'비교함에 있음':'비교함에 담기'}</button></div>
+  ${c&&cmpList(p).length>=2?`<button class="lbtn on cmpgo" data-a="compare:${p.sub}" style="background:var(--brandBg)">${ic('cmpi',19,'var(--brand)')}비교함 보기 · ${cmpList(p).length}개</button>`
+  :`<button class="lbtn ${c?'on':''}" data-a="cmp" aria-pressed="${c}">${ic('cmpi',19,c?'var(--brand)':'var(--ink2)')}${c?'비교함에 있음':'비교함에 담기'}</button>`}</div>
  ${thin?`<button class="pmainbtn ${f?'on':''}" data-a="fav">${f?'후기 모이면 알려드릴게요':'후기 모이면 알려주세요'}</button>`
-  :c&&cmpList(p).length>=2?`<button class="pmainbtn" data-a="compare:${p.sub}">비교함 보기 · ${cmpList(p).length}개 나란히</button>`
-  :`<button class="pmainbtn" data-a="list:${p.sub}">같은 ${p.sub} ${nf(subCount(p.sub))}종과 비교</button>`}
+  :storeMain(p,'pmainbtn')+`<button class="plink" data-a="list:${p.sub}" style="display:flex;align-items:center;gap:2px;margin:12px auto 0;font-size:14px">같은 ${p.sub} ${nf(subCount(p.sub))}종과 비교 ${ic('chev',14,'var(--brand)',2.2)}</button>`}
  ${highlights(p).replace('<div class="pad">','<div>')}${simCmp(p,1)}
  ${priceChart(p,{cls:'phc-pc'})}
- ${storeBtn(p,'pstore','',`<span style="display:flex;align-items:center;gap:8px">${ic('ext',18,'var(--ink2)')}브랜드스토어에서 상세 보기</span><span class="t-sub num">${won(p.price)}</span>`)}
+ ${thin?storeBtn(p,'pstore','',`<span style="display:flex;align-items:center;gap:8px">${ic('ext',18,'var(--ink2)')}브랜드스토어에서 상세 보기</span><span class="t-sub num">${won(p.price)}</span>`):''}
  </aside>`};
 
 const pcTable=p=>{const all=sameSub(p),rows=all.filter(x=>x.id===p.id||!pend(x)),hasVol=rows.some(x=>x.vol);
@@ -2254,7 +2255,7 @@ const heroPair=()=>{const p=heroPick();if(!p)return '';
 const heroStats=st=>{const xs=ALL();return [['브랜드',new Set(xs.map(x=>x.brand)).size,'곳'],['제품',xs.length,'종'],['읽은 후기',st.found,'건']]
  .map(([t,v,u])=>`<span style="white-space:nowrap">${t} <b style="color:var(--ink)">${nf(v)}${u}</b></span>`).join('<i class="vb" aria-hidden="true"></i>')};
 const heroText=st=>`<h1 class="t-title" style="font-size:26px">별점은 거의 같은데,<br>후기는 달랐어요</h1>
- <div class="t-sub num" style="margin-top:8px">네이버 후기를 모두 읽고 숫자 하나로 보여드려요.</div>
+ <div class="t-sub num" style="margin-top:8px">브랜드스토어 후기를 모두 읽고 숫자 하나로 보여드려요.</div>
  <div class="t-sub num hstat">${heroStats(st)}</div>
  <button class="more" data-a="sheet:method">후기지수는 어떻게 만드나요 ${ic('chev',14,'var(--brand)',2.2)}</button>`;
 const domSeg=dom=>`<div class="dseg" role="tablist">${Object.keys(TAX).map(d=>`<button role="tab" aria-selected="${d===dom}" class="${d===dom?'on':''}" data-a="hdom:${d}">${d}</button>`).join('')}</div>`;
