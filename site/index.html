@@ -249,6 +249,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 
 .veil{position:absolute;inset:0;background:var(--veil);z-index:20;display:flex;align-items:flex-end}
 .sheet{width:100%;max-height:82%;overflow-y:auto;background:var(--surface);border-radius:22px 22px 0 0;padding:10px 0 24px}
+.sheet{overscroll-behavior:contain}
+html:has(.veil),html:has(.veil) body,html:has(.veil) #scr{overscroll-behavior:none}   /* 창을 끌 때 뒤 화면이 따라 내려가거나 브라우저 새로고침이 걸리지 않게 */
 .grab{width:38px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 10px}
 .toast .tact{display:inline-block;margin-left:10px;min-height:32px;font-size:14px;font-weight:700;color:inherit;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .toast{position:absolute;left:16px;right:16px;bottom:84px;z-index:30;background:var(--ink);color:var(--surface);border-radius:12px;padding:13px 15px;font-size:14px;line-height:1.5}
@@ -3663,7 +3665,8 @@ const sdMove=y=>{if(!sd)return;sd.d=Math.max(0,y-sd.y);sd.sh.style.transition='n
 const sdEnd=()=>{if(!sd)return;const {sh,d}=sd;sd=null;sh.style.transition='';if(d>90){const v=document.querySelector('.veil');v&&v.click()}else sh.style.transform='';
  if(d>8){sdSkip=1;setTimeout(()=>sdSkip=0,80)}};   // 닫은 뒤에 켬 — 놓은 자리(창 아래 목록)의 버튼이 눌리지 않게
 document.addEventListener('touchstart',e=>sdStart(e.touches[0].clientY,e.target),{passive:true});
-document.addEventListener('touchmove',e=>sdMove(e.touches[0].clientY),{passive:true});
+document.addEventListener('touchmove',e=>{if(e.target.closest&&e.target.closest('.veil')&&!e.target.closest('.sheet')){e.preventDefault();return}   // 창 바깥(어두운 곳)을 끌어도 뒤 화면은 안 움직임
+ if(!sd)return;const y=e.touches[0].clientY;if(y>sd.y){if(e.cancelable)e.preventDefault();sdMove(y)}else if(!sd.d)sd=null},{passive:false});   // 아래로 끄는 동안은 브라우저 스크롤 · 새로고침을 막음, 위로 밀면 창 안 스크롤에 맡김
 document.addEventListener('touchend',sdEnd,{passive:true});document.addEventListener('touchcancel',sdEnd,{passive:true});
 document.addEventListener('mousedown',e=>sdStart(e.clientY,e.target));document.addEventListener('mousemove',e=>sd&&e.buttons&&sdMove(e.clientY));document.addEventListener('mouseup',sdEnd);
 document.addEventListener('click',e=>{if(sdSkip){sdSkip=0;e.stopPropagation();e.preventDefault()}},true);   // 끌다 놓은 자리의 버튼이 눌리지 않게
