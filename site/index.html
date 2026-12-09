@@ -157,7 +157,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 .crh>svg{flex-shrink:0;transition-property:transform;transition-duration:150ms}.catr.on .crh>svg{transform:rotate(90deg)}
 .crn{flex:1;min-width:0;display:flex;align-items:center;gap:5px;font-size:15px;font-weight:600;letter-spacing:-.02em}
 .crbar{width:52px;height:6px;border-radius:3px;background:var(--badBg);overflow:hidden;flex-shrink:0}.crbar i{display:block;height:100%;background:var(--brand)}
-.crp{min-width:46px;text-align:right;font-size:15px;font-weight:700}
+.crp{min-width:46px;text-align:right;font-size:16px;font-weight:700}.crp small{font-size:12px;font-weight:400;color:var(--sub);margin-left:1px}
 .crt{font-size:12px;color:var(--sub);background:var(--surface2);border-radius:6px;padding:2px 0;width:48px;text-align:center;white-space:nowrap;flex-shrink:0}.crt:empty{background:none}
 .crb{padding:0 0 14px}
 .cseg{display:flex;background:var(--surface2);border-radius:12px;padding:3px;margin-top:14px}
@@ -1527,24 +1527,27 @@ const chipBar=p=>`<div class="chips"><div class="cwrap">
 // 묶음은 카테고리의 성격(시간 · 취향 · 초기 불량)으로만 나눔 — 템플릿마다 따로 정하지 않아도 모든 소분류에 맞음
 const CGRP=[['오래 써 봐야 아는 것','늘 한 달 넘게 쓴 후기로만 세요',c=>c.time,'clock'],['쓰면서 바로 느끼는 것','',c=>!c.time&&!c.disp&&!c.defect,'check'],
  ['사람마다 갈리는 것','취향이라 후기지수에는 넣지 않아요',c=>c.disp&&!c.time,'half'],['받자마자 문제','',c=>c.defect,'alc']];
-const catRow=(p,c)=>{const st=statOf(p,c),o=!!(S.copen||{})[c.k],small=st.m<10,tier=!S.month&&!c.defect&&!c.disp?tierOf(norm(p),c.k):null;   // 취향 항목은 좋고 나쁨이 아니라 구간을 붙이지 않음
+// 카테고리 점수와 등급 (2026-12-09 대표) — 다른 제품과 견준 구간(상대) 대신 **그 제품 자체의 점수**(절대)로. 점수 = 그 이야기를 한 후기 중 좋다는 후기의 비율(0~100).
+// 등급은 후기지수와 같은 선(85 · 65)이라 한 번만 배우면 됨: 좋음 · 갈림 · 아쉬움. 취향 항목은 점수만(좋고 나쁨이 아님)
+const CSTATE=[['좋음','okc','var(--brand)','var(--brandBg)'],['갈림','half','var(--accent)','var(--accentBg)'],['아쉬움','alc','var(--ink2)','var(--badBg)']];
+const cstate=v=>CSTATE[v>=85?0:v>=65?1:2];
+const catRow=(p,c)=>{const st=statOf(p,c),o=!!(S.copen||{})[c.k],small=st.m<10,sc=small||c.defect?null:pct(st.g,st.m),cst=sc===null||c.disp?null:cstate(sc);
  const pts=c.pts.map(x=>[x[0],x[1],cnt(c,x)]).filter(x=>x[2]>0);
  const right=c.defect?`<span class="t-sub num">${st.b}건</span>`:small?`<span class="t-cap num">아직 적어요</span>`
-  :`<span class="crbar" aria-hidden="true"><i style="width:${st.g/st.m*100}%"></i></span><span class="crp num">${pct(st.g,st.m)}%</span>`;
- return `<div class="catr ${o?'on':''}" id="c-${c.k}"><button class="crh" data-a="copen:${c.k}" aria-expanded="${o}" aria-label="${c.name}${c.defect?` ${st.b}건`:small?'':` 좋다 ${pct(st.g,st.m)}%`}${tier?' · '+tier:''}">
-  <span class="crn">${c.time&&S.dv!=='b'?ic('clock',15,'var(--sub)',2):''}${c.name}</span>${right}<span class="crt">${tier||''}</span>${ic('chev',16,'var(--meta)',2.2)}</button>
-  ${o?`<div class="crb"><div class="t-cap num">${st.bn} ${nf(st.base)}건 중 ${nf(st.m)}건이 이 이야기를 했어요${c.disp?' · 후기지수에는 넣지 않아요':''}</div>
+  :`<span class="crbar" aria-hidden="true"><i style="width:${sc}%;background:${cst?cst[2]:'var(--meta)'}"></i></span><span class="crp num">${sc}<small>점</small></span>`;
+ return `<div class="catr ${o?'on':''}" id="c-${c.k}"><button class="crh" data-a="copen:${c.k}" aria-expanded="${o}" aria-label="${c.name}${c.defect?` ${st.b}건`:small?' 아직 적어요':` ${sc}점`}${cst?' · '+cst[0]:''}">
+  <span class="crn">${c.time&&S.dv!=='b'?ic('clock',15,'var(--sub)',2):''}${c.name}</span>${right}<span class="crt"${cst?` style="color:${cst[2]};background:${cst[3]};font-weight:700"`:''}>${cst?cst[0]:''}</span>${ic('chev',16,'var(--meta)',2.2)}</button>
+  ${o?`<div class="crb"><div class="t-cap num">${st.bn} ${nf(st.base)}건 중 ${nf(st.m)}건이 이 이야기를 했어요${small||c.defect?'':` · 좋다 ${nf(st.g)}건 · 아쉽다 ${nf(st.b)}건`}</div>
    ${small&&!c.defect?`<div class="t-cap num">좋다 ${st.g}건 · 아쉽다 ${st.b}건 — 아직 적어서 비율은 보여드리지 않아요</div>`:''}
    <div style="margin-top:4px">${pts.map(x=>`<div class="pt">${mk(x[0])}<div class="tx t-body">${x[1]}</div><div class="ct num">${x[2]}건</div></div>`).join('')||'<div class="t-sub" style="padding:8px 0">한 달 써 본 분의 이야기는 아직 없어요</div>'}</div>
    ${!small&&!c.defect?`<button class="more" data-a="story:${c.k}">이 이야기만 자세히 ${ic('chev',14,'var(--brand)',2.2)}</button>`:''}</div>`:''}</div>`};
 const catsCompact=(p,grouped)=>{const cs=p.cats.filter(c=>c.m>0),rows=xs=>`<div class="crows">${xs.map(c=>catRow(p,c)).join('')}</div>`;
  return `<section class="sect" id="c-cats2"><div class="t-h">이야기별로 보기</div>
- <div class="t-cap" style="margin-top:3px">${bySent('% 는 그 이야기를 한 후기 중 좋다는 후기예요. 누르면 어떤 말을 했는지 보여드려요.')}</div>
  <div class="cseg" role="group" aria-label="어떤 후기로 셀지">
   <button class="${S.month?'':'on'}" ${S.month?'data-a="month"':''} aria-pressed="${!S.month}">모든 후기<span class="num">${nf(p.n)}</span></button>
   <button class="${S.month?'on':''}" ${S.month?'':'data-a="month"'} aria-pressed="${S.month}">한 달 써 본 후기<span class="num">${nf(p.month)}</span></button></div>
  ${S.month?`<div class="t-cap" style="margin-top:8px;color:var(--brand);font-weight:600">한 달 넘게 써 본 분의 후기 ${nf(p.month)}건으로만 다시 셌어요</div>`:''}
- ${grouped?CGRP.map(([t,cap,f,i])=>{const xs=cs.filter(f);return xs.length?`<div class="cgbox"><div class="catg"><span class="cgi">${ic(i,17,'var(--ink2)',2)}</span><span><b>${t}</b>${cap?`<span class="t-cap">${cap}</span>`:''}</span>${i==='alc'?'':'<span class="cgr">좋다는 후기</span>'}</div>${rows(xs)}</div>`:''}).join(''):rows(cs)}
+ ${grouped?CGRP.map(([t,cap,f,i])=>{const xs=cs.filter(f);return xs.length?`<div class="cgbox"><div class="catg"><span class="cgi">${ic(i,17,'var(--ink2)',2)}</span><span><b>${t}</b>${cap?`<span class="t-cap">${cap}</span>`:''}</span></div>${rows(xs)}</div>`:''}).join(''):rows(cs)}
  </section>`};
 const catBlock=(p,c)=>{const st=statOf(p,c);
  const tier=!S.month&&!c.defect?tierOf(norm(p),c.k):null, small=st.m<10;
