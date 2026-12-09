@@ -431,7 +431,7 @@ body.pcmode{display:block;padding:0;background:var(--surface)}
 .crw{padding:10px 20px 12px;border-bottom:.5px solid var(--line2)}
 .crl{font-size:13px;color:var(--sub);display:flex;align-items:center;gap:4px;margin-bottom:6px;flex-wrap:wrap}
 .crc{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.cv{font-size:16px;font-weight:600;letter-spacing:-.02em;line-height:1.4}
+.cv{font-size:16px;font-weight:500;letter-spacing:-.02em;line-height:1.4}
 .cbar{height:6px;border-radius:3px;background:var(--line2);overflow:hidden;margin:6px 0 3px}
 .cbar i{display:block;height:100%;background:var(--good);border-radius:3px}
 .cpt{display:flex;gap:6px;align-items:flex-start;font-size:14px;line-height:1.45}
@@ -2089,7 +2089,6 @@ function cmpRows(items,sub){const rows=[];
  const cell=(h,sub2='')=>`<div class="cv">${h}</div>${sub2?`<div class="t-cap num">${sub2}</div>`:''}`;
  rows.push({g:'기본',label:'후기지수',cells:items.map(x=>{const L=labOf(x);return cell(`<span style="display:inline-flex;align-items:center;gap:6px;font-weight:700;color:${LCOL(L)}">${S.bv&&!(L==='표본 부족'||pend(x))?'':`<span class="dot" style="background:${LDOT(L)}"></span>`}${idxLab(x,L)}</span>`)})});
  rows.push({g:'기본',label:'모은 후기',cells:items.map(x=>cell(`<span class="num">${nf(x.n)}건</span>`,`네이버 리뷰 ${nf(x.nv.c)}건 중`))});
- rows.push({g:'기본',label:'문제를 말한 후기',cells:items.map(x=>isThin(x)?cell('<span class="t-sub">아직 적어요</span>'):cell(`<span class="num">${(rateX(x)*100).toFixed(1)}%</span>`))});
  rows.push({g:'기본',label:'네이버 별점',cells:items.map(x=>cell(`<span style="display:inline-flex;align-items:center;gap:3px">${ic('star',15,'var(--star)',1.2,'var(--star)')}<span class="num">${x.nv.r}</span></span>`))});
  rows.push({g:'기본',label:'가격',cells:items.map(x=>cell(`<span class="num">${won(x.price)}</span>`,x.vol?unitPrice(x):''))});
  tplOf(sub).forEach(c=>{const vals=items.map(x=>okK(x,c.k)?shareK(x,c.k):null),
@@ -2099,8 +2098,8 @@ function cmpRows(items,sub){const rows=[];
   rows.push({g:'후기 카테고리별 점수',label:c.name,time:c.time,k:c.k,spread,small:real.length<2||spread<DIFF_MIN,
    cells:items.map((x,i)=>{const v=x.cs[c.k];if(vals[i]==null)return cell('<span class="t-sub">아직 적어요</span>',`${v?v[0]:0}건`);
     const top=hi!=null&&dv[i]===hi&&real.filter(r=>r===hi).length===1;   // 맨 위가 같으면 아무도 굵게 하지 않음
-    return `<div class="cv num" style="${top?'font-weight:800;color:var(--brand)':''}">${scr(v[1],v[0])}점</div>
-     <div class="cbar"><i style="width:${vals[i]*100}%"></i></div><div class="t-cap num">${nf(v[0])}건 중</div>`})})});
+    return `<div class="cv num" style="${top?'font-weight:800':''}">${scr(v[1],v[0])}점</div>
+     <div class="cbar"><i style="width:${vals[i]*100}%;background:${c.disp?'var(--meta)':cstate(scr(v[1],v[0]))[2].replace('--mid','--midHi')}"></i></div><div class="t-cap num">${nf(v[0])}건 중</div>`})})});
  rows.push({g:'가장 많이 나온 이야기',label:'좋다는 이야기',cells:items.map(x=>isThin(x)?cell('<span class="t-sub">아직 적어요</span>'):`<div class="cpt">${mk('+')}<span>${x.pro}</span></div>`)});
  rows.push({g:'가장 많이 나온 이야기',label:'아쉽다는 이야기',cells:items.map(x=>isThin(x)?cell('<span class="t-sub">아직 적어요</span>'):`<div class="cpt">${mk('-')}<span>${x.con}</span></div>`)});
  rows.push({g:'한 달 써 본 뒤',label:'한 달 써 본 후기',cells:items.map(x=>cell(`<span class="num">${nf(x.month)}건</span>`))});
@@ -2164,7 +2163,7 @@ const pcCompare=sub=>{const all=cmpList({sub}),mid=sub?midOf(sub).mid:null;
  const rows=cmpRows(all,sub),sm=cmpSummary(all,sub),hide=rows.filter(r=>r.k&&r.small).length,cols=`220px repeat(${all.length+(all.length<4?1:0)},minmax(0,1fr))`;
  let g='';
  return head+`<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap">
-  <div><h1 class="t-title">${sub} 비교</h1><div class="t-sub" style="margin-top:4px">같은 기준으로 모은 진짜 후기로 나란히 봐요.</div></div>
+  <div><h1 class="t-title">${sub} 비교</h1></div>
   <button class="tbtn" data-a="say:비교 링크를 복사했어요. 받는 분은 로그인 없이 같은 표를 봐요">${ic('share',17,'var(--ink2)',2)}비교 결과 공유</button></div>
  ${subSwitch(sub)}
  <div class="csum" style="margin-top:18px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap">
