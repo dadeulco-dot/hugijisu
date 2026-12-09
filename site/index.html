@@ -603,6 +603,7 @@ body.pcmode .pfab{left:20px;bottom:100px}
 .sgrid .lcard{border:1px solid var(--line);border-radius:16px;padding:14px 16px 10px}
 .pcroot .sblk{padding-left:20px;padding-right:20px}
 /* ════ 찜 ════ */
+.notib .t-cap,.notib div{text-wrap:balance;word-break:keep-all}
 .notib{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:16px;padding:14px 14px 14px 16px}
 .notib.on{background:var(--brandBg);border-color:transparent}
 @media (prefers-color-scheme:dark){.notib .tbtn[style*="--brand"]{color:#0E1512!important}}
@@ -965,6 +966,7 @@ button.opstile:hover{border-color:var(--ink2)}
 .csegtab button.on{color:var(--ink);font-weight:800;border-bottom-color:var(--ink)}
 .gnb .menu .mdiv{width:1px;height:16px;background:var(--line);margin:0 6px;align-self:center}
 /* 브랜드 화면 카드 · 머리 줄 */
+.bcdt{position:relative;display:block}.mobdg{position:absolute;left:8px;top:8px;background:var(--brand);color:#fff;font-size:12px;font-weight:700;line-height:1;padding:5px 8px;border-radius:8px}
 .bcd{display:flex;flex-direction:column;min-width:0;height:100%}
 .bcdm{display:block;text-align:left;width:100%;flex:1}   /* 이름이 두 줄이어도 가격 줄은 카드 맨 아래로 — 옆 카드와 줄을 맞춤 */
 .bcdn{font-size:14px;font-weight:600;letter-spacing:-.02em;line-height:1.4;margin-top:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -1992,7 +1994,7 @@ const pcList=sub=>{const all=allIn(sub),key=lkey(sub),items=sortItems(filt(all),
   ${soldTog(soldN(all))}
   ${ap?'':`<button class="ck" data-a="fgood" aria-pressed="${S.f.good}"><span class="box ${S.f.good?'on':''}">${S.f.good?ic('check',14,'#fff',3):''}</span>‘대체로 만족’만</button>`}
   <div class="sh2">가격 범위</div>${rangeUI(all)}
-  <div class="sh2">브랜드</div>${brands.map(b=>{const on=S.f.brands.includes(b);return `<button class="ck" data-a="fbrand:${b}" aria-pressed="${on}"><span class="box ${on?'on':''}">${on?ic('check',14,'#fff',3):''}</span>${b} <span class="num" style="color:var(--tiny)">${bc[b]}</span></button>`}).join('')}${bmore?`<button class="more" data-a="fball">브랜드 ${nf(bmore)}곳 더 보기 ${ic('chev',14,'var(--brand)',2.2)}</button>`:''}
+  <div class="sh2">브랜드</div>${brands.map(b=>{const on=S.f.brands.includes(b);return `<button class="ck" data-a="fbrand:${b}" aria-pressed="${on}"><span class="box ${on?'on':''}">${on?ic('check',14,'#fff',3):''}</span>${b} <span class="num" style="color:var(--tiny)">${nf(bc[b])}</span></button>`}).join('')}${bmore?`<button class="more" data-a="fball">브랜드 ${nf(bmore)}곳 더 보기 ${ic('chev',14,'var(--brand)',2.2)}</button>`:''}
   ${filtN()?`<button class="more" data-a="freset" style="margin-top:10px">필터 풀기</button>`:''}
  </aside>
  <main style="min-width:0">
@@ -2058,7 +2060,7 @@ const aTable=(xs,top)=>`<div class="ptw" style="margin-top:${top}px"><table clas
 // PC 전체보기 왼쪽 칸 — 품절 숨기기 · 가격 범위 · 브랜드(제품 많은 순)
 const aFilt=sc=>{const all=scopeItems(sc),{bs,c,more}=fBrands(all);return `<div class="sh" style="margin-top:26px">필터</div>${soldTog(soldN(all))}
   <div class="sh2">가격 범위</div>${rangeUI(all)}
-  <div class="sh2">브랜드</div>${bs.map(b=>{const on=S.f.brands.includes(b);return `<button class="ck" data-a="fbrand:${b}" aria-pressed="${on}"><span class="box ${on?'on':''}">${on?ic('check',14,'#fff',3):''}</span>${b} <span class="num" style="color:var(--tiny)">${c[b]}</span></button>`}).join('')}
+  <div class="sh2">브랜드</div>${bs.map(b=>{const on=S.f.brands.includes(b);return `<button class="ck" data-a="fbrand:${b}" aria-pressed="${on}"><span class="box ${on?'on':''}">${on?ic('check',14,'#fff',3):''}</span>${b} <span class="num" style="color:var(--tiny)">${nf(c[b])}</span></button>`}).join('')}
   ${more?`<button class="more" data-a="fball">브랜드 ${nf(more)}곳 더 보기 ${ic('chev',14,'var(--brand)',2.2)}</button>`:''}${filtN()?`<button class="more" data-a="freset" style="margin-top:10px">필터 풀기</button>`:''}`};
 const pcAll=()=>{const sc=S.ascope,dom=aDom(sc),gs=allGroups(sc),n=gs.reduce((a,g)=>a+g.xs.length,0),g=aCur(gs),isDom=!!TAX[sc];pgFor(JSON.stringify(['a',sc,S.agrp,S.showSold,S.f]));
  const side=isDom?TAX[sc].filter(([m])=>scopeN(m)).map(([m])=>`<button class="sl" data-a="all:${m}">${m} <span class="num">${nf(scopeN(m))}</span></button>`).join('')
@@ -2249,7 +2251,7 @@ const heroPair=()=>{const p=heroPick();if(!p)return '';
  <div class="hpf"><span class="t-cap">${p.a.real&&p.b.real?`실제 ${p.sub} 두 개의 숫자예요. 브랜드는 가렸어요.`:`${p.sub} 두 개의 숫자예요. 프로토타입 예시라 가상이에요.`}</span>
  ${heroPairs().list.length>1?`<button class="tbtn" data-a="heronext">다른 비교 보기</button>`:''}</div>`};
 // 첫 화면 근거 숫자 (2026-12-05 대표 확정) — 손으로 적지 않고 데이터에서 셈: 브랜드 · 후기지수를 매긴 제품 · 읽은 후기
-const heroStats=st=>{const xs=ALL();return [['브랜드',new Set(xs.map(x=>x.brand)).size,'곳'],['제품',xs.length,'개'],['읽은 후기',st.found,'건']]
+const heroStats=st=>{const xs=ALL();return [['브랜드',new Set(xs.map(x=>x.brand)).size,'곳'],['제품',xs.length,'종'],['읽은 후기',st.found,'건']]
  .map(([t,v,u])=>`<span style="white-space:nowrap">${t} <b style="color:var(--ink)">${nf(v)}${u}</b></span>`).join('<i class="vb" aria-hidden="true"></i>')};
 const heroText=st=>`<h1 class="t-title" style="font-size:26px">별점은 거의 같은데,<br>후기는 달랐어요</h1>
  <div class="t-sub num" style="margin-top:8px">네이버 후기를 모두 읽고 숫자 하나로 보여드려요.</div>
@@ -2603,7 +2605,7 @@ const listSheet=sub=>{if(S.sheet==='sort')return `<div class="pad"><div class="t
   ${sn?`<button class="srow" data-a="soldtog" role="switch" aria-checked="${!S.showSold}"><span>품절 <span class="num">${nf(sn)}</span>종 숨기기</span><span class="sw ${S.showSold?'':'on'}"><i></i></span></button>`:''}
   ${isAll?'':`<button class="srow" data-a="fgood"><span>‘대체로 만족’만 보기</span><span class="sw ${S.f.good?'on':''}"><i></i></span></button>`}
   <div class="sh2">가격 범위</div>${rangeUI(all)}
-  <div class="sh2">브랜드</div><div class="fchips">${bs.map(b=>`<button class="chip ${S.f.brands.includes(b)?'on':''}" data-a="fbrand:${b}">${b}${isAll?` <span class="num" style="opacity:.6">${c[b]}</span>`:''}</button>`).join('')}</div>
+  <div class="sh2">브랜드</div><div class="fchips">${bs.map(b=>`<button class="chip ${S.f.brands.includes(b)?'on':''}" data-a="fbrand:${b}">${b}${isAll?` <span class="num" style="opacity:.6">${nf(c[b])}</span>`:''}</button>`).join('')}</div>
   ${more?`<button class="more" data-a="fball">브랜드 ${nf(more)}곳 더 보기 ${ic('chev',14,'var(--brand)',2.2)}</button>`:''}
   <div style="display:flex;gap:8px;margin-top:20px"><button class="tbtn" style="flex:0 0 auto" data-a="freset">초기화</button>
    <button class="main" style="height:48px" data-a="close">${nf(filt(all).length)}종 보기</button></div></div>`};
@@ -2757,7 +2759,7 @@ const favScreen=()=>{const f=favBody(false),moa=favSeg()==='moa';return `<div cl
 const pcFavs=()=>{const f=favBody(true);return pcProto()+pcGnb({sub:null,mid:null})+`<div class="wrap" style="padding-bottom:140px">
  <div class="pcrumb"><button data-a="home" style="color:var(--meta)">홈</button><span aria-hidden="true">›</span><b>찜</b></div>
  <h1 class="t-title">찜${favSegOn()?'':` <span class="num" style="color:var(--meta);font-weight:500">${f.n}</span>`}</h1>
- <div class="favgrid"><aside>${f.noti}${favSeg()==='moa'?'':f.side}</aside><main style="min-width:0">${favSegEl()}${favSeg()==='moa'?moaMine():f.main}</main></div>
+ <div class="favgrid"${f.empty?' style="display:block"':''}><aside${f.empty?' style="max-width:480px"':''}>${f.noti}${favSeg()==='moa'?'':f.side}</aside><main style="min-width:0">${favSegEl()}${favSeg()==='moa'?moaMine():f.main}</main></div>
  <div class="foot"><div class="t-cap">찜은 이 기기에 저장돼요. 알림을 받으려고 연결하면 다른 기기에서도 이어져요.</div><div class="t-cap" style="margin-top:6px">프로토타입 안내: 소식과 숫자는 모두 가상이에요</div></div></div>`+pcTray({sub:S.lsub})};
 
 /* 창: 연결(로그인) · 알림 설정 */
@@ -2833,6 +2835,8 @@ const pcStory=()=>{const p=byId(S.pid),s=storyParts(p,S.storyK,true);
 
 /* ════ 브랜드 ════
    후기지수는 브랜드를 평가하지 않음 — 브랜드 평점 · 브랜드 라벨 없음. 제품을 모아 보여주고, 라벨은 제품마다 따로 */
+const brandStore=b=>{const c={};brandItems(b).forEach(x=>{const m=/^https:\/\/brand\.naver\.com\/[^\/]+/.exec(x.url||'');if(m)c[m[0]]=(c[m[0]]||0)+1});
+ return Object.keys(c).sort((a,z)=>c[z]-c[a])[0]||''};
 const brandItems=b=>[...P.filter(p=>p.brand===b).map(p=>itemOf(p.id)),...mBy('brand',b)];
 let BNS=null;const allBrands=()=>BNS||(BNS=[...new Set(ALL().map(x=>x.brand))].sort((a,b)=>a.localeCompare(b,'ko')));
 const choKey=b=>{const c=cho(b[0]);return /[ㄱ-ㅎ]/.test(c)?({ㄲ:'ㄱ',ㄸ:'ㄷ',ㅃ:'ㅂ',ㅆ:'ㅅ',ㅉ:'ㅈ'}[c]||c):'A~Z'};
@@ -2843,7 +2847,7 @@ const brandParts=(b,pc)=>{const xs=brandItems(b),subs=[...new Set(xs.map(x=>x.su
   <div class="t-sub num" style="margin-top:4px">제품 ${nf(xs.length)}종</div>
   <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
    <button class="tbtn ${f?'on':''}" data-a="follow:${escA(b)}" aria-pressed="${f}" style="${f?'border-color:var(--brand);color:var(--brand);background:var(--brandBg)':''}">${f?ic('check',16,'var(--brand)',2.6)+'새 제품 알림 받는 중':'새 제품이 모이면 알려주세요'}</button>
-   <button class="tbtn" data-a="say:새 창에서 ${escA(b)} 브랜드스토어가 열려요">${ic('ext',16,'var(--ink2)')}브랜드스토어</button></div>
+   ${brandStore(b)?`<a class="tbtn" href="${brandStore(b)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">${ic('ext',16,'var(--ink2)')}브랜드스토어</a>`:`<button class="tbtn" data-a="say:새 창에서 ${escA(b)} 브랜드스토어가 열려요">${ic('ext',16,'var(--ink2)')}브랜드스토어</button>`}</div>
   <div class="bnote">${bySent('후기지수는 브랜드를 평가하지 않아요. 같은 브랜드라도 제품마다 후기를 따로 모아요.')}</div>
   ${distBar(xs)}`;
  return {head}};
@@ -2859,7 +2863,7 @@ const bBounds=()=>{const ps=bScope().map(x=>x.price);return [Math.floor(Math.min
 const bRange=()=>{const [lo,hi]=bBounds();return hi>lo?rangeBox(lo,hi,S.bf.pmin??lo,S.bf.pmax??hi,'brand'):''};
 const bCmpSub=()=>(S.bsub?[S.bsub]:bSubs()).find(s=>cmpList({sub:s}).length)||null;
 // 카드 — 큰 사진 · 이름 · 라벨 · 모은 후기 · 가격 · 찜 · 비교
-const bcard=x=>{const L=labOf(x);return `<div class="bcd"><button class="bcdm" data-a="open:${x.id}">${thumb(x,160,160,'thumb mth')}
+const bcard=x=>{const L=labOf(x);return `<div class="bcd"><button class="bcdm" data-a="open:${x.id}"><span class="bcdt">${thumb(x,160,160,'thumb mth')}${activeDealFor(x.id)?'<span class="mobdg">모아 사기</span>':''}</span>
  <div class="bcdn">${x.name.replace(/ (?=\S+$)/,'\u00a0')}</div>
  <div class="bcdl"><span class="dot" style="background:${LDOT(L)}"></span><b style="color:${LCOL(L)}">${L}</b><span class="num">· ${pend(x)?'리뷰 '+nf(x.nv.c):'후기 '+nf(x.n)}건</span></div></button>
  <div class="bcdf"><span class="num">${won(x.price)}</span><span style="display:flex;gap:2px;align-items:center">${favBtn(x,20)}${cmpBtn(x)}</span></div></div>`};
@@ -2909,8 +2913,8 @@ const brandIndex=pc=>{const all=allBrands(),d=S.bdom,bs=all.filter(b=>bN(b,d)),k
   .map(([v,t,n])=>`<button role="tab" aria-selected="${d===v}" class="${d===v?'on':''}" data-a="bdom:${v||''}">${t} <span class="num" style="opacity:.7">${nf(n)}</span></button>`).join('')}</div>
  <div class="fchips" style="margin-top:10px">${keys.map(k=>`<button class="chip" data-a="bjump:${k}">${k}</button>`).join('')}</div>
  ${keys.map(k=>`<section class="bidx" id="bk-${k}"><div class="sgh" style="font-size:14px">${k}</div><div class="${pc?'bcols':''}">
-  ${bs.filter(b=>choKey(b)===k).map(b=>{const xs=bIn(b,d);return `<button class="srow2" data-a="brand:${escA(b)}"><span style="flex:1;min-width:0;text-align:left"><b style="font-weight:600">${b}</b>
-   <span class="t-cap" style="display:block">${(u=>u.slice(0,4).map(NW).join(', ')+(u.length>4?` 외 ${u.length-4}`:''))([...new Set(xs.map(x=>x.sub))])}</span></span><span class="t-cap num">${xs.length}종</span>${ic('chev',14,'var(--meta)',2)}</button>`}).join('')}</div></section>`).join('')}
+  ${bs.filter(b=>choKey(b)===k).map(b=>{const xs=bIn(b,d);return `<button class="srow2" data-a="brand:${escA(b)}"><span style="flex:1;min-width:0;text-align:left;display:flex;align-items:baseline;gap:8px;white-space:nowrap;overflow:hidden"><b style="font-weight:600;flex-shrink:0">${b}</b>
+   <span class="t-cap" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0">${(u=>u.slice(0,2).join(', ')+(u.length>2?` 외 ${u.length-2}`:''))([...new Set(xs.map(x=>x.sub))])}</span></span><span class="t-cap num">${xs.length}종</span>${ic('chev',14,'var(--meta)',2)}</button>`}).join('')}</div></section>`).join('')}
  <div class="bidxpad" aria-hidden="true"></div>`};   // 맨 아래 여백 — 마지막 초성(ㅎ)을 눌러도 그 묶음이 화면 위로 올라오게
 const brandsBody=()=>`<div class="scr" id="scr"><div class="pad" style="padding-top:12px">${brandIndex(false)}</div>
  <div class="foot"><div class="t-cap">${protoNote()}</div></div></div>`;
