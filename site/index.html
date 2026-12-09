@@ -1869,7 +1869,7 @@ const idxLab=(x,L)=>L==='표본 부족'||pend(x)?L:S.bv==='a'?`<span class="hidx
  :S.bv==='d'?`${lringI(idxR(rateX(x)),L,30)}<span class="hidx" style="font-size:20px;margin:0 4px 0 6px">${idxR(rateX(x))}</span>${L}`:`<span class="hidx" style="font-size:20px;margin-right:2px">${idxR(rateX(x))}</span>${L}`;   // 표 · 비교의 ‘후기지수’ 칸: 숫자 · 라벨   // 표 · 비교의 ‘후기지수’ 칸: 숫자 · 라벨
 const SORTS=sub=>allPend(sub)?[['rv','리뷰 많은 순'],['price','가격 낮은 순'],['nv','네이버 별점 높은 순']]:[['default','후기지수 높은 순'],['n','모은 후기 많은 순'],['price','가격 낮은 순'],
  ...(allIn(sub).some(x=>x.vol)?[['unit','단위 가격 낮은 순']]:[]),['month','한 달 써 본 후기 많은 순'],['nv','네이버 별점 높은 순']];
-const sortName=(sub,key)=>key.startsWith('cat:')?`‘${tplOf(sub).find(c=>c.k===key.slice(4)).name}’ 좋다 순`:SORTS(sub).find(x=>x[0]===key)[1];
+const sortName=(sub,key)=>key.startsWith('cat:')?`‘${tplOf(sub).find(c=>c.k===key.slice(4)).name}’ 점수 높은 순`:SORTS(sub).find(x=>x[0]===key)[1];
 /* 가격 범위: 막대의 양쪽 손잡이로 고름. null 이면 그 끝은 제한 없음 (1,000원 단위) */
 const PSTEP=1000;
 const nice=v=>{const m=10**Math.max(Math.floor(Math.log10(v))-1,3);return Math.ceil(v/m)*m};   // 위 두 자리로 올림(147,300 → 150,000)
@@ -1880,12 +1880,12 @@ const filtN=()=>(S.f.good?1:0)+(priceOn()?1:0)+S.f.brands.length;
 const filt=items=>items.filter(x=>(!S.f.good||labOf(x)==='대체로 만족')&&(S.f.pmin==null||x.price>=S.f.pmin)&&(S.f.pmax==null||x.price<=S.f.pmax)&&(!S.f.brands.length||S.f.brands.includes(x.brand))&&(S.showSold||!x.soldout));
 // 품절 숨기기(맘가이드 「단종 숨기기」 참고 12-08) — 기본은 꺼짐(후기를 보러 오는 서비스라 품절 제품도 보여 줌 · 대표 12-08 22:30), 켜면 지금 살 수 없는 제품을 뺌
 const soldN=xs=>xs.reduce((a,x)=>a+!!x.soldout,0);
-const soldTog=n=>n?`<button class="soldsw" data-a="soldtog" role="switch" aria-checked="${!S.showSold}">품절 숨기기 <span class="num" style="color:var(--sub);font-weight:400">${nf(n)}</span><span class="sw sm ${S.showSold?'':'on'}"><i></i></span></button>`:'';
+const soldTog=n=>n?`<button class="soldsw" data-a="soldtog" role="switch" aria-checked="${!S.showSold}"><span>품절 <span class="num">${nf(n)}</span>개 숨기기</span><span class="sw sm ${S.showSold?'':'on'}"><i></i></span></button>`:'';
 const soldNote=n=>n&&!S.showSold?` · 품절 ${nf(n)}개 숨김`:'';
 // 필터 창 · PC 왼쪽 칸이 보는 제품: 소분류 목록이면 그 소분류, 전체보기면 그 범위
 const fAll=()=>S.screen==='all'?scopeItems(S.ascope):allIn(S.lsub);
 // 브랜드 고르기: 전체보기는 브랜드가 수백 개라 제품 많은 순 15개 + 「모두 보기」, 소분류 목록은 가나다순 전부
-const fBrands=xs=>{const c={};xs.forEach(x=>c[x.brand]=(c[x.brand]||0)+1);const all=Object.keys(c);if(S.screen!=='all')return {bs:all.sort((a,b)=>a.localeCompare(b,'ko')),c,more:0};
+const fBrands=xs=>{const c={};xs.forEach(x=>c[x.brand]=(c[x.brand]||0)+1);const all=Object.keys(c);if(S.screen!=='all'&&all.length<=15)return {bs:all.sort((a,b)=>a.localeCompare(b,'ko')),c,more:0};
  const bs=all.sort((a,b)=>c[b]-c[a]||a.localeCompare(b,'ko'));const top=S.fbAll?bs:[...new Set([...bs.slice(0,15),...S.f.brands])];return {bs:top,c,more:bs.length-top.length}};
 const soldTag=x=>x.soldout?' <span class="t-cap" style="color:var(--bad);font-weight:700">품절</span>':'';
 const howLink=`<button class="more" data-a="sheet:method">후기지수는 어떻게 만드나요 ${ic('chev',14,'var(--brand)',2.2)}</button>`;
@@ -1978,7 +1978,7 @@ const pcRow=(x,catCol,wsub)=>{const L=labOf(x),v=catCol&&x.cs[catCol.k],t=catCol
     <td class="r num" style="white-space:nowrap"><b>${won(x.price)}</b>${x.soldout?'<div class="t-cap" style="color:var(--bad);font-weight:700">품절</div>':''}${x.vol?`<div class="t-cap">${unitPrice(x)}</div>`:''}</td>
     <td class="r" data-stop><div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">${cmpBtn(x)}${favBtn(x,20)}</div></td></tr>`};
 const pcList=sub=>{const all=allIn(sub),key=lkey(sub),items=sortItems(filt(all),key),{dom,mid}=midOf(sub);pgFor(JSON.stringify(['l',sub,key,S.f,S.showSold]));
- const ap=allPend(sub),brands=[...new Set(all.map(x=>x.brand))].sort((a,b)=>a.localeCompare(b,'ko'));
+ const ap=allPend(sub),{bs:brands,c:bc,more:bmore}=fBrands(all);
  const catCol=key.startsWith('cat:')?tplOf(sub).find(c=>c.k===key.slice(4)):null;
  return pcProto()+pcGnb({sub,mid})+`<div class="wrap">
  <div class="pcrumb"><button data-a="mega:${dom}">${dom}</button><span aria-hidden="true">›</span><button data-a="mega:${dom}">${mid}</button><span aria-hidden="true">›</span><b>${sub}</b></div>
@@ -1988,7 +1988,7 @@ const pcList=sub=>{const all=allIn(sub),key=lkey(sub),items=sortItems(filt(all),
   ${soldTog(soldN(all))}
   ${ap?'':`<button class="ck" data-a="fgood" aria-pressed="${S.f.good}"><span class="box ${S.f.good?'on':''}">${S.f.good?ic('check',14,'#fff',3):''}</span>‘대체로 만족’만</button>`}
   <div class="sh2">가격 범위</div>${rangeUI(all)}
-  <div class="sh2">브랜드</div>${brands.map(b=>{const on=S.f.brands.includes(b);return `<button class="ck" data-a="fbrand:${b}" aria-pressed="${on}"><span class="box ${on?'on':''}">${on?ic('check',14,'#fff',3):''}</span>${b} <span class="num" style="color:var(--tiny)">${all.filter(x=>x.brand===b).length}</span></button>`}).join('')}
+  <div class="sh2">브랜드</div>${brands.map(b=>{const on=S.f.brands.includes(b);return `<button class="ck" data-a="fbrand:${b}" aria-pressed="${on}"><span class="box ${on?'on':''}">${on?ic('check',14,'#fff',3):''}</span>${b} <span class="num" style="color:var(--tiny)">${bc[b]}</span></button>`}).join('')}${bmore?`<button class="more" data-a="fball">브랜드 ${nf(bmore)}개 더 보기 ${ic('chev',14,'var(--brand)',2.2)}</button>`:''}
   ${filtN()?`<button class="more" data-a="freset" style="margin-top:10px">필터 풀기</button>`:''}
  </aside>
  <main style="min-width:0">
@@ -2597,13 +2597,13 @@ const listSheet=sub=>{if(S.sheet==='sort')return `<div class="pad"><div class="t
   <div class="t-cap" style="margin-top:10px">지금은 ‘무엇이 가장 중요하세요?’에서 고른 기준 순이에요.</div>`:''}</div>`;
  const all=fAll(),{bs,c,more}=fBrands(all),isAll=S.screen==='all',sn=soldN(all);
  return `<div class="pad"><div class="t-h">필터</div>
-  ${sn?`<button class="srow" data-a="soldtog" role="switch" aria-checked="${!S.showSold}"><span>품절 제품 숨기기 <span class="num" style="color:var(--sub)">${nf(sn)}</span></span><span class="sw ${S.showSold?'':'on'}"><i></i></span></button>`:''}
+  ${sn?`<button class="srow" data-a="soldtog" role="switch" aria-checked="${!S.showSold}"><span>품절 <span class="num">${nf(sn)}</span>개 숨기기</span><span class="sw ${S.showSold?'':'on'}"><i></i></span></button>`:''}
   ${isAll?'':`<button class="srow" data-a="fgood"><span>‘대체로 만족’만 보기</span><span class="sw ${S.f.good?'on':''}"><i></i></span></button>`}
   <div class="sh2">가격 범위</div>${rangeUI(all)}
   <div class="sh2">브랜드</div><div class="fchips">${bs.map(b=>`<button class="chip ${S.f.brands.includes(b)?'on':''}" data-a="fbrand:${b}">${b}${isAll?` <span class="num" style="opacity:.6">${c[b]}</span>`:''}</button>`).join('')}</div>
   ${more?`<button class="more" data-a="fball">브랜드 ${nf(more)}개 더 보기 ${ic('chev',14,'var(--brand)',2.2)}</button>`:''}
   <div style="display:flex;gap:8px;margin-top:20px"><button class="tbtn" style="flex:0 0 auto" data-a="freset">초기화</button>
-   <button class="main" style="height:48px" data-a="close">${filt(all).length}개 제품 보기</button></div></div>`};
+   <button class="main" style="height:48px" data-a="close">${nf(filt(all).length)}개 제품 보기</button></div></div>`};
 /* ── 후기 카테고리 칩 줄: 화살표 · 누른 칩 표시 · 스크롤 따라가기 ── */
 /* 가로로 넘기는 칩 줄은 모두 같은 틀(.cwrap > .carr · .crow · .carr)을 씀 */
 function arrowsFor(r){const w=r.closest('.cwrap');if(!w)return;
@@ -2887,7 +2887,7 @@ const bSheet=()=>S.sheet==='bsort'?`<div class="pad"><div class="t-h">정렬</di
  :`<div class="pad"><div class="t-h">필터</div>
   <button class="srow" data-a="bgood"><span>‘대체로 만족’만 보기</span><span class="sw ${S.bf.good?'on':''}"><i></i></span></button>
   ${bRange()?`<div class="sh2">가격 범위</div>${bRange()}`:''}
-  <div style="display:flex;gap:8px;margin-top:20px"><button class="tbtn" style="flex:0 0 auto" data-a="bfreset">초기화</button><button class="main" style="height:48px" data-a="close">${bShown().length}개 제품 보기</button></div></div>`;
+  <div style="display:flex;gap:8px;margin-top:20px"><button class="tbtn" style="flex:0 0 auto" data-a="bfreset">초기화</button><button class="main" style="height:48px" data-a="close">${nf(bShown().length)}개 제품 보기</button></div></div>`;
 const brandTop=t=>`<div class="top"><button class="ib" data-a="brandback" aria-label="뒤로">${ic('back',22,'var(--ink)')}</button>
  <div style="flex:1;font-size:17px;font-weight:700;letter-spacing:-.02em">${t}</div>
  <button class="ib" data-a="home" aria-label="홈으로">${ic('home',22,'var(--ink)')}</button></div>`;
@@ -3638,7 +3638,7 @@ function draw(){if(S.toast&&toastAt!==S.screen+'|'+S.pid){S.toast=null;clearTime
  const sc=document.getElementById('scr');if(sc)sc.scrollTop=S.keepTop?top:(S.resetTop?0:top);S.keepTop=0;S.resetTop=0;bindChips();bindCats();focusQ();goAfterDraw();navSync();ttArm()}
 
 const goAll=sc=>{S.prev=null;S.cq='';S.screen='all';S.ascope=sc;S.agrp=null;S.f={good:false,pmin:null,pmax:null,brands:[]};S.fbAll=false;S.sheet=null;S.mega=null;S.crowXs={};S.resetTop=1;draw()};
-const goList=sub=>{S.prev=null;S.cq='';S.screen='list';S.lsub=sub;S.lsort='default';S.f={good:false,pmin:null,pmax:null,brands:[]};S.sheet=null;S.mega=null;S.crowXs={};S.resetTop=1;draw()};
+const goList=sub=>{S.prev=null;S.cq='';S.screen='list';S.lsub=sub;S.lsort='default';S.f={good:false,pmin:null,pmax:null,brands:[]};S.fbAll=false;S.sheet=null;S.mega=null;S.crowXs={};S.resetTop=1;draw()};
 // 모바일 홈: 맨 위에서 아래로 당기면 새로고침 (안쪽 칸이 스크롤돼 브라우저의 당겨서 새로고침이 듣지 않음) — 로고 · 홈 탭을 다시 누른 것과 같은 동작
 let ptrY=null;
 document.addEventListener('touchstart',e=>{const sc=document.getElementById('scr');ptrY=S.view==='mo'&&S.screen==='home'&&!S.sheet&&sc&&sc.scrollTop<=0&&e.target.closest('#scr')?e.touches[0].clientY:null},{passive:true});
