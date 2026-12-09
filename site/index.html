@@ -1007,7 +1007,8 @@ const I={
  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
  chev:'<path d="M9 6l6 6-6 6"/>', ext:'<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/>',
  star:'<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z"/>',
- cmpi:'<rect x="3.5" y="5" width="7.5" height="14" rx="1.5"/><rect x="13" y="5" width="7.5" height="14" rx="1.5"/>',
+ cmpi:'<path d="M12 4v16M8.5 20h7M5 7h14M5 7l-2.6 6.5h5.2zM19 7l-2.6 6.5h5.2z"/><path d="M2.4 13.5a2.6 2.6 0 005.2 0M16.4 13.5a2.6 2.6 0 005.2 0"/>',   // 저울 — 비교함(2026-12-09 대표)
+ menu:'<path d="M4 6.5h16M4 12h16M4 17.5h16"/>',   // 줄 셋 — 카테고리(쇼핑 앱에서 흔히 쓰는 모양)
  home:'<path d="M4 10.5L12 4l8 6.5V19a1 1 0 01-1 1h-4.5v-5.5h-5V20H5a1 1 0 01-1-1z"/>',
  moa:'<circle cx="8.5" cy="8" r="3"/><circle cx="16" cy="9" r="2.5"/><path d="M3 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><path d="M14.5 14.2c.5-.1 1-.2 1.5-.2 2.3 0 4.2 1.6 4.8 4.4"/>',
  grid:'<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
@@ -1967,7 +1968,7 @@ const tabBar=(sub,act=1)=>{const key=typeof act==='number'?['home','cats','cmp',
    <span style="font-size:14px;font-weight:700;margin-left:4px;white-space:nowrap">${sub} 비교함 <span class="num">${cn}</span></span></div>
   <button class="cgo" data-a="${cn<2?'say:같은 '+sub+' 하나를 더 담으면 비교할 수 있어요':'compare:'+sub}" ${cn<2?'aria-disabled="true"':''}>${cn<2?'하나 더 담아 주세요':'비교하기'}</button></div>`:'';
  const tcn=Object.keys(S.cmp).length;
- const tabs=[['home','home','홈','home'],['cats','grid','카테고리','cats:'],['cmp','cmpi','비교함','compare:'+(sub||'')],...(S.moaOn?[['moa','moa','모아 사기','moa']]:[]),['fav','heart','찜','favs']];
+ const tabs=[['home','home','홈','home'],['cats','menu','카테고리','cats:'],['cmp','cmpi','비교함','compare:'+(sub||'')],...(S.moaOn?[['moa','moa','모아 사기','moa']]:[]),['fav','heart','찜','favs']];
  return cf+`<nav class="tabs">${tabs.map(([k,i,t,a])=>`<button class="tab ${k===key?'on':''}" ${a&&(k!==key||k==='home')?`data-a="${a}"`:''} ${k===key?'aria-current="page"':''}>${ic(i,22,k===key?'var(--brand)':'var(--meta)')}<span>${t}${k==='cmp'&&tcn?` ${tcn}`:k==='fav'&&fn?` ${fn}`:''}</span></button>`).join('')}</nav>`};
 
 /* PC 목록 */
@@ -2255,7 +2256,7 @@ const heroPair=()=>{const p=heroPick();if(!p)return '';
 const heroStats=st=>{const xs=ALL();return [['브랜드',new Set(xs.map(x=>x.brand)).size,'곳'],['제품',xs.length,'개'],['읽은 후기',st.found,'건']]
  .map(([t,v,u])=>`<span style="white-space:nowrap">${t} <b style="color:var(--ink)">${nf(v)}${u}</b></span>`).join('<i class="vb" aria-hidden="true"></i>')};
 const heroText=st=>`<h1 class="t-title" style="font-size:26px">별점은 거의 같은데,<br>후기는 달랐어요</h1>
- <div class="t-sub num" style="margin-top:8px">리뷰가 <b style="color:var(--ink)">200건</b> 이상 쌓인 제품만 후기지수를 매겨요.<br>네이버 브랜드스토어 후기를 하나하나 모두 읽어요.</div>
+ <div class="t-sub num" style="margin-top:8px">네이버 후기를 모두 읽고 숫자 하나로 보여드려요.</div>
  <div class="t-sub num hstat">${heroStats(st)}</div>
  <button class="more" data-a="sheet:method">후기지수는 어떻게 만드나요 ${ic('chev',14,'var(--brand)',2.2)}</button>`;
 const domSeg=dom=>`<div class="dseg" role="tablist">${Object.keys(TAX).map(d=>`<button role="tab" aria-selected="${d===dom}" class="${d===dom?'on':''}" data-a="hdom:${d}">${d}</button>`).join('')}</div>`;
@@ -2293,12 +2294,6 @@ const rankBlock=(sub,n)=>{const xs=sortItems(allIn(sub),'n').filter(x=>labOf(x)=
   <div class="t-cap num" style="margin-top:3px;display:flex;align-items:baseline;gap:6px;white-space:nowrap"><span class="hidx" style="font-size:19px" aria-label="후기지수 ${idxR(rateX(x))}">${idxR(rateX(x))}</span><span>후기지수<i class="vb" aria-hidden="true"></i>모은 후기 ${nf(x.n)}건</span></div></div>
   <div style="text-align:right;flex-shrink:0"><div class="num" style="font-weight:700">${won(x.price)}</div>${x.vol?`<div class="t-cap num">${unitPrice(x)}</div>`:''}</div></button>`).join('')}
  <button class="more" data-a="list:${sub}">${sub} ${nf(subCount(sub))}종 전체 보기 ${ic('chev',14,'var(--brand)',2.2)}</button>`};
-// ③ 후기로 만든 구매 가이드 — 모든 제품의 진짜 후기에서 가장 많이 나온 이야기
-const guideBlock=sub=>{const xs=allIn(sub),rows=tplOf(sub).map(c=>({c,m:xs.reduce((a,x)=>a+(x.cs[c.k]?x.cs[c.k][0]:0),0)})).sort((a,b)=>b.m-a.m).slice(0,3);
- return `${rows.map((r,i)=>`<button class="gdrow" data-a="theme:${sub}:${r.c.k}"><span class="sn num">${i+1}</span>
-  <div style="flex:1;min-width:0;text-align:left"><div style="font-size:15px;font-weight:700;letter-spacing:-.02em;display:flex;align-items:center;gap:4px">${r.c.time?ic('clock',14,'var(--sub)',2.2):''}${r.c.name}</div>
-  <div class="t-cap num">후기 ${nf(r.m)}건에서 이야기했어요${r.c.time?' · 한 달 써 본 후기만 셌어요':''}</div></div>
-  <span class="t-cap" style="color:var(--brand);font-weight:700;display:flex;align-items:center;gap:2px;flex-shrink:0">이 기준으로 보기${ic('chev',13,'var(--brand)',2.2)}</span></button>`).join('')}`};
 // ④ 고민별 카드 — 그 기준에서 지금 맨 앞인 제품을 미리 보여줌
 const themeCards=dom=>`<div class="tcards">${wOrder(THEMES[dom],t=>1+((interest().subs[t[1]]||0)>0?2:0),'theme').map(([t,sub,k])=>[t,sub,k,sortItems(allIn(sub),'cat:'+k).find(x=>okK(x,k))]).filter((r,_,a)=>r[3]||a.filter(q=>q[3]).length<2).map(([t,sub,k,top])=>{
  return `<button class="tcard" data-a="theme:${sub}:${k}"><div style="font-size:15px;font-weight:700;letter-spacing:-.02em">${t}</div>
@@ -2386,8 +2381,6 @@ const homeBody=()=>{const h=homeParts(),sub=rankSub(),first=!h.favs.length&&!h.r
  ${homeMoa(false)}
  <section class="hsec"><div class="pad"><div class="t-h">고민별로 찾아보기</div>
   <div style="margin-top:12px">${themeCards(h.dom)}</div>${h.I.has?'':`<div class="why2">${whyLine(h.I)}</div>`}</div></section>
- <section class="hsec"><div class="pad"><div class="t-h">${sub} 살 때 사람들이 가장 많이 말한 것</div>
-  <div style="margin-top:8px">${guideBlock(sub)}</div></div></section>
  ${pr.length?`<section class="hsec"><div class="pad"><div class="t-h">나란히 보면 달라요</div><div class="t-sub" style="margin-top:2px">같은 결과여도 들여다보면 다른 곳이 있어요.</div></div>
   <div class="hs pcs">${pr.map(pairCard).join('')}</div></section>`:''}`}
  ${h.recent.length?`<section class="hsec"><div class="pad t-h">최근 본 제품</div><div class="hs">${h.recent.map(x=>miniCard(x)).join('')}</div></section>`:''}
@@ -2415,12 +2408,8 @@ const pcHome=()=>{const h=homeParts(),sub=rankSub(),first=!h.favs.length&&!h.rec
    <div style="margin-top:12px">${rankTabs(sub)}</div>
   <div class="rgrid">${rankBlock(sub,6).replace(/<button class="more"/,'</div><button class="more"').replace(/^/,'<div class="rcols">')}</div></section>
  ${homeMoa(true)}
- <div class="hgrid">
-  <section><div class="t-h">${sub} 살 때 사람들이 가장 많이 말한 것</div>
-   <div style="margin-top:8px">${guideBlock(sub)}</div></section>
-  ${S.real&&!pr.length?'':`<section><div class="t-h">나란히 보면 달라요</div><div class="t-sub" style="margin-top:2px">같은 결과여도 들여다보면 다른 곳이 있어요.</div>
-   <div style="display:grid;gap:14px;margin-top:14px">${pr.map(pairCard).join('')||'<div class="t-sub">지금은 없어요</div>'}</div></section>`}
- </div>`}
+  ${S.real&&!pr.length?'':`<div class="hgrid"><section><div class="t-h">나란히 보면 달라요</div><div class="t-sub" style="margin-top:2px">같은 결과여도 들여다보면 다른 곳이 있어요.</div>
+   <div style="display:grid;gap:14px;margin-top:14px">${pr.map(pairCard).join('')||'<div class="t-sub">지금은 없어요</div>'}</div></section></div>`}`}
  ${!pdom(h.dom)&&h.newly.length?`<section style="margin-top:44px"><div class="t-h">새로 모은 제품</div><div class="t-sub" style="margin-top:2px">이번 주에 진짜 후기를 모아 올린 제품이에요.</div>
   <div class="hs">${h.newly.map(x=>miniCard(x,`${x.sub}<i class="vb" aria-hidden="true"></i>모은 후기 ${nf(x.n)}건`)).join('')}</div></section>`:''}
  ${homeAsk()}${siteFoot()}</div>`};
