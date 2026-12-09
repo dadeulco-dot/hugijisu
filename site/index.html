@@ -1607,8 +1607,8 @@ const howBlock=p=>{const L=LAB(p),r=rateOf(p),max=Math.max(...p.exclWhy.map(x=>x
  </section>`};
 
 const siblings=p=>{const items=sortItems(allIn(p.sub).filter(x=>x.id!==p.id),'default').slice(0,6).map(x=>({...x,L:labOf(x)}));
- return `<section style="padding-top:22px"><div class="pad" style="display:flex;justify-content:space-between;align-items:baseline">
- <div class="t-h">같은 ${p.sub} 더 보기</div><button class="t-sub" data-a="list:${p.sub}" style="min-height:36px">${nf(subCount(p.sub))}종 전체</button></div>
+ return `<section style="padding-top:22px"><button class="pad" data-a="list:${p.sub}" style="display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;text-align:left">
+ <span class="t-h">같은 ${p.sub} 더 보기</span><span class="num" style="display:flex;align-items:center;gap:2px;font-size:14px;font-weight:700;color:var(--brand);white-space:nowrap">${nf(subCount(p.sub))}종 전체${ic('chev',15,'var(--brand)',2.2)}</span></button>
  <div class="hs">${items.map(x=>`<button class="mini" data-a="${x.full?'pick:'+x.id:'say:프로토타입에서는 샘플 '+P.length+'개만 상세가 있어요'}">
   ${thumb(x,136,104,'th')}<div class="t-cap" style="margin-top:8px;color:var(--sub)">${x.brand}</div><div class="nm">${x.name}</div>
   <div style="display:flex;align-items:center;gap:5px;margin-top:4px;font-size:12px;color:var(--ink2)"><span class="dot" style="background:${LDOT(x.L)}"></span>${x.L}</div>
@@ -1666,7 +1666,7 @@ const pcPend=p=>pcProto()+pcGnb(p)+`<div class="wrap">
  <div class="pmain">${pcLeftPend(p)}
   <main class="pright"><div class="pnote" style="margin-top:0"><div class="t-h">${few(p)?'이 제품은 후기가 아직 적어요':'이 제품 후기를 분석하고 있어요'}</div>
    <div class="t-sub" style="margin-top:4px">${few(p)?'리뷰가 200건 모이면 좋다 · 아쉽다는 이야기를 나눠 보여드려요.':'분석이 끝나면 좋다 · 아쉽다는 이야기를 나눠 보여드려요.'}</div></div>
-   ${siblings(p).replace('<div class="pad" style="display:flex','<div style="display:flex')}
+   ${siblings(p).replace('<button class="pad" data-a','<button data-a')}
    ${pendFoot(p)}</main></div></div>`+pcTray(p);
 const pendHome=(dom,pc)=>{const od=pendOrder(dom),xs=ALL().filter(x=>midOf(x.sub).dom===dom).sort((a,b)=>b.nv.c-a.nv.c).slice(0,8),pad=pc?'':'pad';
  return `<section class="${pc?'':'hsec'}" style="${pc?'margin-top:44px':''}"><div class="${pad}">
@@ -2265,7 +2265,7 @@ const midSub=(dom,m)=>S.real?TAX[dom].find(([k])=>k===m)[1].find(hasSub):MID2SUB
 const midTiles=dom=>`<div class="mids">${TAX[dom].map(([m])=>`<button class="mid" data-a="${midSub(dom,m)?'list:'+midSub(dom,m):'say:'+noSub(m)}">${brkName(m)}</button>`).join('')}</div>`;
 const noSub=s=>S.real?`아직 ${s} 제품을 준비하고 있어요`:`샘플에는 ${s} 제품이 아직 없어요`;
 const newsBox=(favs,news)=>favs.length?`<div class="newsb"><div style="display:flex;justify-content:space-between;align-items:baseline"><div style="font-size:15px;font-weight:700">찜한 제품 소식</div>
- <button class="t-sub" data-a="favs" style="min-height:32px">찜 ${favs.length}개 전체</button></div>
+ <button class="num" data-a="favs" style="min-height:32px;display:flex;align-items:center;gap:2px;font-size:14px;font-weight:700;color:var(--brand)">찜 ${favs.length}개 전체${ic('chev',15,'var(--brand)',2.2)}</button></div>
  ${news.length?news.map(x=>`<button class="nrow" data-a="open:${x.id}">${thumb(x,40,40)}<div style="min-width:0;flex:1;text-align:left"><div class="t-cap" style="color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${x.brand} ${x.name}</div>
   <div style="font-size:14px;font-weight:600;letter-spacing:-.02em">${NEWS[x.id]}</div></div>${ic('chev',16,'var(--meta)',2)}</button>`).join('')
  :`<div class="t-sub" style="padding:6px 0 2px">찜한 제품에 새 소식은 아직 없어요. 달라지는 게 있으면 여기에 알려드릴게요.</div>`}</div>`:'';
