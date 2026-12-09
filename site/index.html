@@ -13,7 +13,7 @@
 :root{
  --ink:#1B1B1D; --ink2:#3A3A3D; --sub:#5F5F65; --meta:#6E6E75; --tiny:#737379; --faint:#C9C9CF;
  --surface:#FFFFFF; --surface2:#F4F5F7; --line:#E8EAED; --line2:#F0F1F3;
- --brand:#0A5F49; --brandBg:#E6F2ED; --accent:#C2410C; --accentBg:#FDEEE6;
+ --brand:#0A5F49; --brandBg:#E6F2ED; --accent:#C2410C; --accentBg:#FDEEE6; --mid:#855A00; --midHi:#E8A800; --midBg:#FFF4D1;
  --good:#0A5F49; --bad:#9A9AA0; --badBg:#EFF0F2; --star:#E8A33D;
  --page:#EEF0F2; --veil:rgba(20,20,22,.42);
  --tGreen:#E7F0EC; --tSand:#F1EEE9; --tGray:#EEF0F2;
@@ -21,7 +21,7 @@
 @media (prefers-color-scheme:dark){:root{
  --ink:#F3F3F5; --ink2:#DEDEE2; --sub:#B6B6BE; --meta:#A6A6AE; --tiny:#9C9CA4; --faint:#4A4A52;
  --surface:#18181B; --surface2:#232327; --line:#2E2E33; --line2:#29292E;
- --brand:#4CC39F; --brandBg:#16362D; --accent:#E8A176; --accentBg:#3A2820;
+ --brand:#4CC39F; --brandBg:#16362D; --accent:#E8A176; --accentBg:#3A2820; --mid:#F0C552; --midHi:#E0AE2B; --midBg:#3A3014;
  --good:#4CC39F; --bad:#7C7C84; --badBg:#2A2A2F; --star:#F0B85A;
  --page:#0E0E10; --veil:rgba(0,0,0,.6);
  --tGreen:#1E2D28; --tSand:#2D2923; --tGray:#26262A;
@@ -1054,8 +1054,8 @@ const pend=x=>!!(x&&(x.st||S.launch&&PEND_DOMS.includes(x.dom||midOf(x.sub).dom)
 const few=x=>!!(x&&x.st==='few');   // 리뷰 200건 미만 — 분석하지 않고 「후기가 아직 적어요」
 const LAB=p=>pend(p)?(few(p)?'후기가 아직 적어요':'후기 분석 중'):label_of(p.evalN,rateOf(p));
 const SOFT=x=>x.evalN<100;   // 분모 30~99건: 숫자는 보여주되 ‘더 모이면 바뀔 수 있어요’
-const LCOL=l=>l==='대체로 만족'?'var(--brand)':l==='의견 갈림'?'var(--accent)':l==='대체로 불만'?'var(--ink2)':'var(--sub)';
-const LDOT=l=>l==='대체로 만족'?'var(--brand)':l==='의견 갈림'?'var(--accent)':l==='대체로 불만'?'var(--bad)':'var(--faint)';
+const LCOL=l=>l==='대체로 만족'?'var(--brand)':l==='의견 갈림'?'var(--mid)':l==='대체로 불만'?'var(--ink2)':'var(--sub)';
+const LDOT=l=>l==='대체로 만족'?'var(--brand)':l==='의견 갈림'?'var(--midHi)':l==='대체로 불만'?'var(--bad)':'var(--faint)';
 
 // 받침에 맞는 조사 — ‘세척·관리’예요 / ‘보습·유지력’이에요
 // 받침 판단 — 끝이 단위 · 숫자 · 영문이면 읽는 소리로 (‘300ml’은 리터 → 받침 없음, ‘500g’은 그램 → 받침 있음)
@@ -1533,12 +1533,12 @@ const CGRP=[['오래 써 봐야 아는 것','한 달 넘게 쓴 후기만 셌어
  ['사람마다 갈리는 것','취향이라 후기지수에는 넣지 않아요',c=>c.disp&&!c.time,'half'],['받자마자 문제','',c=>c.defect,'alc']];
 // 카테고리 점수와 등급 (2026-12-09 대표) — 다른 제품과 견준 구간(상대) 대신 **그 제품 자체의 점수**(절대)로. 점수 = 그 이야기를 한 후기 중 좋다는 후기의 비율(0~100).
 // 등급은 후기지수와 같은 선(85 · 65)이라 한 번만 배우면 됨: 좋음 · 갈림 · 아쉬움. 취향 항목은 점수만(좋고 나쁨이 아님)
-const CSTATE=[['좋음','okc','var(--brand)','var(--brandBg)'],['갈림','half','var(--accent)','var(--accentBg)'],['아쉬움','alc','var(--ink2)','var(--badBg)']];
+const CSTATE=[['좋음','okc','var(--brand)','var(--brandBg)'],['갈림','half','var(--mid)','var(--midBg)'],['아쉬움','alc','var(--ink2)','var(--badBg)']];
 const cstate=v=>CSTATE[v>=85?0:v>=65?1:2];
 const catRow=(p,c)=>{const st=statOf(p,c),o=!!(S.copen||{})[c.k],small=st.m<10,sc=small||c.defect?null:scr(st.g,st.m),cst=sc===null||c.disp?null:cstate(sc);
  const pts=c.pts.map(x=>[x[0],x[1],cnt(c,x)]).filter(x=>x[2]>0);
  const right=c.defect?`<span class="t-sub num">${st.b}건</span>`:small?`<span class="t-cap num">아직 적어요</span>`
-  :`<span class="crbar" aria-hidden="true"><i style="width:${sc}%;background:${cst?cst[2]:'var(--meta)'}"></i></span><span class="crp num">${sc}<small>점</small></span>`;
+  :`<span class="crbar" aria-hidden="true"><i style="width:${sc}%;background:${cst?cst[2].replace('--mid','--midHi'):'var(--meta)'}"></i></span><span class="crp num">${sc}<small>점</small></span>`;
  return `<div class="catr ${o?'on':''}" id="c-${c.k}"><button class="crh" data-a="copen:${c.k}" aria-expanded="${o}" aria-label="${c.name}${c.defect?` ${st.b}건`:small?' 아직 적어요':` ${sc}점`}${cst?' · '+cst[0]:''}">
   <span class="crn">${c.time&&S.dv!=='b'?ic('clock',15,'var(--sub)',2):''}${c.name}</span>${right}<span class="crt"${cst?` style="color:${cst[2]};background:${cst[3]};font-weight:700"`:''}>${cst?cst[0]:''}</span>${ic('chev',16,'var(--meta)',2.2)}</button>
   ${o?`<div class="crb"><div class="t-cap num">${st.bn} ${nf(st.base)}건 중 ${nf(st.m)}건이 이 이야기를 했어요${small||c.defect?'':` · 좋다 ${nf(st.g)}건 · 아쉽다 ${nf(st.b)}건`}</div>
@@ -1861,7 +1861,7 @@ function sortItems(items,key){const L=items.slice();const thin=(a,b)=>isThin(a)-
   return L.sort((a,b)=>pd(a,b)||(pend(a)?pf(a,b):0)||thin(a,b)||ok(b)-ok(a)||(ok(a)?shareK(b,k)-shareK(a,k):(b.cs[k]?b.cs[k][0]:0)-(a.cs[k]?a.cs[k][0]:0))||b.n-a.n)}
  return L.sort((a,b)=>pd(a,b)||(pend(a)?pf(a,b):thin(a,b)||f(a,b)))}
 const LIC=l=>l==='대체로 만족'?'okc':l==='의견 갈림'?'half':l==='대체로 불만'?'alc':'clock';
-const LBG=l=>l==='대체로 만족'?'var(--brandBg)':l==='의견 갈림'?'var(--accentBg)':'var(--badBg)';
+const LBG=l=>l==='대체로 만족'?'var(--brandBg)':l==='의견 갈림'?'var(--midBg)':'var(--badBg)';
 const lbadge=(L,big)=>`<span class="lbadge ${big?'big':''}" style="color:${LCOL(L)};background:${LBG(L)}">${ic(LIC(L),big?18:15,'currentColor',2.2)}${L}</span>`;
 const lring=(v,L,sz,inner)=>{const r=sz/2-3,C=2*Math.PI*r,w=sz>60?6:4;return `<span class="lring" style="width:${sz}px;height:${sz}px"><svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" aria-hidden="true"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="var(--line)" stroke-width="${w}"/><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${LDOT(L)}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${(C*v/100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${sz/2} ${sz/2})"/></svg>${inner||`<b class="num" style="font-size:${Math.round(sz*.34)}px">${v}</b>`}</span>`};
 const lringI=(v,L,sz)=>lring(v,L,sz,`<span style="position:relative;display:flex;color:${LCOL(L)}">${ic(LIC(L),Math.round(sz*.46),'currentColor',2.2)}</span>`);   // 시안 D: 링 가운데에 라벨 아이콘
