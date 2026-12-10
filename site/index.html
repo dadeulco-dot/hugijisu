@@ -1735,7 +1735,7 @@ const hwkSec=(t,body)=>`<div class="hwk"><div class="hwkt">${t}</div>${body}</di
 const hwkLi=xs=>xs.map(x=>`<div class="hwkl t-body">${x}</div>`).join('');
 const mergeEx=()=>`<div class="hwkx"><div class="t-sub">예: 자동 회전 팬의 후기 속 말</div>
    <div class="mrg" style="margin-top:8px"><span>“뒤집지 않아도 돼요”</span><span>“저어 주지 않아도 돼요”</span><span>“돌려 두고 다른 일을 해요”</span></div>
-   <div class="mrgto">${ic('up',18,'var(--brand)',2)}<span>뒤집거나 젓지 않아도 돼요</span><b class="num">429건</b></div></div>`;   // 실제 프라이팬 후기의 묶음(틀 10f V+1) — 숫자는 예시 제품 하나의 건수
+   <div class="mrgto">${ic('up',18,'var(--brand)',2)}<span>뒤집거나 젓지 않아도 돼요</span><b class="num">429건</b></div></div>`;   // 실제 프라이팬 후기의 묶음(틀 10f V+1) — 숫자는 예시 제품 하나의 건수. 뷰티 분석이 끝나면 더 좋은 예시로 바꿈(12-10 대표)
 const methodSheet=()=>`<div class="pad"><div class="t-h">후기지수는 이렇게 만들어요</div>
  ${hwkSec('어떤 제품을 보나요',hwkLi(['네이버 브랜드스토어에서 파는 제품만 봐요. 브랜드가 직접 파는 곳이라, 산 사람이 쓴 후기만 있어요.',
   '리뷰가 200건 이상 쌓인 제품만 후기지수를 매겨요. 몇 사람 의견에 숫자가 크게 흔들리지 않게요.',
@@ -1745,11 +1745,11 @@ const methodSheet=()=>`<div class="pad"><div class="t-h">후기지수는 이렇�
   '<span style="white-space:nowrap">배송·가격·응대</span> 이야기는 제품 이야기가 아니라서 따로 모아 보여 드리고, 후기지수에는 넣지 않아요.',
   '별점은 보지 않아요. 별점 5점에 ‘한 달 만에 코팅이 벗겨졌어요’ 같은 글이 흔해서, 글만 봐요.']))}
  ${hwkSec('이야기는 이렇게 한 줄로 모아요',`<div class="t-body" style="text-wrap:balance">말은 달라도 뜻이 같은 후기를 한 줄로 묶고, 그 이야기를 한 후기가 몇 건인지 세요.</div>${mergeEx()}
-  ${hwkLi(['같은 종류 제품의 후기 수천 건을 먼저 읽고, 자주 나오는 이야기부터 찾아요.',
-   '한 줄 문구는 지어내지 않아요. 후기에 가장 많이 나온 표현에서 골라요.',
-   '후기 200건 중 1건보다 드문 이야기는 문구로 만들지 않아요. 몇 사람의 말이 모두의 이야기처럼 보이지 않게요.',
-   '트러블이나 녹처럼 안전과 이어진 이야기는 드물어도 따로 세요.',
-   '후기 글은 그대로 옮기지 않아요. 쓴 분의 글이라서요. 전체 글은 브랜드스토어에서 볼 수 있어요.'])}`)}
+  ${hwkLi(['후기 수천 건을 먼저 읽고, 자주 나오는 이야기부터 찾아요.',
+   '한 줄 문구는 후기에서 많이 나온 표현을 바탕으로 정해요.',
+   '몇 개 없는 후기는 문구로 만들지 않아요. 몇 사람의 말이 모두의 이야기처럼 보이지 않게요.',
+   '트러블이나 녹처럼 안전과 이어진 이야기는 몇 개 없어도 따로 세요.',
+   '후기 글은 그대로 옮기지 않아요. 원본은 브랜드스토어에서 볼 수 있어요.'])}`)}
  ${hwkSec('숫자는 이렇게 나와요',`<div class="t-body">후기지수는 <b>제품 이야기를 한 후기 중 문제를 말하지 않은 후기의 비율</b>이에요.</div>
   <div class="hwkx"><div class="t-sub">예: 제품 이야기를 한 후기가 100건이고, 그중 10건이 아쉬운 점을 말했다면</div>
    <div class="fbar" role="img" aria-label="문제를 말하지 않은 후기 90건, 문제를 말한 후기 10건"><i class="fn" style="width:90%"></i><i class="fx" style="width:10%"></i></div>
@@ -2489,7 +2489,7 @@ const aboutBody=()=>{const fp=allIn('프라이팬').filter(x=>x.real&&!isThin(x)
  <section class="abt-sec"><h2 class="abt-h2">수천 개의 리뷰를 몇 줄로</h2>
   <p class="t-body abt-p">리뷰는 사람마다 말이 달라요. 뜻이 같은 말을 한 줄로 묶고, 그 이야기를 한 후기가 몇 건인지 세어 보여드려요.</p>
   ${mergeEx()}
-  <p class="t-body abt-p">문구는 후기에 가장 많이 나온 표현에서 골라요. 드문 이야기는 문구로 만들지 않고, 숫자를 함께 적어 몇 사람의 이야기인지 알 수 있게 해요.</p></section>
+  <p class="t-body abt-p">문구는 후기에서 많이 나온 표현을 바탕으로 정해요. 몇 개 없는 후기는 문구로 만들지 않고, 숫자를 함께 적어 몇 사람의 이야기인지 알 수 있게 해요.</p></section>
 
  <section class="abt-sec"><h2 class="abt-h2">이렇게 써 주세요</h2>
   ${use.map(([t,d])=>`<div class="abt-li"><div class="abt-lt">${t}</div><div class="t-body abt-ld">${d}</div></div>`).join('')}</section>
