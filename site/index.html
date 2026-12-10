@@ -972,6 +972,7 @@ button.opstile:hover{border-color:var(--ink2)}
 .bcdn{font-size:14px;font-weight:600;letter-spacing:-.02em;line-height:1.4;margin-top:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .bcdl{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:4px;font-size:12px;color:var(--sub)}
 .bcdl b{font-weight:700}
+.bcdc{flex-basis:100%;display:flex;flex-wrap:wrap;column-gap:8px}.bcdc span{white-space:nowrap}   /* 좁으면 「후기 N건」이 통째로 아래 줄로 */
 .bcdf{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:6px}
 .bcdf>.num{font-size:15px;font-weight:800;letter-spacing:-.02em}
 .phone .bcd .cbtn{padding:0 8px;height:34px}.phone .bcd .ib2{width:32px}   /* 좁은 휴대폰 두 줄 카드에서도 가격 · 찜 · 비교가 한 줄에 (360px 기준) */
@@ -1054,8 +1055,8 @@ const rateOf=p=>p.evalN?p.probN/p.evalN:0;
 // 런칭 첫 모습(2026-12-07 대표 결정): 뷰티 · 육아용품은 후기 수집 전에 제품부터 올림 → 분석 대상은 「후기 분석 중」(라벨 · 후기지수 없이 네이버 별점 · 리뷰 수만)
 const PEND_DOMS=['뷰티','육아용품'];
 const pend=x=>!!(x&&(x.st||S.launch&&PEND_DOMS.includes(x.dom||midOf(x.sub).dom)));   // 실제 제품 모드: 분석 전 제품(st)은 모두 후기지수 없음
-const few=x=>!!(x&&x.st==='few');   // 리뷰 200건 미만 — 분석하지 않고 「후기가 아직 적어요」
-const LAB=p=>pend(p)?(few(p)?'후기가 아직 적어요':'후기 분석 중'):label_of(p.evalN,rateOf(p));
+const few=x=>!!(x&&x.st==='few');   // 리뷰 200건 미만 — 분석하지 않고 「리뷰가 아직 적어요」
+const LAB=p=>pend(p)?(few(p)?'리뷰가 아직 적어요':'후기 분석 중'):label_of(p.evalN,rateOf(p));
 const SOFT=x=>x.evalN<100;   // 분모 30~99건: 숫자는 보여주되 ‘더 모이면 바뀔 수 있어요’
 const LCOL=l=>l==='대체로 만족'?'var(--brand)':l==='의견 갈림'?'var(--mid)':l==='대체로 불만'?'var(--ink2)':'var(--sub)';
 const LDOT=l=>l==='대체로 만족'?'var(--brand)':l==='의견 갈림'?'var(--midHi)':l==='대체로 불만'?'var(--bad)':'var(--faint)';
@@ -1326,7 +1327,7 @@ const MINIS=[
  {id:'m35',sub:'젖병',brand:'한울베이비',name:'PPSU 젖병 180ml',price:17500,gly:'bottle',tint:'green',n:26,evalN:24,probN:2,month:7,nv:{r:4.9,c:112},cs:{wash:[10,9],leak:[8,7],accept:[9,8],material:[5,5],use:[4,3],durab:[4,4]},pro:'뒤집어도 안 새요',con:'눈금이 잘 안 보여요'},
 ];
 /* ── 실제 제품 모드(2026-12-08 대표) — 처음 화면은 실제 주방 제품만(real-kitchen.js · 2026-12-04 네이버 수집).
-   후기지수는 실제로 분석한 프라이팬(real-frypan.js · 12-09 회차 228종 — 12-10 연결)만, 나머지는 「후기 분석 중」(리뷰 200건 이상) · 「후기가 아직 적어요」(200건 미만).
+   후기지수는 실제로 분석한 프라이팬(real-frypan.js · 12-09 회차 228종 — 12-10 연결)만, 나머지는 「후기 분석 중」(리뷰 200건 이상) · 「리뷰가 아직 적어요」(200건 미만).
    가짜 제품은 「샘플」의 설계 예시로만(주소에 ?sample · 화면 검사도 이 모드) ── */
 const P0=[...P],M0=[...MINIS],MID_GLY={'조리팬':'pan','무쇠·주물':'pan','냄비·솥':'pot'};
 let REAL=null,REALSUBS=new Set(),REALTOP=[];   // REALTOP: 리뷰가 많은 소분류 8개 — 실제 모드 검색의 바로 가기
@@ -1372,7 +1373,7 @@ const scopeItems=sc=>[...P.map(p=>itemOf(p.id)).filter(inSc(sc)),...(SCI[sc]||(S
 const scopeN=sc=>{if(!SCNT._){SCNT={_:1};ALL().forEach(x=>{const m=midOf(x.sub);SCNT[m.dom]=(SCNT[m.dom]||0)+1;SCNT[m.mid]=(SCNT[m.mid]||0)+1})}return SCNT[sc]||0};
 /* ── 소분류 단위 계산 — 목록 · 상세 · 표가 모두 이 함수들만 씁니다 ── */
 const byId=id=>P.find(p=>p.id===id);
-const pOf=id=>byId(id)||itemOf(id);   // 상세를 그릴 제품 — 실제 모드의 분석 전 제품(st)도 상세(분석 중 · 후기가 아직 적어요)를 가짐
+const pOf=id=>byId(id)||itemOf(id);   // 상세를 그릴 제품 — 실제 모드의 분석 전 제품(st)도 상세(분석 중 · 리뷰가 아직 적어요)를 가짐
 // 상세가 있는 제품과 목록용 제품을 같은 모양으로 맞춤
 const norm=p=>({...p,full:1,cs:Object.fromEntries(p.cats.filter(c=>!c.defect).map(c=>[c.k,[c.m,c.g]])),
  pro:(topPts(p,'+')[0]||{x:[0,'']}).x[1],con:(topPts(p,'-')[0]||{x:[0,'']}).x[1]});
@@ -1386,7 +1387,7 @@ const allIn=sub=>[...P.filter(p=>p.sub===sub).map(p=>itemOf(p.id)),...mBy('sub',
 const subCount=sub=>allIn(sub).length;
 const allPend=sub=>{const xs=allIn(sub);return xs.length>0&&xs.every(pend)};   // 분석이 끝난 제품이 하나도 없는 소분류 → 리뷰 많은 순이 기본
 const lkey=sub=>allPend(sub)&&!SORTS(sub).some(k=>k[0]===S.lsort)?'rv':S.lsort;
-const labOf=x=>pend(x)?(few(x)?'후기가 아직 적어요':'후기 분석 중'):label_of(x.evalN,x.evalN?x.probN/x.evalN:0);
+const labOf=x=>pend(x)?(few(x)?'리뷰가 아직 적어요':'후기 분석 중'):label_of(x.evalN,x.evalN?x.probN/x.evalN:0);
 const rateX=x=>x.evalN?x.probN/x.evalN:0;
 const tplOf=sub=>P.find(p=>p.sub===sub).cats.filter(c=>!c.defect);   // 이 소분류의 후기 카테고리 틀
 const shareK=(x,k)=>{const v=x.cs[k];return v&&v[0]?v[1]/v[0]:null};
@@ -1640,12 +1641,12 @@ const pendNote=sub=>{const dom=midOf(sub).dom;
 // 목록 갈래 머리말 — 쪽이 바뀌어도 그 쪽 첫 제품 위에 다시 붙음
 const secOf=x=>pend(x)?(few(x)?'few':'pa'):isThin(x)?'thin':'main';
 const SECH={thin:['아직 후기를 모으는 중','제품 이야기를 한 후기가 30건이 되면 후기지수를 보여드려요.'],pa:['후기를 분석하고 있어요','진짜 후기를 읽으면 후기지수를 보여드려요. 지금은 리뷰가 많은 순이에요.'],
- few:['후기가 아직 적어요','리뷰가 200건이 안 돼서 아직 후기지수를 매기지 않아요. 네이버 별점과 리뷰 수로 보여드려요.']};
+ few:['리뷰가 아직 적어요','리뷰가 200건이 안 돼서 아직 후기지수를 매기지 않아요. 네이버 별점과 리뷰 수로 보여드려요.']};
 const pageCards=(xs,card,ap)=>{let prev='main';return pgSlice(xs,1).map(x=>{const k=secOf(x),h=k!==prev&&!(k==='pa'&&ap)?`<div class="thinh pad"><div style="font-size:15px;font-weight:700">${SECH[k][0]}</div><div class="t-cap">${bySent(SECH[k][1])}</div></div>`:'';prev=k;return h+card(x)}).join('')};
 const nvTxt=x=>x.nv.c?`별점 ${x.nv.r} · 리뷰 ${nf(x.nv.c)}건`:'아직 네이버 리뷰가 없어요';
 const pendCard=p=>`<div class="pad"><div class="dcard"><div class="dcols">
   <div class="dcol"><div class="dk"><span>후기지수</span></div>
-   <div class="t-title" style="margin-top:8px;color:var(--sub);font-size:20px">${few(p)?'후기가 아직 적어요':'분석 중'}</div>
+   <div class="t-title" style="margin-top:8px;color:var(--sub);font-size:20px">${few(p)?'리뷰가 아직 적어요':'분석 중'}</div>
    <div class="t-sub" style="margin-top:6px">아직 후기지수가 없어요</div></div>
   <div class="dcol"><div class="dk" style="font-weight:600">네이버 쇼핑</div>
    ${p.nv.c?`<div style="display:flex;align-items:center;gap:4px;margin-top:8px">${ic('star',19,'var(--star)',1.2,'var(--star)')}<span class="t-title num">${p.nv.r}</span></div>
@@ -1673,7 +1674,7 @@ const pcLeftPend=p=>{const f=!!S.fav[p.id];return `<aside class="pleft">
 const pcPend=p=>pcProto()+pcGnb(p)+`<div class="wrap">
  <div class="pcrumb"><button data-a="mega:${p.dom}">${p.dom}</button><span aria-hidden="true">›</span><button data-a="mega:${p.dom}">${p.mid}</button><span aria-hidden="true">›</span><button data-a="list:${p.sub}" style="font-weight:600;color:var(--ink2);text-decoration:underline;text-underline-offset:3px">${p.sub}</button></div>
  <div class="pmain">${pcLeftPend(p)}
-  <main class="pright"><div class="pnote" style="margin-top:0"><div class="t-h">${few(p)?'이 제품은 후기가 아직 적어요':'이 제품 후기를 분석하고 있어요'}</div>
+  <main class="pright"><div class="pnote" style="margin-top:0"><div class="t-h">${few(p)?'이 제품은 리뷰가 아직 적어요':'이 제품 후기를 분석하고 있어요'}</div>
    <div class="t-sub" style="margin-top:4px">${few(p)?'리뷰가 200건 모이면 좋다 · 아쉽다는 이야기를 나눠 보여드려요.':'분석이 끝나면 좋다 · 아쉽다는 이야기를 나눠 보여드려요.'}</div></div>
    ${siblings(p).replace('<button class="pad" data-a','<button data-a')}
    ${pendFoot(p)}</main></div></div>`+pcTray(p);
@@ -1740,7 +1741,7 @@ const methodSheet=()=>`<div class="pad"><div class="t-h">후기지수는 이렇�
  ${hwkSec('어떤 제품을 보나요',hwkLi(['네이버 브랜드스토어에서 파는 제품만 봐요. 브랜드가 직접 파는 곳이라, 산 사람이 쓴 후기만 있어요.',
   '리뷰가 200건 이상 쌓인 제품만 후기지수를 매겨요. 몇 사람 의견에 숫자가 크게 흔들리지 않게요.',
   '브랜드 크기가 아니라 후기 수로 정해요. 작은 브랜드도 후기가 쌓이면 똑같이 들어와요.',
-  '후기가 200건이 안 되는 제품도 볼 수 있어요. 후기지수 대신 ‘후기가 아직 적어요’로 보여드려요.']))}
+  '리뷰가 200건이 안 되는 제품도 볼 수 있어요. 후기지수 대신 ‘리뷰가 아직 적어요’로 보여드려요.']))}
  ${hwkSec('어떤 후기를 세나요',hwkLi(['후기를 하나하나 읽고, 제품 이야기가 담긴 후기만 남겨요. 내용 없는 짧은 글, 다른 옵션 이야기, 같은 글을 여러 번 올린 것은 빼요.',
   '<span style="white-space:nowrap">배송·가격·응대</span> 이야기는 제품 이야기가 아니라서 따로 모아 보여 드리고, 후기지수에는 넣지 않아요.',
   '별점은 보지 않아요. 별점 5점에 ‘한 달 만에 코팅이 벗겨졌어요’ 같은 글이 흔해서, 글만 봐요.']))}
@@ -2042,7 +2043,7 @@ const pcList=sub=>{const all=allIn(sub),key=lkey(sub),items=sortItems(filt(all),
    갈래마다 후기지수 높은 순 10개(분석 전 갈래는 리뷰 많은 순) → 「모두 보기」는 그 갈래 전체를 쪽으로 넘겨 봄 */
 const AGRPS=[['대체로 만족','후기지수 85 이상'],['의견 갈림','후기지수 65 ~ 84'],
  ['대체로 불만','후기지수 65 미만'],['표본 부족','제품 이야기를 한 후기 30건 미만'],
- ['후기 분석 중','리뷰가 많은 순'],['후기가 아직 적어요','리뷰 200건 미만 · 리뷰가 많은 순']];
+ ['후기 분석 중','리뷰가 많은 순'],['리뷰가 아직 적어요','리뷰 200건 미만 · 리뷰가 많은 순']];
 const ATOP=10;
 const allGroups=sc=>{const k=sc+S.launch+S.showSold+JSON.stringify(S.f);return AGC[k]||(AGC[k]=allGroups0(sc))};
 const allGroups0=sc=>{const g={};filt(scopeItems(sc)).forEach(x=>{const l=labOf(x);(g[l]||(g[l]=[])).push(x)});
@@ -2070,7 +2071,7 @@ const allBody=()=>{const sc=S.ascope,dom=aDom(sc),gs=allGroups(sc),n=gs.reduce((
   ${aGrpChips(gs)}${howLink}</div>
  <div class="ltool pad" style="align-items:center"><span class="t-cap num" style="flex:1;min-width:0">${nf(n)}종${filtN()?` · 전체 ${nf(scopeItems(sc).length)}종 중`:''}</span>${soldTog(soldN(scopeItems(sc)))}
   <button class="tbtn" data-a="sheet:filter" style="flex-shrink:0;${filtN()?'color:var(--brand);border-color:var(--brand)':''}">필터${filtN()?` <b class="num">${filtN()}</b>`:''}</button></div>
- ${g?`<div class="t-cap pad" id="c-lstart" style="padding-top:14px;padding-bottom:4px;scroll-margin-top:8px">${g.l==='후기 분석 중'||g.l==='후기가 아직 적어요'?'리뷰 많은 순':g.l==='표본 부족'?'모은 후기 많은 순':'후기지수 높은 순'}</div>
+ ${g?`<div class="t-cap pad" id="c-lstart" style="padding-top:14px;padding-bottom:4px;scroll-margin-top:8px">${g.l==='후기 분석 중'||g.l==='리뷰가 아직 적어요'?'리뷰 많은 순':g.l==='표본 부족'?'모은 후기 많은 순':'후기지수 높은 순'}</div>
   ${pgSlice(g.xs,1).map(x=>lcard(x,'default',1)).join('')}${pager(g.xs.length)}`
  :gs.map(g=>`<section class="asec">${aHead(g)}${g.xs.slice(0,ATOP).map(x=>lcard(x,'default',1)).join('')}${aMore(g)}</section>`).join('')}
  <div class="foot"><div class="t-cap">별점과 리뷰 수는 네이버 쇼핑에서 그대로 옮겨 왔어요.</div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div>
@@ -2096,7 +2097,7 @@ const pcAll=()=>{const sc=S.ascope,dom=aDom(sc),gs=allGroups(sc),n=gs.reduce((a,
   ${g?`<h1 class="t-title">${sc} ${g.l} <span class="num">${nf(g.xs.length)}</span>종</h1><div class="t-sub" style="margin-top:6px">${bySent(g.c)}</div>`
   :`<h1 class="t-title">${sc} 전체 <span class="num">${nf(n)}</span>종, 후기지수로 나눠 봤어요</h1><div class="t-sub" style="margin-top:6px">${`후기지수가 높은 순으로 ${ATOP}종씩 보여드려요.`}</div>`}
   ${aGrpChips(gs,1)}<div style="display:flex;align-items:center;justify-content:space-between;gap:16px">${howLink}<span class="t-sub num">${nf(n)}종${filtN()?` · 전체 ${nf(scopeItems(sc).length)}종 중`:''}${soldNote(soldN(scopeItems(sc)))}</span></div>
-  ${g?`<div class="sortrow" id="c-lstart" style="scroll-margin-top:90px"><span class="t-sub">${g.l==='후기 분석 중'||g.l==='후기가 아직 적어요'?'리뷰 많은 순':g.l==='표본 부족'?'모은 후기 많은 순':'후기지수 높은 순'}</span></div>
+  ${g?`<div class="sortrow" id="c-lstart" style="scroll-margin-top:90px"><span class="t-sub">${g.l==='후기 분석 중'||g.l==='리뷰가 아직 적어요'?'리뷰 많은 순':g.l==='표본 부족'?'모은 후기 많은 순':'후기지수 높은 순'}</span></div>
    ${aTable(pgSlice(g.xs),10)}${pager(g.xs.length,true)}`
   :gs.map(g=>`<section class="asec pc">${aHead(g,1)}${aTable(g.xs.slice(0,ATOP),12)}${aMore(g,1)}</section>`).join('')}
   <div class="foot"><div class="t-cap">별점과 리뷰 수는 네이버 쇼핑에서 그대로 옮겨 왔어요.</div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div>
@@ -2887,10 +2888,10 @@ const bfN=()=>(S.bf.good?1:0)+(S.bf.pmin!=null||S.bf.pmax!=null?1:0);
 const bBounds=()=>{const ps=bScope().map(x=>x.price);return [Math.floor(Math.min(...ps)/PSTEP)*PSTEP,Math.ceil(Math.max(...ps)/PSTEP)*PSTEP]};
 const bRange=()=>{const [lo,hi]=bBounds();return hi>lo?rangeBox(lo,hi,S.bf.pmin??lo,S.bf.pmax??hi,'brand'):''};
 const bCmpSub=()=>(S.bsub?[S.bsub]:bSubs()).find(s=>cmpList({sub:s}).length)||null;
-// 카드 — 큰 사진 · 이름 · 라벨 · 모은 후기 · 가격 · 찜 · 비교
+// 카드 — 큰 사진 · 이름 · 후기지수 + 라벨 · 네이버 리뷰 수 · 모은 후기 수 · 가격 · 찜 · 비교 (12-10 대표: 후기 수만 보이면 리뷰 수로 오해)
 const bcard=x=>{const L=labOf(x);return `<div class="bcd"><button class="bcdm" data-a="open:${x.id}"><span class="bcdt">${thumb(x,160,160,'thumb mth')}${activeDealFor(x.id)?'<span class="mobdg">모아 사기</span>':''}</span>
  <div class="bcdn">${x.name.replace(/ (?=\S+$)/,'\u00a0')}</div>
- <div class="bcdl"><span class="dot" style="background:${LDOT(L)}"></span><b style="color:${LCOL(L)}">${L}</b><span class="num">· ${pend(x)?'리뷰 '+nf(x.nv.c):'후기 '+nf(x.n)}건</span></div></button>
+ <div class="bcdl">${isThin(x)?`<span class="dot" style="background:${LDOT(L)}"></span>`:`<span class="hidx" style="font-size:18px;color:${LCOL(L)}" aria-label="후기지수 ${idxR(rateX(x))}">${idxR(rateX(x))}</span>`}<b style="color:${LCOL(L)}">${L}</b><span class="bcdc num"><span>리뷰 ${nf(x.nv.c)}건</span>${pend(x)?'':`<span>후기 ${nf(x.n)}건</span>`}</span></div></button>
  <div class="bcdf"><span class="num">${won(x.price)}</span><span style="display:flex;gap:2px;align-items:center">${favBtn(x,20)}${cmpBtn(x)}</span></div></div>`};
 const bHead=()=>{const n=bShown().length,sub=S.bsub,more=sub&&subCount(sub)>bAll().filter(x=>x.sub===sub).length;
  return `<div class="bhd"><span class="t-sub num">${sub||'전체'} ${nf(n)}종${bfN()?` <button class="plink" data-a="bfreset">조건 풀기</button>`:''}</span>
@@ -3538,10 +3539,10 @@ function opsTodo(){const soon=DEALS.filter(dSoon).length;
 function opsProds(){const xs=ALL(),warn=opsWarns();const st=x=>isThin(x)?'표본 부족':'후기지수 있음';
  const rows=[...warn.map(itemOf),...xs.filter(x=>!warn.includes(x.id))];
  return `${opsRunWarn()}<div class="opstiles">${opsStat('등록한 제품',nf(xs.length+OPS_PENDING.length+OPS_FEW.length),'화면에 보이는 제품')}${opsStat('후기지수 있음',nf(xs.filter(x=>!isThin(x)).length),'제품 이야기 30건 이상')}
-  ${opsStat('후기 분석 중',OPS_PENDING.length,'분석을 기다리는 제품')}${opsStat('후기가 아직 적어요',OPS_FEW.length+xs.filter(isThin).length,'리뷰 200건 미만 · 표본 부족')}</div>
- ${opsSecH('후기 분석 중 · 후기가 아직 적어요','리뷰 200건 미만은 분석하지 않고 ‘후기가 아직 적어요’로 보여줘요.')}
+  ${opsStat('후기 분석 중',OPS_PENDING.length,'분석을 기다리는 제품')}${opsStat('리뷰가 아직 적어요',OPS_FEW.length+xs.filter(isThin).length,'리뷰 200건 미만 · 표본 부족')}</div>
+ ${opsSecH('후기 분석 중 · 리뷰가 아직 적어요','리뷰 200건 미만은 분석하지 않고 ‘리뷰가 아직 적어요’로 보여줘요.')}
  <div class="opsw"><table class="opst"><thead><tr><th>제품</th><th>소분류</th><th class="r">네이버 리뷰</th><th>상태</th></tr></thead><tbody>
-  ${[...OPS_PENDING.map(x=>[x,'후기 분석 중']),...OPS_FEW.map(x=>[x,'후기가 아직 적어요'])].map(([x,s])=>`<tr><td><div class="t-cap" style="color:var(--sub)">${x.brand}</div><div style="font-weight:600;white-space:nowrap">${x.name}</div></td><td>${x.sub}</td><td class="r num">${nf(x.rv)}건</td><td><span class="opsv no">${s}</span></td></tr>`).join('')}</tbody></table></div>
+  ${[...OPS_PENDING.map(x=>[x,'후기 분석 중']),...OPS_FEW.map(x=>[x,'리뷰가 아직 적어요'])].map(([x,s])=>`<tr><td><div class="t-cap" style="color:var(--sub)">${x.brand}</div><div style="font-weight:600;white-space:nowrap">${x.name}</div></td><td>${x.sub}</td><td class="r num">${nf(x.rv)}건</td><td><span class="opsv no">${s}</span></td></tr>`).join('')}</tbody></table></div>
  ${opsSecH('후기를 모은 제품','이상 신호가 있는 제품이 맨 위에 와요.',xs.length)}
  <div class="opsw"><table class="opst"><thead><tr><th>제품</th><th>후기지수</th><th class="r">네이버 리뷰</th><th class="r">모은 후기</th><th>마지막 수집</th><th>이상 신호</th><th></th></tr></thead><tbody>
   ${rows.map(x=>{const w=warn.includes(x.id)?OPS_WARN[x.id]:'',L=labOf(x);return `<tr><td>${opsProd(x)}</td><td><span class="opsl" style="color:${LCOL(L)}">${S.bv&&!(L==='표본 부족'||pend(x))?'':`<span class="dot" style="background:${LDOT(L)}"></span>`}${idxLab(x,L)}</span></td>
