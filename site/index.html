@@ -89,7 +89,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 .lgll{position:relative;padding:4px 0 4px 14px;color:var(--ink2);text-wrap:pretty}
 .lgll:before{content:"";position:absolute;left:2px;top:.95em;width:4px;height:4px;border-radius:2px;background:var(--meta)}
 .lgl-pc{margin-top:10px}
-.hwk{margin-top:22px}.hwkt{font-size:16px;font-weight:700;letter-spacing:-.02em;margin-bottom:6px}.hwkl{padding:7px 0 7px 14px;position:relative;text-wrap:balance}.hwkl:before{content:"";position:absolute;left:2px;top:.95em;width:4px;height:4px;border-radius:2px;background:var(--meta)}.hwkx{margin:10px 0 6px;padding:14px;border-radius:12px;background:var(--surface2)}.mrg{display:flex;flex-direction:column;gap:6px}.mrg span{align-self:flex-start;padding:6px 10px;border-radius:10px;background:var(--surface);border:.5px solid var(--line);font-size:14px;color:var(--ink2)}.mrgto{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:15px;font-weight:700;letter-spacing:-.02em}.mrgto b{color:var(--brand);margin-left:auto;white-space:nowrap}   /* 후기지수 만드는 법 창 */   /* 첫 화면 근거 숫자 줄 */
+.hwk{margin-top:26px}.hwkt{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;letter-spacing:-.02em;margin-bottom:6px}.hwkn{flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:11px;background:var(--brandBg);color:var(--brand);font-size:13px}.hwkd{text-wrap:balance}.hwk .hwkm{margin-top:2px}.hwkm>summary{min-height:40px}.hwkm .fold-more,.hwkm .fold-less{margin-left:0;font-size:inherit}.hwknote{margin-top:26px;padding:2px 16px 12px;border-radius:14px;background:var(--tSand)}.hwknote .hwk{margin-top:14px}.hwkl{padding:7px 0 7px 14px;position:relative;text-wrap:balance}.hwkl:before{content:"";position:absolute;left:2px;top:.95em;width:4px;height:4px;border-radius:2px;background:var(--meta)}.hwkx{margin:10px 0 6px;padding:14px;border-radius:12px;background:var(--surface2)}.mrg{display:flex;flex-direction:column;gap:6px}.mrg span{align-self:flex-start;padding:6px 10px;border-radius:10px;background:var(--surface);border:.5px solid var(--line);font-size:14px;color:var(--ink2)}.mrgto{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:15px;font-weight:700;letter-spacing:-.02em}.mrgto b{color:var(--brand);margin-left:auto;white-space:nowrap}   /* 후기지수 만드는 법 창 */   /* 첫 화면 근거 숫자 줄 */
 .pcroot .phero .hstat{font-size:15px;margin-top:14px}
 
 /* ── 화면 틀: PC 에서는 휴대폰 모양, 모바일에서는 꽉 채움 ── */
@@ -1754,39 +1754,42 @@ const simCmp=(p,pc)=>{if(pend(p)||isThin(p))return '';const xs=simPicks(p);if(!x
 
 /* 「후기지수는 어떻게 만드나요」 창 (2026-12-05 대표 요청) — 어떤 제품 → 어떤 후기 → 숫자 → 나누는 기준 → 알아 두세요(한계) 순서
    계산식 대신 「문제를 말하지 않은 후기의 비율」(= 100 − 문제를 말한 후기 비율)과 예시로 설명 */
-const hwkSec=(t,body)=>`<div class="hwk"><div class="hwkt">${t}</div>${body}</div>`;
+const hwkSec=(n,t,body,more)=>`<div class="hwk">${n?`<div class="hwkt"><span class="hwkn num">${n}</span>${t}</div>`:`<div class="hwkt">${t}</div>`}${body}${more?`<details class="fold fold-in hwkm"><summary><span class="t-body" style="font-weight:700;color:var(--brand)"><span class="fold-more">더 알아보기</span><span class="fold-less">접기</span></span>${ic('chev',16,'var(--brand)',2.2)}</summary>${hwkLi(more)}</details>`:''}</div>`;   // 12-12 가독성: 단계마다 답 한 줄만 보이고, 까닭은 「더 알아보기」 안에
 const hwkLi=xs=>xs.map(x=>`<div class="hwkl t-body">${x}</div>`).join('');
+const hwkLead=x=>`<div class="hwkd t-body">${x}</div>`;
 const mergeEx=()=>`<div class="hwkx"><div class="t-sub">예: 자동 회전 팬의 후기 속 말</div>
    <div class="mrg" style="margin-top:8px"><span>“뒤집지 않아도 돼요”</span><span>“저어 주지 않아도 돼요”</span><span>“돌려 두고 다른 일을 해요”</span></div>
    <div class="mrgto">${ic('up',18,'var(--brand)',2)}<span>뒤집거나 젓지 않아도 돼요</span><b class="num">429건</b></div></div>`;   // 실제 프라이팬 후기의 묶음(틀 10f V+1) — 숫자는 예시 제품 하나의 건수. 뷰티 분석이 끝나면 더 좋은 예시로 바꿈(12-10 대표)
 const methodSheet=()=>`<div class="pad"><div class="t-h">후기지수는 이렇게 만들어요</div>
- ${hwkSec('어떤 제품을 보나요',hwkLi(['네이버 브랜드스토어에서 파는 제품만 봐요. 브랜드가 직접 파는 곳이라, 산 사람이 쓴 후기만 있어요.',
-  '리뷰가 200건 이상 쌓인 제품만 후기지수를 매겨요. 몇 사람 의견에 숫자가 크게 흔들리지 않게요.',
-  '브랜드 크기가 아니라 후기 수로 정해요. 작은 브랜드도 후기가 쌓이면 똑같이 들어와요.',
-  '리뷰가 200건이 안 되는 제품도 볼 수 있어요. 후기지수 대신 ‘리뷰가 아직 적어요’로 보여드려요.']))}
- ${hwkSec('어떤 후기를 세나요',hwkLi(['후기를 하나하나 읽고, 제품 이야기가 담긴 후기만 남겨요. 내용 없는 짧은 글, 다른 옵션 이야기, 같은 글을 여러 번 올린 것은 빼요.',
-  '<span style="white-space:nowrap">배송·가격·응대</span> 이야기는 제품 이야기가 아니라서 따로 모아 보여 드리고, 후기지수에는 넣지 않아요.',
-  '별점은 보지 않아요. 별점 5점에 ‘한 달 만에 코팅이 벗겨졌어요’ 같은 글이 흔해서, 글만 봐요.']))}
- ${hwkSec('이야기는 이렇게 한 줄로 모아요',`<div class="t-body" style="text-wrap:balance">말은 달라도 뜻이 같은 후기를 한 줄로 묶고, 그 이야기를 한 후기가 몇 건인지 세요.</div>${mergeEx()}
-  ${hwkLi(['후기 수천 건을 먼저 읽고, 자주 나오는 이야기부터 찾아요.',
+ ${hwkSec(1,'어떤 제품을 보나요',hwkLead('네이버 브랜드스토어에서 리뷰가 200건 이상 쌓인 제품을 봐요.'),
+  ['브랜드가 직접 파는 곳이라, 산 사람이 쓴 후기만 있어요.',
+   '200건 이상으로 정한 건, 몇 사람 의견에 숫자가 크게 흔들리지 않게 하려고요.',
+   '브랜드 크기는 보지 않아요. 작은 브랜드도 리뷰가 쌓이면 똑같이 들어와요.',
+   '200건이 안 되는 제품도 볼 수 있어요. 후기지수 대신 ‘리뷰가 아직 적어요’로 보여 드려요.'])}
+ ${hwkSec(2,'어떤 후기를 세나요',hwkLead('제품 이야기가 담긴 후기만 세요. 별점은 보지 않고 글만 봐요.'),
+  ['내용 없는 짧은 글, 다른 옵션 이야기, 같은 글을 여러 번 올린 것은 빼요.',
+   '<span style="white-space:nowrap">배송·가격·응대</span> 이야기는 따로 모아 보여 드리고, 후기지수에는 넣지 않아요.',
+   '별점 5점에 ‘한 달 만에 코팅이 벗겨졌어요’ 같은 글이 흔해서, 별점 대신 글을 봐요.'])}
+ ${hwkSec(3,'이야기는 한 줄로 모아요',hwkLead('말은 달라도 뜻이 같은 후기를 한 줄로 묶고, 몇 건인지 세요.')+mergeEx(),
+  ['후기 수천 건을 먼저 읽고, 자주 나오는 이야기부터 찾아요.',
    '한 줄 문구는 후기에서 많이 나온 표현을 바탕으로 정해요.',
    '몇 개 없는 후기는 문구로 만들지 않아요. 몇 사람의 말이 모두의 이야기처럼 보이지 않게요.',
    '트러블이나 녹처럼 안전과 이어진 이야기는 몇 개 없어도 따로 세요.',
-   '후기 글은 그대로 옮기지 않아요. 원본은 브랜드스토어에서 볼 수 있어요.'])}`)}
- ${hwkSec('숫자는 이렇게 나와요',`<div class="t-body">후기지수는 <b>제품 이야기를 한 후기 중 문제를 말하지 않은 후기의 비율</b>이에요.</div>
+   '후기 글은 그대로 옮기지 않아요. 원본은 브랜드스토어에서 볼 수 있어요.'])}
+ ${hwkSec(4,'숫자는 이렇게 나와요',hwkLead('제품 이야기를 한 후기 중 <b>문제를 말하지 않은 후기의 비율</b>이에요.')+`
   <div class="hwkx"><div class="t-sub">예: 제품 이야기를 한 후기가 100건이고, 그중 10건이 아쉬운 점을 말했다면</div>
    <div class="fbar" role="img" aria-label="문제를 말하지 않은 후기 90건, 문제를 말한 후기 10건"><i class="fn" style="width:90%"></i><i class="fx" style="width:10%"></i></div>
-   <div class="t-body" style="margin-top:8px">후기지수는 <span class="hidx" style="font-size:22px">90</span>이에요.</div></div>
-  ${hwkLi(['좋은 점과 아쉬운 점을 같이 말한 후기도 ‘문제를 말한 후기’로 세요. 숫자가 좋게 나오는 쪽으로 세지 않아요.',
+   <div class="t-body" style="margin-top:8px">후기지수는 <span class="hidx" style="font-size:22px">90</span>이에요.</div></div>`,
+  ['좋은 점과 아쉬운 점을 같이 말한 후기도 ‘문제를 말한 후기’로 세요. 숫자가 좋게 나오는 쪽으로 세지 않아요.',
    '코팅처럼 써 봐야 아는 이야기는 한 달 써 본 후기만 세요.',
-   '소수점 아래는 버려요. 좋게 반올림하지 않아요.'])}`)}
- ${hwkSec('숫자에 따라 이렇게 나눠요',`<div>${[['제품 이야기를 한 후기 50건 미만','표본 부족'],['후기지수 85 이상','대체로 만족'],['65 이상 85 미만','의견 갈림'],['65 미만','대체로 불만']]
+   '소수점 아래는 버려요. 좋게 반올림하지 않아요.'])}
+ ${hwkSec(5,'숫자에 따라 이렇게 나눠요',`<div>${[['제품 이야기를 한 후기 50건 미만','표본 부족'],['후기지수 85 이상','대체로 만족'],['65 이상 85 미만','의견 갈림'],['65 미만','대체로 불만']]
     .map(([a,l])=>`<div class="ln t-body" style="padding:10px 0;border-bottom:.5px solid var(--line)"><span style="color:var(--sub)">${a}</span>
      <span style="display:flex;align-items:center;gap:6px;font-weight:700;color:${LCOL(l)}"><span class="dot" style="background:${LDOT(l)}"></span>${l}</span></div>`).join('')}</div>
-  <div class="t-sub" style="margin-top:10px">제품 이야기를 한 후기가 50건이 안 되면 숫자를 보여 드리지 않아요. 100건이 안 되면 ‘후기가 더 모이면 바뀔 수 있어요’를 함께 적어요.</div>`)}
- ${hwkSec('알아 두세요',hwkLi(['후기지수는 후기에 담긴 이야기를 센 숫자예요. 숫자가 낮다고 제품이 나쁘다는 뜻은 아니에요. 쓰는 사람과 쓰는 방법에 따라 잘 맞는 제품이 달라요.',
+  <div class="t-sub" style="margin-top:10px;text-wrap:balance">제품 이야기를 한 후기가 50건이 안 되면 숫자를 보여 드리지 않아요. 100건이 안 되면 ‘후기가 더 모이면 바뀔 수 있어요’를 함께 적어요.</div>`)}
+ <div class="hwknote">${hwkSec(0,'알아 두세요',hwkLi(['후기지수는 후기에 담긴 이야기를 센 숫자예요. 숫자가 낮다고 제품이 나쁘다는 뜻은 아니에요. 쓰는 사람과 쓰는 방법에 따라 잘 맞는 제품이 달라요.',
   '후기지수가 제품을 직접 써 보거나 품질과 안전을 확인한 결과는 아니에요. 후기에 대해서만 이야기해요.',
-  '후기지수는 좋고 나쁨을 정하지 않아요. 모든 제품을 같은 기준으로 세어 보여 드릴 뿐이에요.']))}</div>`;
+  '후기지수는 좋고 나쁨을 정하지 않아요. 모든 제품을 같은 기준으로 세어 보여 드릴 뿐이에요.']))}</div></div>`;
 const sheet=p=>{if(!S.sheet)return'';
  const inner=['bsort','bfilter'].includes(S.sheet)?bSheet():S.sheet==='mcats'?`<div class="pad"><div class="t-h">카테고리</div><div class="t-cap" style="margin-top:2px">모아 사기가 열린 곳만 보여드려요</div><div class="mtree" style="margin-top:10px">${mcatTree()}</div></div>`
   :S.sheet==='msort'?`<div class="pad"><div class="t-h">정렬</div><div style="margin-top:8px">${MSORTS.map(([k,t])=>`<button class="srow" data-a="msort:${k}"><span>${t}</span>${S.msort===k?ic('check',20,'var(--brand)',2.6):''}</button>`).join('')}</div></div>`
