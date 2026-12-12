@@ -1050,14 +1050,14 @@ const thumb=(p,w,h,cls='thumb')=>p.img?`<div class="${cls}" style="width:${w}px;
 /* ── 라벨: 결정론적 함수 (임계값은 파일럿 전 재검토 — CLAUDE.md 8장 ①) ── */
 // 후기지수 = 100 − 문제 언급률(%), 소수점 아래는 버림(좋게 반올림하지 않음). 1e-9: 0.15×100 같은 부동소수 오차 보정
 const idxR=rate=>Math.floor(100*(1-rate)+1e-9);
-const label_of=(n,rate)=>n<30?'표본 부족':idxR(rate)>=85?'대체로 만족':idxR(rate)>=65?'의견 갈림':'대체로 불만';
+const label_of=(n,rate)=>n<50?'표본 부족':idxR(rate)>=85?'대체로 만족':idxR(rate)>=65?'의견 갈림':'대체로 불만';
 const rateOf=p=>p.evalN?p.probN/p.evalN:0;
 // 런칭 첫 모습(2026-12-07 대표 결정): 뷰티 · 육아용품은 후기 수집 전에 제품부터 올림 → 분석 대상은 「후기 분석 중」(라벨 · 후기지수 없이 네이버 별점 · 리뷰 수만)
 const PEND_DOMS=['뷰티','육아용품'];
 const pend=x=>!!(x&&(x.st||S.launch&&PEND_DOMS.includes(x.dom||midOf(x.sub).dom)));   // 실제 제품 모드: 분석 전 제품(st)은 모두 후기지수 없음
 const few=x=>!!(x&&x.st==='few');   // 리뷰 200건 미만 — 분석하지 않고 「리뷰가 아직 적어요」
 const LAB=p=>pend(p)?(few(p)?'리뷰가 아직 적어요':'후기 분석 중'):label_of(p.evalN,rateOf(p));
-const SOFT=x=>x.evalN<100;   // 분모 30~99건: 숫자는 보여주되 ‘더 모이면 바뀔 수 있어요’
+const SOFT=x=>x.evalN<100;   // 분모 50~99건(12-12 대표: 30 → 50): 숫자는 보여주되 ‘더 모이면 바뀔 수 있어요’
 const LCOL=l=>l==='대체로 만족'?'var(--brand)':l==='의견 갈림'?'var(--mid)':l==='대체로 불만'?'var(--ink2)':'var(--sub)';
 const LDOT=l=>l==='대체로 만족'?'var(--brand)':l==='의견 갈림'?'var(--midHi)':l==='대체로 불만'?'var(--bad)':'var(--faint)';
 
@@ -1478,7 +1478,7 @@ const header=p=>`<div class="pad">
 const indexCard=p=>{if(pend(p))return pendCard(p);const L=LAB(p),thin=L==='표본 부족',bad=L==='대체로 불만',split=L==='의견 갈림';
  const gap=(bad||split)&&p.nv.r>=4.5;
  const b=bestCat(p),w=worstCat(p),s=splitCat(p);
- const msg=thin?`제품 이야기를 한 후기가 30건 모이면 후기지수를 보여드려요.`
+ const msg=thin?`제품 이야기를 한 후기가 50건 모이면 후기지수를 보여드려요.`
   :!b?`항목별로는 아직 이야기가 적어요.`   // 30건 넘는 항목이 없음(후기가 적은 실제 제품 — 12-10)
   :split?`${Q(s.name)}에서 의견이 갈려요. ${scr(s.g,s.m)}점이에요.`
   :bad?`${Q(w.name)}에서 아쉽다는 이야기가 많아요. ${scr(w.g,w.m)}점이에요.`
@@ -1488,8 +1488,8 @@ const indexCard=p=>{if(pend(p))return pendCard(p);const L=LAB(p),thin=L==='표�
   <div class="dcol">
    <div class="dk"><span>후기지수</span></div>
    ${thin?`<div class="t-title" style="margin-top:8px;color:var(--sub);font-size:20px">아직 모으는 중</div>
-     <div class="prog" role="img" aria-label="30건 중 ${p.evalN}건"><i style="width:${Math.min(100,p.evalN/30*100)}%"></i></div>
-     <div class="t-sub num" style="margin-top:6px">제품 이야기 ${p.evalN} / 30건</div>`
+     <div class="prog" role="img" aria-label="50건 중 ${p.evalN}건"><i style="width:${Math.min(100,p.evalN/50*100)}%"></i></div>
+     <div class="t-sub num" style="margin-top:6px">제품 이야기 ${p.evalN} / 50건</div>`
    :S.bv==='c'?`<div style="margin-top:8px">${lring(idxR(rateOf(p)),L,88)}</div><div style="margin-top:8px">${lbadge(L,1)}</div>`
    :S.bv==='d'?`<div style="display:flex;align-items:center;gap:12px;margin-top:8px">${lringI(idxR(rateOf(p)),L,60)}<div><div class="hidx" style="font-size:40px;line-height:1">${idxR(rateOf(p))}</div><div class="t-body" style="margin-top:4px;font-weight:700;color:${LCOL(L)};white-space:nowrap">${L}</div></div></div>`
    :S.bv==='b'?`<div style="margin-top:8px">${lring(idxR(rateOf(p)),L,92)}</div><div class="t-body" style="margin-top:6px;font-weight:700;color:${LCOL(L)}">${L}</div>`
@@ -1610,7 +1610,7 @@ const howBlock=p=>{const L=LAB(p),r=rateOf(p),max=Math.max(...p.exclWhy.map(x=>x
    <div class="w" style="width:${Math.max(4,c/max*100)}%"></div></div><span class="num" style="color:var(--sub)">${nf(c)}건</span></div>`).join('')}</div>
  <div style="margin-top:18px;font-size:15px;font-weight:700">${L==='표본 부족'?'아직 후기지수를 매기지 않았어요':`이렇게 ‘${L}’${J(L,'이','가')} 됐어요`}</div>
  <div class="t-body" style="margin-top:6px;color:var(--ink2)">${L==='표본 부족'
-   ?`제품 이야기가 30건이 안 돼서 아직 매기지 않았어요. 몇 건만 더 들어와도 숫자가 크게 달라져서요.`
+   ?`제품 이야기가 50건이 안 돼서 아직 매기지 않았어요. 몇 건만 더 들어와도 숫자가 크게 달라져서요.`
    :bySent(`제품 이야기를 한 후기 ${nf(p.evalN)}건 중 문제를 말한 후기가 ${nf(p.probN)}건, <b class="num">${(r*100).toFixed(1)}%</b>예요. 그래서 후기지수는 <b class="num">${idxR(r)}</b>이고, ${idxR(r)>=85?'85 이상':idxR(r)>=65?'65 이상 85 미만':'65 미만'}이라 ${Q(L)}${J(L,'이에요','예요')}.`)}</div>
  <div class="t-cap" style="margin-top:4px">코팅처럼 시간이 지나야 알 수 있는 이야기는 한 달 써 본 후기에서만 셌어요.</div>
  <button class="more" data-a="sheet:method">기준표 전체 보기 ${ic('chev',14,'var(--brand)',2.2)}</button>
@@ -1640,7 +1640,7 @@ const pendNote=sub=>{const dom=midOf(sub).dom;
  ${pBtn(sub,!!S.pnoti[sub],'분석이 끝나면 알려드릴게요','분석이 끝나면 알려주세요','margin-top:12px;background:var(--surface);')}</div>`};
 // 목록 갈래 머리말 — 쪽이 바뀌어도 그 쪽 첫 제품 위에 다시 붙음
 const secOf=x=>pend(x)?(few(x)?'few':'pa'):isThin(x)?'thin':'main';
-const SECH={thin:['아직 후기를 모으는 중','제품 이야기를 한 후기가 30건이 되면 후기지수를 보여드려요.'],pa:['후기를 분석하고 있어요','진짜 후기를 읽으면 후기지수를 보여드려요. 지금은 리뷰가 많은 순이에요.'],
+const SECH={thin:['아직 후기를 모으는 중','제품 이야기를 한 후기가 50건이 되면 후기지수를 보여드려요.'],pa:['후기를 분석하고 있어요','진짜 후기를 읽으면 후기지수를 보여드려요. 지금은 리뷰가 많은 순이에요.'],
  few:['리뷰가 아직 적어요','리뷰가 200건이 안 돼서 아직 후기지수를 매기지 않아요. 네이버 별점과 리뷰 수로 보여드려요.']};
 const pageCards=(xs,card,ap)=>{let prev='main';return pgSlice(xs,1).map(x=>{const k=secOf(x),h=k!==prev&&!(k==='pa'&&ap)?`<div class="thinh pad"><div style="font-size:15px;font-weight:700">${SECH[k][0]}</div><div class="t-cap">${bySent(SECH[k][1])}</div></div>`:'';prev=k;return h+card(x)}).join('')};
 const nvTxt=x=>x.nv.c?`별점 ${x.nv.r} · 리뷰 ${nf(x.nv.c)}건`:'아직 네이버 리뷰가 없어요';
@@ -1758,10 +1758,10 @@ const methodSheet=()=>`<div class="pad"><div class="t-h">후기지수는 이렇�
   ${hwkLi(['좋은 점과 아쉬운 점을 같이 말한 후기도 ‘문제를 말한 후기’로 세요. 숫자가 좋게 나오는 쪽으로 세지 않아요.',
    '코팅처럼 써 봐야 아는 이야기는 한 달 써 본 후기만 세요.',
    '소수점 아래는 버려요. 좋게 반올림하지 않아요.'])}`)}
- ${hwkSec('숫자에 따라 이렇게 나눠요',`<div>${[['제품 이야기를 한 후기 30건 미만','표본 부족'],['후기지수 85 이상','대체로 만족'],['65 이상 85 미만','의견 갈림'],['65 미만','대체로 불만']]
+ ${hwkSec('숫자에 따라 이렇게 나눠요',`<div>${[['제품 이야기를 한 후기 50건 미만','표본 부족'],['후기지수 85 이상','대체로 만족'],['65 이상 85 미만','의견 갈림'],['65 미만','대체로 불만']]
     .map(([a,l])=>`<div class="ln t-body" style="padding:10px 0;border-bottom:.5px solid var(--line)"><span style="color:var(--sub)">${a}</span>
      <span style="display:flex;align-items:center;gap:6px;font-weight:700;color:${LCOL(l)}"><span class="dot" style="background:${LDOT(l)}"></span>${l}</span></div>`).join('')}</div>
-  <div class="t-sub" style="margin-top:10px">제품 이야기를 한 후기가 30건이 안 되면 숫자를 보여 드리지 않아요. 100건이 안 되면 ‘후기가 더 모이면 바뀔 수 있어요’를 함께 적어요.</div>`)}
+  <div class="t-sub" style="margin-top:10px">제품 이야기를 한 후기가 50건이 안 되면 숫자를 보여 드리지 않아요. 100건이 안 되면 ‘후기가 더 모이면 바뀔 수 있어요’를 함께 적어요.</div>`)}
  ${hwkSec('알아 두세요',hwkLi(['후기지수는 후기에 담긴 이야기를 센 숫자예요. 숫자가 낮다고 제품이 나쁘다는 뜻은 아니에요. 쓰는 사람과 쓰는 방법에 따라 잘 맞는 제품이 달라요.',
   '후기지수가 제품을 직접 써 보거나 품질과 안전을 확인한 결과는 아니에요. 후기에 대해서만 이야기해요.',
   '후기지수는 좋고 나쁨을 정하지 않아요. 모든 제품을 같은 기준으로 세어 보여 드릴 뿐이에요.']))}</div>`;
@@ -1846,7 +1846,7 @@ const pcHow=p=>{const L=LAB(p),r=rateOf(p),max=Math.max(...p.exclWhy.map(x=>x[1]
    <div class="ln t-body"><span style="color:var(--sub)">제외한 후기</span><span class="num">-${nf(p.excl)}건</span></div>
    <div class="ln" style="border-top:1px solid var(--line);margin-top:6px;padding-top:10px"><span class="t-body" style="font-weight:700">모은 후기</span><span class="num" style="font-size:22px;font-weight:700;color:var(--brand)">${nf(p.n)}건</span></div></div>
   <div style="margin-top:20px;font-size:16px;font-weight:700">${L==='표본 부족'?'아직 후기지수를 매기지 않았어요':`이렇게 ‘${L}’${J(L,'이','가')} 됐어요`}</div>
-  <div class="t-body" style="margin-top:6px;color:var(--ink2)">${L==='표본 부족'?'제품 이야기가 30건이 안 돼서 아직 매기지 않았어요. 몇 건만 더 들어와도 숫자가 크게 달라져서요.'
+  <div class="t-body" style="margin-top:6px;color:var(--ink2)">${L==='표본 부족'?'제품 이야기가 50건이 안 돼서 아직 매기지 않았어요. 몇 건만 더 들어와도 숫자가 크게 달라져서요.'
    :bySent(`제품 이야기를 한 후기 ${nf(p.evalN)}건 중 문제를 말한 후기가 ${nf(p.probN)}건, <b class="num">${(r*100).toFixed(1)}%</b>예요. 그래서 후기지수는 <b class="num">${idxR(r)}</b>이고, ${idxR(r)>=85?'85 이상':idxR(r)>=65?'65 이상 85 미만':'65 미만'}이라 ${Q(L)}${J(L,'이에요','예요')}.`)}</div>
   <div class="t-cap" style="margin-top:4px">코팅처럼 시간이 지나야 알 수 있는 이야기는 한 달 써 본 후기에서만 셌어요.</div>
   <button class="more" data-a="sheet:method">기준표 전체 보기 ${ic('chev',14,'var(--brand)',2.2)}</button></div>
@@ -1924,7 +1924,7 @@ const hasSub=sub=>P.some(p=>p.sub===sub)||S.real&&REALSUBS.has(sub);
 
 // 목록 카드 가운데 줄 — 고른 정렬 기준의 숫자를 보여줌
 const keyLine=(x,key)=>{if(pend(x))return x.nv.c?`네이버 별점 <b class="num">${x.nv.r}</b> <span style="color:var(--sub)" class="num">&nbsp;· 리뷰 ${nf(x.nv.c)}건</span>`:'<span style="color:var(--sub)">아직 네이버 리뷰가 없어요</span>';
- if(isThin(x))return `<span style="color:var(--sub)">제품 이야기 ${x.evalN} / 30건 · 아직 모으는 중</span>`;
+ if(isThin(x))return `<span style="color:var(--sub)">제품 이야기 ${x.evalN} / 50건 · 아직 모으는 중</span>`;
  if(key.startsWith('cat:')){const k=key.slice(4),c=tplOf(x.sub).find(c=>c.k===k),v=x.cs[k];
   if(!v||v[0]<30)return `<span style="color:var(--sub)">‘${c.name}’ 이야기 ${v?v[0]:0}건 · 아직 적어요</span>`;
   const sc=scr(v[1],v[0]),t=cstate(sc)[0];return `‘${c.name}’ <b class="num">${sc}점</b>${t?` <span class="tier" style="margin-left:4px">${t}</span>`:''}`}
@@ -2000,7 +2000,7 @@ const pcRow=(x,catCol,wsub,key)=>{const L=labOf(x),v=catCol&&x.cs[catCol.k],t=ca
     <td><div style="display:flex;align-items:center;gap:12px">${thumb(x,60,60)}<div style="min-width:0"><div class="t-cap" style="color:var(--sub)">${x.brand}${wsub?` · ${x.sub}`:''}</div>
      <div style="font-weight:600;letter-spacing:-.02em;text-wrap:balance">${x.name}</div>${isThin(x)?'':`<div class="lpc pc"><span>${mk('+')}${x.pro}</span><span>${mk('-')}${x.con}</span></div>`}</div></div></td>
     <td><span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-weight:600;color:${LCOL(L)}">${S.bv&&!(L==='표본 부족'||pend(x))?'':`<span class="dot" style="background:${LDOT(L)}"></span>`}${idxLab(x,L)}</span>
-     <div class="t-cap num" style="margin-top:2px;white-space:nowrap">${pend(x)?nvTxt(x):isThin(x)?`제품 이야기 ${x.evalN} / 30건`:`${key==='rv'?`네이버 리뷰 ${nf(x.nv.c)}건 · `:''}모은 후기 ${nf(x.n)}건`}</div></td>
+     <div class="t-cap num" style="margin-top:2px;white-space:nowrap">${pend(x)?nvTxt(x):isThin(x)?`제품 이야기 ${x.evalN} / 50건`:`${key==='rv'?`네이버 리뷰 ${nf(x.nv.c)}건 · `:''}모은 후기 ${nf(x.n)}건`}</div></td>
     ${catCol?`<td class="r num">${v&&v[0]>=30&&!isThin(x)?`<b>${scr(v[1],v[0])}점</b>${t?`<div class="t-cap">${t}</div>`:''}`:'<span class="t-cap">아직 적어요</span>'}</td>`:''}
     <td class="r num" style="white-space:nowrap"><b>${won(x.price)}</b>${x.soldout?'<div class="t-cap" style="color:var(--bad);font-weight:700">품절</div>':''}${x.vol?`<div class="t-cap">${unitPrice(x)}</div>`:''}</td>
     <td class="r" data-stop><div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">${cmpBtn(x)}${favBtn(x,20)}</div></td></tr>`};
@@ -2042,7 +2042,7 @@ const pcList=sub=>{const all=allIn(sub),key=lkey(sub),items=sortItems(filt(all),
 /* ════ 전체보기 — 대분류 · 중분류 제품을 후기지수 갈래로 나눔 ════
    갈래마다 후기지수 높은 순 10개(분석 전 갈래는 리뷰 많은 순) → 「모두 보기」는 그 갈래 전체를 쪽으로 넘겨 봄 */
 const AGRPS=[['대체로 만족','후기지수 85 이상'],['의견 갈림','후기지수 65 ~ 84'],
- ['대체로 불만','후기지수 65 미만'],['표본 부족','제품 이야기를 한 후기 30건 미만'],
+ ['대체로 불만','후기지수 65 미만'],['표본 부족','제품 이야기를 한 후기 50건 미만'],
  ['후기 분석 중','리뷰가 많은 순'],['리뷰가 아직 적어요','리뷰 200건 미만 · 리뷰가 많은 순']];
 const ATOP=10;
 const allGroups=sc=>{const k=sc+S.launch+S.showSold+JSON.stringify(S.f);return AGC[k]||(AGC[k]=allGroups0(sc))};
@@ -2965,7 +2965,7 @@ const WHEN=['오늘','오늘','어제','2일 전','3일 전','5일 전','8일 �
 const whenGroup=w=>w==='오늘'?'오늘':['어제','2일 전','3일 전','5일 전'].includes(w)?'이번 주':'지난주';
 function notiList(){const L=[];
  favItems().filter(x=>NEWS[x.id]).forEach(x=>L.push({id:'n-'+x.id,kind:'찜',x,t:NEWS[x.id],a:'open:'+x.id}));
- favItems().filter(x=>isThin(x)&&!pend(x)).forEach(x=>L.push({id:'n-thin-'+x.id,kind:'찜',x,t:`제품 이야기를 한 후기가 ${x.evalN}건 모였어요. 30건이 되면 후기지수를 보여드려요`,a:'open:'+x.id}));
+ favItems().filter(x=>isThin(x)&&!pend(x)).forEach(x=>L.push({id:'n-thin-'+x.id,kind:'찜',x,t:`제품 이야기를 한 후기가 ${x.evalN}건 모였어요. 50건이 되면 후기지수를 보여드려요`,a:'open:'+x.id}));
  reqList().forEach(q=>L.push({id:'n-req-'+q,kind:'요청',q,t:`요청하신 ‘${q}’ 후기를 모으기 시작했어요`,a:'sgo:'+q}));
  Object.keys(S.follow).filter(b=>S.follow[b]).forEach(b=>{const x=sortItems(brandItems(b),'n')[0];if(x)L.push({id:'n-br-'+b,kind:'브랜드',x,b,t:`${b}의 ${x.sub} 후기를 새로 모았어요`,a:'brand:'+b})});
  // 모아 사기 — 참여하신 분께만 (열리자마자 먼저)
