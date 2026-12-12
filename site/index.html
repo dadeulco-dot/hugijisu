@@ -1687,7 +1687,7 @@ const pendCard=p=>`<div class="pad"><div class="dcard"><div class="dcols">
  <div class="dmsg"><div class="t-body" style="color:var(--ink2)">${bySent(few(p)?'리뷰가 200건이 안 돼서 아직 후기지수를 매기지 않아요. 200건이 모이면 분석해서 알려드릴게요.':`리뷰 ${nf(p.nv.c)}건을 읽고 있어요. 끝나면 후기지수로 알려드릴게요.`)}</div></div></div></div>`;
 const pendBtnT=(p,f)=>few(p)?(f?'후기가 모이면 알려드릴게요':'후기가 모이면 알려주세요'):f?'분석이 끝나면 알려드릴게요':'분석이 끝나면 알려주세요';
 const protoNote=()=>S.real?`프로토타입 안내: 프라이팬 ${P.length}개는 실제 후기로 분석했고, 다른 제품은 네이버 별점 · 리뷰 수만 보여요(${[window.RK&&'주방 '+RK.day,window.RK2&&'육아 '+RK2.day].filter(Boolean).join(' · ')} 수집)`:'프로토타입 안내: 프라이팬은 실제 후기로 분석했고, 다른 제품은 가상이에요';
-const pendFoot=p=>`${moaLine(p)}<div class="foot">${p.dom==='육아용품'?`<div class="t-cap" style="color:var(--ink2);margin-bottom:6px">${SAFETY}</div>`:''}
+const pendFoot=p=>`${moaLine(p)}<div class="foot">
  <div class="t-cap">별점과 리뷰 수는 네이버 쇼핑 그대로예요.</div>
  <div class="t-cap" style="margin-top:8px">${S.real?protoNote():'프로토타입 안내: ‘런칭 첫 모습’ — 뷰티 · 육아용품은 후기 분석 전으로 보여요'}</div></div>`;
 const pendStore=(p,sty)=>storeBtn(p,'rowbtn',sty,`<span style="display:flex;align-items:center;gap:10px">${ic('ext',18,'var(--ink2)')}<span class="t-body" style="font-weight:600">브랜드스토어에서 상세 보기</span></span><span class="t-sub num">${won(p.price)}</span>`);
@@ -1721,9 +1721,9 @@ const pendHome=(dom,pc)=>{const od=pendOrder(dom),xs=ALL().filter(x=>midOf(x.sub
  <div class="hs">${xs.map(x=>miniCard(x,`별점 ${x.nv.r} · 리뷰 ${nf(x.nv.c)}건`)).join('')}</div>`
  :`<div class="${pad}" style="margin-top:22px"><div style="font-size:15px;font-weight:700">${dom} 제품을 준비하고 있어요</div><div class="t-cap" style="margin-top:2px">지금은 주방용품부터 보여드려요.</div>
  <button class="tbtn" data-a="hdom:주방용품" style="margin-top:12px">주방용품 보기</button></div>`}</section>`};
-const SAFETY='안전 인증(KC) 여부는 후기지수가 확인하지 않아요. 제품 페이지의 인증 정보를 함께 확인해 주세요.';
+// KC 안내 문장은 12-13 대표 결정으로 뺌 — 안전은 육아 상세의 「안전과 이어진 이야기」 칸(데이터가 오면 넣음)
 const footer=p=>`${moaLine(p)}<div class="foot">
- ${p.dom==='육아용품'?`<div class="t-cap" style="color:var(--ink2);margin-bottom:6px">${SAFETY}</div>`:''}
+ 
  <div class="t-cap">${p.real?`리뷰 수는 네이버 스토어 그대로, 별점은 리뷰 ${nf(p.found)}건의 평균이에요.`:'별점과 리뷰 수는 네이버 쇼핑 그대로예요.'}</div>
  ${p.fix?`<div class="t-cap">고친 기록 · ${p.fix}</div>`:''}
  ${p.seen?`<div class="t-cap">사람이 확인한 날 · ${p.seen} · 이번 주 무작위 5건 확인 · 1건 고침</div>`:''}
@@ -2025,7 +2025,7 @@ const listBody=sub=>{const all=allIn(sub),key=lkey(sub),items=sortItems(filt(all
  <div class="pad" style="padding-top:26px;padding-bottom:10px"><div style="background:var(--surface2);border-radius:16px;padding:18px">
   <div style="font-size:15px;font-weight:700">찾는 ${sub}이 없나요?</div><div class="t-sub" style="margin-top:3px">알려주시면 후기를 모아 둘게요.</div>
   <button class="tbtn" style="margin-top:12px;background:var(--surface)" data-a="search">이 제품 후기 모아주세요</button></div></div>
- <div class="foot">${midOf(sub).dom==='육아용품'?`<div class="t-cap" style="color:var(--ink2);margin-bottom:6px">${SAFETY}</div>`:''}<div class="t-cap">별점과 리뷰 수는 네이버 쇼핑 그대로예요.</div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div>
+ <div class="foot"><div class="t-cap">별점과 리뷰 수는 네이버 쇼핑 그대로예요.</div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div>
  </div>`};
 
 const tabBar=(sub,act=1)=>{const key=typeof act==='number'?['home','cats','cmp','fav'][act]:act;   // 칸 이름으로 활성 구분 (탭이 늘어도 밀리지 않게)
@@ -2079,7 +2079,7 @@ const pcList=sub=>{const all=allIn(sub),key=lkey(sub),items=sortItems(filt(all),
   <div style="margin-top:28px;background:var(--surface2);border-radius:16px;padding:20px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px">
    <div><div style="font-size:16px;font-weight:700">찾는 ${sub}이 없나요?</div><div class="t-sub" style="margin-top:2px">알려주시면 후기를 모아 둘게요.</div></div>
    <button class="tbtn" style="background:var(--surface)" data-a="search">이 제품 후기 모아주세요</button></div>
-  <div class="foot">${midOf(sub).dom==='육아용품'?`<div class="t-cap" style="color:var(--ink2);margin-bottom:6px">${SAFETY}</div>`:''}<div class="t-cap">별점과 리뷰 수는 네이버 쇼핑 그대로예요.</div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div>
+  <div class="foot"><div class="t-cap">별점과 리뷰 수는 네이버 쇼핑 그대로예요.</div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div>
  </main></div></div>`+pcTray({sub})};
 
 /* ════ 전체보기 — 대분류 · 중분류 제품을 후기지수 갈래로 나눔 ════
