@@ -364,6 +364,10 @@ body.pcmode{display:block;padding:0;background:var(--surface)}
 .lpc{display:flex;flex-direction:column;gap:3px;margin-top:7px;font-size:13px;color:var(--ink2)}
 .lpc span{display:flex;align-items:center;gap:6px}
 .lpc .mk{width:16px;height:16px;margin-top:0}.lpc .mk svg{width:10px;height:10px}
+.lpc:not(.pc){gap:5px;margin-top:10px}
+.lpc:not(.pc)>span{align-self:flex-start;max-width:100%;padding:4px 9px 4px 6px;border-radius:9px;line-height:1.4}
+.lpc:not(.pc)>span:first-child{background:var(--tGreen);color:var(--ink)}   /* 좋다 = 상세와 같은 옅은 초록 */
+.lpc:not(.pc)>span:last-child{border:1px solid var(--line)}   /* 아쉽다 = 흰 바탕 테두리 */
 .lpc.pc{margin-top:5px;gap:2px}.lpc.pc span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;display:flex}
 .lfoot{display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding-left:90px}
 .ksec{margin-top:20px;padding-top:18px;border-top:8px solid var(--surface2)}
