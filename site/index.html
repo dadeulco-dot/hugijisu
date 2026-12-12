@@ -580,7 +580,11 @@ body.pcmode .pfab{left:20px;bottom:100px}
 .phone .pvs{gap:12px;align-items:flex-start}.phone .pvs>span{align-self:center;margin-top:-18px}
 .phone .pvs>button{flex:1 1 0;max-width:none;flex-direction:column;align-items:center;text-align:center!important;gap:6px}
 .phone .pvs>button .chn{-webkit-line-clamp:2}
-.hs.pcs .pcard{flex:0 0 300px}
+.hs.pcs .pcard{flex:0 0 86%}.hs.pcs .pcard:only-child{flex:1 1 auto}   /* 하나면 꽉 채움, 여럿이면 다음 카드가 살짝 보이게 */
+.prw{display:grid;gap:8px;margin-top:10px}.prr{display:flex;align-items:center;gap:10px;text-align:left;min-width:0}.prn{flex:1;min-width:0;display:flex;flex-direction:column}.pri{display:flex;flex-direction:column;align-items:flex-end;flex:none}.pri b{font-size:18px;letter-spacing:-.02em}
+.prh{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:15px;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+.prb{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:13px}.prbn{flex:0 0 56px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.prbt{flex:1;height:8px;border-radius:4px;background:var(--surface2);overflow:hidden}.prbt i{display:block;height:100%;border-radius:4px}.prb b{flex:0 0 40px;text-align:right}
+.prs{margin-top:10px}
 .h2col{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .pcroot .tcards{grid-template-columns:1fr 1fr}
 .rcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:32px}
@@ -2348,13 +2352,16 @@ function pairFor(sub){const xs=allIn(sub).filter(x=>!isThin(x));let best=null;
  for(let i=0;i<xs.length;i++)for(let j=i+1;j<xs.length;j++){const a=xs[i],b=xs[j];if(labOf(a)!=='대체로 만족'||labOf(b)!=='대체로 만족')continue;
   tplOf(sub).forEach(c=>{if(!okK(a,c.k)||!okK(b,c.k))return;const d=Math.abs(shareK(a,c.k)-shareK(b,c.k));if(!best||d>best.d)best={a,b,c,d}})}
  return best}
-const pairCard=p=>{const va=scr(p.a.cs[p.c.k][1],p.a.cs[p.c.k][0]),vb=scr(p.b.cs[p.c.k][1],p.b.cs[p.c.k][0]),L=labOf(p.a);
- return `<div class="pcard"><div class="t-cap">${p.a.sub} · 둘 다 <b style="color:${LCOL(L)}">‘${L}’</b>인데</div>
- <div class="pvs">
-  ${[p.a,p.b].map((x,i)=>`${i?'<span class="t-cap" style="font-weight:700;flex-shrink:0">vs</span>':''}<button data-a="open:${x.id}" style="display:flex;gap:8px;align-items:center;min-width:0;text-align:left">${thumb(x,44,44)}<div style="min-width:0"><div class="t-cap" style="color:var(--sub)">${x.brand}</div><div class="chn" style="font-size:13px">${x.name}</div></div></button>`).join('')}</div>
- <div class="t-body" style="margin-top:12px;font-weight:700">가장 다른 곳은 ${Q(p.c.name)}${J(p.c.name,'이에요','예요')}</div>
- <div class="t-sub num">${p.a.brand} ${va}점 · ${p.b.brand} ${vb}점</div>
- <button class="tbtn" style="margin-top:12px;width:100%;justify-content:center" data-a="pair:${p.a.id},${p.b.id}">둘 다 비교함에 담고 비교하기</button></div>`};
+const pairCard=p=>{const sc=x=>scr(x.cs[p.c.k][1],x.cs[p.c.k][0]),k=p.c.k;
+ const [hi,lo]=sc(p.a)>=sc(p.b)?[p.a,p.b]:[p.b,p.a];
+ const top=(x,s)=>{const c=(byId(x.id)||{cats:[]}).cats.find(c=>c.k===k);return c?c.pts.filter(t=>t[0]===s&&t[2]>0).sort((m,n)=>n[2]-m[2])[0]:null};
+ const say=[[hi,top(hi,'+'),'+'],[lo,top(lo,'-'),'-']].filter(r=>r[1]);
+ return `<div class="pcard"><div class="t-cap">${p.a.sub}</div>
+ <div class="prw">${[p.a,p.b].map(x=>`<button class="prr" data-a="open:${x.id}">${thumb(x,40,40)}<span class="prn"><span class="t-cap" style="color:var(--sub)">${x.brand}</span><span class="chn" style="font-size:13px;-webkit-line-clamp:1">${x.name}</span></span><span class="pri"><span class="t-cap">후기지수</span><b class="num">${idxR(rateX(x))}</b></span></button>`).join('')}</div>
+ <div class="prh">그런데 ${Q(p.c.name)} 점수는 이만큼 달라요</div>
+ ${[hi,lo].map(x=>`<div class="prb"><span class="prbn">${x.brand}</span><span class="prbt"><i style="width:${sc(x)}%;background:${x===hi?'var(--brand)':'var(--meta)'}"></i></span><b class="num">${sc(x)}점</b></div>`).join('')}
+ ${say.length?`<div class="prs">${say.map(([x,t,s])=>`<div class="pt">${mk(s)}<div class="tx t-body"><span style="color:var(--sub)">${x.brand}</span> ${t[1]}</div><div class="ct num">${nf(t[2])}건</div></div>`).join('')}</div>`:''}
+ <button class="tbtn" style="margin-top:12px;width:100%;justify-content:center" data-a="pair:${p.a.id},${p.b.id}">둘 다 비교함에 담고 비교하기</button></div>`};   // 12-12 대표: 「눌러 볼 까닭」 — 종합은 비슷한데 한 곳 점수가 벌어진 것을 막대로, 그 까닭을 후기 한 줄로
 const pairs=dom=>wOrder(domSubs(dom).map(pairFor).filter(Boolean),p=>wItem(interest())(p.a),'pair');
 
 /* ════ 홈 맞춤 노출 ════
