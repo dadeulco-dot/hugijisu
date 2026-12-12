@@ -1083,7 +1083,7 @@ const idxR=rate=>Math.floor(100*(1-rate)+1e-9);
 const label_of=(n,rate)=>n<50?'표본 부족':idxR(rate)>=85?'대체로 만족':idxR(rate)>=65?'의견 갈림':'대체로 불만';
 const rateOf=p=>p.evalN?p.probN/p.evalN:0;
 // 런칭 첫 모습(2026-12-07 대표 결정): 뷰티 · 육아용품은 후기 수집 전에 제품부터 올림 → 분석 대상은 「후기 분석 중」(라벨 · 후기지수 없이 네이버 별점 · 리뷰 수만)
-const PEND_DOMS=['뷰티','육아용품'];
+const PEND_DOMS=['뷰티','육아용품'];   // 뷰티는 12-13 제외(실제 화면에 안 보임)
 const pend=x=>!!(x&&(x.st||S.launch&&PEND_DOMS.includes(x.dom||midOf(x.sub).dom)));   // 실제 제품 모드: 분석 전 제품(st)은 모두 후기지수 없음
 const few=x=>!!(x&&x.st==='few');   // 리뷰 200건 미만 — 분석하지 않고 「리뷰가 아직 적어요」
 const LAB=p=>pend(p)?(few(p)?'리뷰가 아직 적어요':'후기 분석 중'):label_of(p.evalN,rateOf(p));
@@ -1363,7 +1363,7 @@ const P0=[...P],M0=[...MINIS],MID_GLY={'조리팬':'pan','무쇠·주물':'pan',
 let REAL=null,REALSUBS=new Set(),REALTOP=[];   // REALTOP: 리뷰가 많은 소분류 8개 — 실제 모드 검색의 바로 가기
 const realItems=()=>REAL||(REAL=[window.RK,window.RK2].filter(Boolean).flatMap(D=>D.r.map(([pno,s,b,name,price,rate,cnt,st,img,f])=>{const sub=D.subs[s],{dom,mid}=midOf(sub);return {id:'k'+pno,full:0,real:1,dom,mid,sub,brand:D.brands[b],name,price,pno,
   url:`https://brand.naver.com/${D.stores[st]}/products/${pno}`,img:img?D.img+img:'',gly:MID_GLY[mid]||'jar',tint:'gray',
-  n:0,evalN:0,probN:0,month:0,nv:{r:rate/100,c:cnt,chk:D.day.slice(5)},cs:{},pro:'',con:'',st:f&1?'pend':'few',soldout:!!(f&2)}})));
+  n:0,evalN:0,probN:0,month:0,nv:{r:rate/100,c:cnt,chk:D.day.slice(5)},cs:{},pro:'',con:'',st:f&1?'pend':'few',soldout:!!(f&2)}})).filter(x=>x.dom!=='뷰티'));   // 12-13 뷰티 제외
 // 실제로 분석한 프라이팬 — 목록의 그 제품(id 'k'+상품번호)을 숫자가 있는 상세 제품으로 바꿈. 후기 많은 순. real-frypan.js 가 없으면 예전 파일럿 10개
 let RFI=null;
 const rfItems=()=>RFI||(RFI=realItems().filter(m=>RF.p[m.pno]).map(m=>{const x=RF.p[m.pno],{st,cs,pro,con,full,...b}=m;
@@ -1686,7 +1686,7 @@ const pendCard=p=>`<div class="pad"><div class="dcard"><div class="dcols">
    <div class="t-sub num" style="margin-top:4px">리뷰 ${nf(p.nv.c)}건</div>`:'<div class="t-title" style="margin-top:8px;color:var(--sub);font-size:20px">리뷰 없음</div>'}<div class="t-cap num">${p.nv.chk} 확인</div></div></div>
  <div class="dmsg"><div class="t-body" style="color:var(--ink2)">${bySent(few(p)?'리뷰가 200건이 안 돼서 아직 후기지수를 매기지 않아요. 200건이 모이면 분석해서 알려드릴게요.':`리뷰 ${nf(p.nv.c)}건을 읽고 있어요. 끝나면 후기지수로 알려드릴게요.`)}</div></div></div></div>`;
 const pendBtnT=(p,f)=>few(p)?(f?'후기가 모이면 알려드릴게요':'후기가 모이면 알려주세요'):f?'분석이 끝나면 알려드릴게요':'분석이 끝나면 알려주세요';
-const protoNote=()=>S.real?`프로토타입 안내: 프라이팬 ${P.length}개는 실제 후기로 분석했고, 다른 제품은 네이버 별점 · 리뷰 수만 보여요(${[window.RK&&'주방 '+RK.day,window.RK2&&'뷰티 · 육아 '+RK2.day].filter(Boolean).join(' · ')} 수집)`:'프로토타입 안내: 프라이팬은 실제 후기로 분석했고, 다른 제품은 가상이에요';
+const protoNote=()=>S.real?`프로토타입 안내: 프라이팬 ${P.length}개는 실제 후기로 분석했고, 다른 제품은 네이버 별점 · 리뷰 수만 보여요(${[window.RK&&'주방 '+RK.day,window.RK2&&'육아 '+RK2.day].filter(Boolean).join(' · ')} 수집)`:'프로토타입 안내: 프라이팬은 실제 후기로 분석했고, 다른 제품은 가상이에요';
 const pendFoot=p=>`${moaLine(p)}<div class="foot">${p.dom==='육아용품'?`<div class="t-cap" style="color:var(--ink2);margin-bottom:6px">${SAFETY}</div>`:''}
  <div class="t-cap">별점과 리뷰 수는 네이버 쇼핑 그대로예요.</div>
  <div class="t-cap" style="margin-top:8px">${S.real?protoNote():'프로토타입 안내: ‘런칭 첫 모습’ — 뷰티 · 육아용품은 후기 분석 전으로 보여요'}</div></div>`;
@@ -1825,6 +1825,7 @@ const MICON={"조리팬": "<g transform=\"translate(0 -1.5)\"><path d=\"M3 11.5c
 const MGRP={'뷰티':[['피부',['스킨케어','클렌징','선케어','마스크·팩']],['메이크업',['베이스메이크업','색조메이크업']],['몸 · 머리',['바디케어','헤어케어']],['도구',['뷰티가전','뷰티소품']]],
  '육아용품':[['먹기',['수유·이유식 도구','육아가전']],['씻기 · 기저귀',['기저귀·물티슈','목욕·스킨케어']],['재우기 · 놀기',['침구·수면','놀이·장난감','아기 활동용품']],['밖에서',['외출용품']],['집 안',['유아 가구·안전']]],
  '주방용품':[['요리',['조리팬','냄비·솥','무쇠·주물','조리도구','칼·도마']],['가전',['주방가전','음료·간식 가전','대형 주방가전']],['담고 차리기',['보관용기','식기·컵']],['그 밖',['베이킹','주방잡화']]]};   // 12-13 사용자 피드백 「무작위로 나열된 듯」 → 쓰임별 묶음 순서
+const DOMS=()=>Object.keys(TAX).filter(d=>!(S.real&&d==='뷰티'));   // 12-13 대표 「뷰티 즉시 제외」 — 실제 화면에서 뷰티를 뺌. shortcut: 샘플(가상) 화면의 크림 예시는 그대로, 샘플을 육아 예시로 바꿀 때 TAX에서 지움
 Object.keys(MGRP).forEach(d=>{const o=MGRP[d].flatMap(g=>g[1]);console.assert(TAX[d].every(([m])=>o.includes(m)),'MGRP 빠진 중분류',d);TAX[d].sort((a,b)=>o.indexOf(a[0])-o.indexOf(b[0]))});
 const micon=(m,z=24)=>MICON[m]?`<svg class="mic" width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MICON[m]}</svg>`:'';
 const subsBy=subs=>[...subs].sort((a,b)=>(hasSub(b)-hasSub(a))||(subCount(b)-subCount(a)));   // 소분류는 제품 많은 순(준비 중은 뒤)
@@ -1836,7 +1837,7 @@ const pcProto=()=>'';
 const pcGnb=p=>{const cn=Object.keys(S.cmp).length,fn=Object.values(S.fav).filter(Boolean).length+(S.moaOn?Object.values(S.joins).filter(Boolean).length:0);
  return `<header class="gnb"><div class="wrap">
  <button class="logo" data-a="home" aria-label="후기지수 홈">${logoMark(36)}</button>
- <nav class="menu">${Object.keys(TAX).map(d=>`<button class="${S.mega===d?'on':''}" data-a="mega:${d}" aria-expanded="${S.mega===d}">${d}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`).join('')}<span class="mdiv" aria-hidden="true"></span><button class="${['brand','brands'].includes(S.screen)?'on':''}" data-a="brands">브랜드</button></nav>
+ <nav class="menu">${DOMS().map(d=>`<button class="${S.mega===d?'on':''}" data-a="mega:${d}" aria-expanded="${S.mega===d}">${d}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`).join('')}<span class="mdiv" aria-hidden="true"></span><button class="${['brand','brands'].includes(S.screen)?'on':''}" data-a="brands">브랜드</button></nav>
  <div class="gsw" data-sroot><label class="gsearch">${ic('search',19,'var(--meta)')}<input data-sq type="search" enterkeyhint="search" autocomplete="off" value="${escA(S.q)}" placeholder="${innerWidth<1400?'제품, 브랜드':'제품, 브랜드, 카테고리'}" aria-label="제품, 브랜드, 카테고리 검색"></label>
   ${S.sOpen?`<div class="sdrop" data-sres>${S.q.trim()?sugHTML(S.q):preHTML()}</div>`:''}</div>
  <div class="gright">${S.moaOn?`<button class="gbtn ${['moa','deal'].includes(S.screen)?'on':''}" data-a="moa">${ic('moa',20,'var(--ink2)')}모아 사기</button>`:''}<button class="gbtn" data-a="compare:${p.sub||''}">${ic('cmpi',20,'var(--ink2)')}비교함${cn?`<span class="n num">${cn}</span>`:''}</button>
@@ -2268,7 +2269,7 @@ const MID2SUB={'조리팬':'프라이팬','냄비·솥':'편수냄비','스킨�
 const gapItems=dom=>ALL().filter(x=>midOf(x.sub).dom===dom&&x.nv.r>=4.5&&['의견 갈림','대체로 불만'].includes(labOf(x)))
  .sort((a,b)=>rateX(b)-rateX(a));
 const weakCat=x=>tplOf(x.sub).filter(c=>okK(x,c.k)).sort((a,b)=>shareK(x,a.k)-shareK(x,b.k))[0];
-const PH=['인덕션 프라이팬','건성 크림','가벼운 냄비','끈적이지 않는 크림','코팅 오래가는 팬'];
+const PH=['인덕션 프라이팬','안 새는 빨대컵','가벼운 냄비','가벼운 유모차','코팅 오래가는 팬'];   // 12-13 뷰티 제외
 
 const miniCard=(x,sub2)=>{const L=labOf(x);return `<button class="mini" data-a="open:${x.id}">${thumb(x,136,104,'th')}
  <div class="t-cap" style="margin-top:8px;color:var(--sub)">${x.brand}</div><div class="nm">${x.name}</div>
@@ -2298,7 +2299,7 @@ const heroPairOf=sub=>{const xs=allIn(sub).filter(x=>!isThin(x)&&x.nv);let best=
 const heroPairs=()=>{const all=LSUBS.map(heroPairOf).filter(Boolean),like=[S.lastSub,...S.recentSubs,...Object.keys(S.fav).filter(k=>S.fav[k]).map(k=>(itemOf(k)||{}).sub)].filter(Boolean);
  const mine=all.filter(p=>like.includes(p.sub)).sort((x,y)=>like.indexOf(x.sub)-like.indexOf(y.sub)),rest=all.filter(p=>!mine.includes(p));
  const byDom={};rest.forEach(p=>(byDom[midOf(p.sub).dom]=byDom[midOf(p.sub).dom]||[]).push(p));
- const doms=Object.keys(TAX).filter(d=>byDom[d]),mix=[];   // 대분류가 번갈아 나오게
+ const doms=DOMS().filter(d=>byDom[d]),mix=[];   // 대분류가 번갈아 나오게
  for(let k=0;doms.some(d=>byDom[d][k]);k++)doms.forEach(d=>byDom[d][k]&&mix.push(byDom[d][k]));
  return {mine,list:[...mine,...mix]}};
 const heroPick=()=>{const {mine,list}=heroPairs();if(!list.length)return null;
@@ -2320,7 +2321,7 @@ const heroText=st=>`<h1 class="t-title" style="font-size:26px">별점은 거의 
  <div class="t-sub num" style="margin-top:8px">브랜드스토어 후기를 읽고 숫자 하나로 보여드려요.</div>
  <div class="t-sub num hstat">${heroStats(st)}</div>
  <button class="more" data-a="sheet:method">후기지수는 어떻게 만드나요 ${ic('chev',14,'var(--brand)',2.2)}</button>`;
-const domSeg=dom=>`<div class="dseg" role="tablist">${Object.keys(TAX).map(d=>`<button role="tab" aria-selected="${d===dom}" class="${d===dom?'on':''}" data-a="hdom:${d}">${d}</button>`).join('')}</div>`;
+const domSeg=dom=>`<div class="dseg" role="tablist">${DOMS().map(d=>`<button role="tab" aria-selected="${d===dom}" class="${d===dom?'on':''}" data-a="hdom:${d}">${d}</button>`).join('')}</div>`;
 // 중분류 이름의 줄바꿈 자리 — ‘베이스 / 메이크업’ ‘색조 / 메이크업’, ‘·’ 뒤 (앞에서는 안 끊음)
 const brkName=m=>m.replace(/(.)(메이크업)$/,'$1<wbr>$2').replace(/·/g,'\u2060·<wbr>');
 const midSub=(dom,m)=>S.real?TAX[dom].find(([k])=>k===m)[1].find(hasSub):MID2SUB[m];
@@ -2589,7 +2590,7 @@ const ALIAS=[['후라이','프라이'],['썬','선'],['냄비','냄비'],['쿠�
 const ALIASM=Object.fromEntries(ALIAS.filter(([a,b])=>a!==b)),ALIASR=new RegExp(Object.keys(ALIASM).join('|'),'g');   // 한 번에 바꿈(제품 6만 개를 다듬음)
 const normC=t=>t.replace(/[\s·]/g,'').replace(ALIASR,m=>ALIASM[m]);
 function catMatches(q){q=normC(q.trim());if(!q)return[];const onlyCho=/^[ㄱ-ㅎ]+$/.test(q),out=[];
- Object.entries(TAX).forEach(([dom,mids])=>mids.forEach(([mid,subs])=>subs.forEach(sub=>{const n=normC(sub),m=normC(mid);
+ Object.entries(TAX).filter(([dom])=>DOMS().includes(dom)).forEach(([dom,mids])=>mids.forEach(([mid,subs])=>subs.forEach(sub=>{const n=normC(sub),m=normC(mid);
   const hit=onlyCho?cho(n).includes(q):(n.includes(q)||m.includes(q));
   if(hit)out.push({dom,mid,sub,score:(onlyCho?cho(n).startsWith(q):n.startsWith(q))?0:n.includes(q)||onlyCho?1:2})})));
  return out.sort((a,b)=>a.score-b.score||(hasSub(b.sub)-hasSub(a.sub))).slice(0,30)}
@@ -2602,7 +2603,7 @@ const catResults=q=>{const r=catMatches(q);
   <div class="t-sub" style="margin-top:4px">제품 이름이나 브랜드라면 검색으로 찾아보세요.</div>
   <button class="tbtn" style="margin-top:12px" data-a="sgo:${escA(q)}">‘${escA(q)}’ 제품 검색으로 찾기</button></div>`};
 const catSearch=(pc)=>`<label class="csearch ${pc?'pc':''}">${ic('search',18,'var(--meta)')}
- <input data-cq type="search" value="${S.cq.replace(/"/g,'&quot;')}" placeholder="${pc?'카테고리 이름으로 찾기 (예: 선크림, ㅅㅋ)':'카테고리 찾기 (예: 선크림)'}" aria-label="카테고리 이름으로 찾기" autocomplete="off" enterkeyhint="search"></label>`;
+ <input data-cq type="search" value="${S.cq.replace(/"/g,'&quot;')}" placeholder="${pc?'카테고리 이름으로 찾기 (예: 유모차, ㅇㅁㅊ)':'카테고리 찾기 (예: 유모차)'}" aria-label="카테고리 이름으로 찾기" autocomplete="off" enterkeyhint="search"></label>`;
 const recentCats=()=>S.recentSubs.length?`<div class="fchips" style="margin-top:10px"><span class="t-cap" style="align-self:center;margin-right:2px">최근 본</span>
  ${S.recentSubs.slice(0,5).map(s=>`<button class="chip" data-a="list:${s}">${s}</button>`).join('')}</div>`:'';
 // 입력할 때는 화면 전체를 다시 그리지 않고 결과 칸만 바꿈 (다시 그리면 입력이 끊김)
@@ -2703,7 +2704,7 @@ window.addEventListener('resize',arrows);
 /* ════ 검색 ════
    입력 전(최근 검색 · 많이 찾는 말 · 바로 가기) → 입력 중(카테고리 · 브랜드 · 제품 자동완성) → 결과 → 결과 없음(후기 모아주세요)
    찾기 규칙: 공백 · 가운뎃점 무시 · 다른 표기 · 초성 · 여러 단어(모두 맞아야 함) */
-const POPQ=['선크림','젖병','인덕션 프라이팬','수분크림','유모차','에어프라이어','기저귀','편수냄비'];  // 가상
+const POPQ=['젖병','인덕션 프라이팬','유모차','에어프라이어','기저귀','편수냄비','빨대컵','아기띠'];  // 가상
 const escA=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const tokens=q=>q.trim().split(/\s+/).map(normC).filter(Boolean);
 const tokHit=(t,text)=>/^[ㄱ-ㅎ]+$/.test(t)?cho(text).includes(t):text.includes(t);
@@ -2976,7 +2977,7 @@ const bIn=(b,d)=>brandItems(b).filter(x=>!d||(x.dom||midOf(x.sub).dom)===d);
 let BDN=null;const bN=(b,d)=>{if(!BDN){BDN=new Map();ALL().forEach(x=>{const c=BDN.get(x.brand)||BDN.set(x.brand,{}).get(x.brand),k=x.dom||midOf(x.sub).dom;c['']=(c['']||0)+1;c[k]=(c[k]||0)+1})}return (BDN.get(b)||{})[d||'']||0};
 const brandIndex=pc=>{const all=allBrands(),d=S.bdom,bs=all.filter(b=>bN(b,d)),keys=[...new Set(bs.map(choKey))];
  return `<div class="t-sub" style="margin-top:4px">브랜드스토어가 있는 ${d?d+' ':''}브랜드 ${nf(bs.length)}곳이에요.</div>
- <div class="dseg bdseg" role="tablist" style="margin-top:12px">${[[null,'전체',all.length],...Object.keys(TAX).map(k=>[k,k,all.filter(b=>bN(b,k)).length])]
+ <div class="dseg bdseg" role="tablist" style="margin-top:12px">${[[null,'전체',all.length],...DOMS().map(k=>[k,k,all.filter(b=>bN(b,k)).length])]
   .map(([v,t,n])=>`<button role="tab" aria-selected="${d===v}" class="${d===v?'on':''}" data-a="bdom:${v||''}">${t} <span class="num" style="opacity:.7">${nf(n)}</span></button>`).join('')}</div>
  <div class="fchips" style="margin-top:10px">${keys.map(k=>`<button class="chip" data-a="bjump:${k}">${k}</button>`).join('')}</div>
  ${keys.map(k=>`<section class="bidx" id="bk-${k}"><div class="sgh" style="font-size:14px">${k}</div><div class="${pc?'bcols':''}">
@@ -3187,7 +3188,7 @@ const mfN=()=>{const f=S.mf;return (f.states.join()!=='gathering,talking,open'?1
 const mList=()=>DEALS.filter(d=>mfOk(d)&&mcatOk(d)).sort(msortF[S.msort]);
 // 카테고리 메뉴는 모아 사기가 열린 곳만, 개수와 함께 (지금 필터 기준)
 const mCount=(lv,v)=>DEALS.filter(d=>mfOk(d)&&midOf(dItem(d).sub)[lv]===v).length;
-const mDoms=()=>Object.keys(TAX).filter(d=>mCount('dom',d));
+const mDoms=()=>DOMS().filter(d=>mCount('dom',d));
 const mMids=dom=>TAX[dom].map(m=>m[0]).filter(m=>mCount('mid',m));
 const mSubs=mid=>Object.values(TAX).flat().find(m=>m[0]===mid)[1].filter(s=>mCount('sub',s));
 const mcatName=()=>S.mcat.sub||S.mcat.mid||S.mcat.dom||'전체';
@@ -3394,7 +3395,7 @@ const dealParts=(d,pc)=>{const x=dItem(d),L=labOf(x),gath=d.state==='gathering'&
 // 2-8: 홈에서 모아 사기는 이 칸 하나뿐이고, 리뷰 섹션의 순서 · 맞춤에는 영향을 주지 않음
 // 순서: 살 수 있는 것 → 제안에 가까운 것, 새로고침마다 조금씩 섞임
 const hmLive=()=>DEALS.filter(d=>!pend(dItem(d))&&(canBuy(d)||(d.state==='gathering'&&!dPaused(d))));
-const homeMoa=pc=>{if(!S.moaOn)return '';const all=hmLive(),doms=Object.keys(TAX).filter(d=>all.some(x=>dItem(x).dom===d));
+const homeMoa=pc=>{if(!S.moaOn)return '';const all=hmLive(),doms=DOMS().filter(d=>all.some(x=>dItem(x).dom===d));
  const dom=doms.includes(S.hmDom)?S.hmDom:'전체',inDom=all.filter(d=>dom==='전체'||dItem(d).dom===dom);
  const xs=inDom.slice().sort((a,b)=>(canBuy(b)-canBuy(a))||(nearKey(a)+rnd('hm:'+a.id)*.5)-(nearKey(b)+rnd('hm:'+b.id)*.5)).slice(0,pc?4:4),buy=all.filter(canBuy).length;
  return `<section class="${pc?'':'hsec'} hmoa ${pc?'pc':''}"><div class="${pc?'':'pad'}"><div class="hmh"><div><div class="t-cap" style="color:var(--brand);font-weight:700">모아 사기</div>
