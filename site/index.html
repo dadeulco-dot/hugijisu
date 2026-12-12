@@ -368,6 +368,7 @@ body.pcmode{display:block;padding:0;background:var(--surface)}
 .lpc span{display:flex;align-items:center;gap:6px}
 .lpc .mk{width:16px;height:16px;margin-top:0}.lpc .mk svg{width:10px;height:10px}
 .lpc:not(.pc){gap:5px;margin-top:10px}
+.gweak{display:inline-flex;align-items:center;gap:6px;margin-top:7px;padding:4px 9px;border:1px solid var(--line);border-radius:9px;font-size:13px;color:var(--ink2)}.gweak .mk{width:16px;height:16px;margin-top:0}.gweak .mk svg{width:10px;height:10px}   /* 홈 「별점만 보면 놓치는」의 약한 곳 = 목록의 아쉽다 칸과 같게 */
 .lpc:not(.pc)>span{align-self:flex-start;max-width:100%;padding:4px 9px 4px 6px;border-radius:9px;line-height:1.4}
 .lpc:not(.pc)>span:first-child{background:var(--tGreen);color:var(--ink)}   /* 좋다 = 상세와 같은 옅은 초록 */
 .lpc:not(.pc)>span:last-child{border:1px solid var(--line)}   /* 아쉽다 = 흰 바탕 테두리 */
@@ -2256,9 +2257,9 @@ const miniCard=(x,sub2)=>{const L=labOf(x);return `<button class="mini" data-a="
 const gapCard=x=>{const L=labOf(x),w=weakCat(x);return `<button class="gcard" data-a="open:${x.id}">${thumb(x,64,64)}
  <div style="min-width:0;flex:1"><div class="t-cap" style="color:var(--sub)">${x.brand}<i class="vb" aria-hidden="true"></i>${x.sub}</div><div class="chn" style="font-size:15px">${x.name}</div>
   <div style="margin-top:5px;font-size:13px;color:var(--ink2);display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-   <span style="display:inline-flex;align-items:center;gap:3px">${ic('star',13,'var(--star)',1.2,'var(--star)')}<b class="num">${x.nv.r}</b></span><span aria-hidden="true">→</span>
-   <span style="display:inline-flex;align-items:baseline;gap:5px;font-weight:700;color:${LCOL(L)}"><span class="hidx" style="font-size:18px" aria-label="후기지수 ${idxR(rateX(x))}">${idxR(rateX(x))}</span>${L}</span></div>
-  ${w?`<div class="t-cap" style="margin-top:3px">${Q(w.name)} ${scr(x.cs[w.k][1],x.cs[w.k][0])}점</div>`:''}</div></button>`};
+   <span style="display:inline-flex;align-items:center;gap:3px"><span style="color:var(--sub)">별점</span>${ic('star',13,'var(--star)',1.2,'var(--star)')}<b class="num">${x.nv.r}</b></span><span aria-hidden="true">→</span>
+   <span style="display:inline-flex;align-items:baseline;gap:5px;font-weight:700;color:${LCOL(L)}"><span style="font-weight:400;color:var(--sub)">후기지수</span><span class="hidx" style="font-size:18px" aria-label="후기지수 ${idxR(rateX(x))}">${idxR(rateX(x))}</span>${L}</span></div>
+  ${w?`<div class="gweak"><span>점수가 가장 낮은 곳 ${Q(w.name)} <b class="num">${scr(x.cs[w.k][1],x.cs[w.k][0])}점</b></span></div>`:''}</div></button>`};
 
 const homeParts=()=>{const dom=effDom(),I=interest(),st=readStats(),favs=Object.keys(S.fav).filter(k=>S.fav[k]).map(itemOf).filter(Boolean);
  const news=favs.filter(x=>NEWS[x.id]),recent=S.recent.map(itemOf).filter(Boolean);
