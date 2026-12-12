@@ -264,6 +264,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 .veil{position:absolute;inset:0;background:var(--veil);z-index:20;display:flex;align-items:flex-end}
 .sheet{width:100%;max-height:82%;overflow-y:auto;background:var(--surface);border-radius:22px 22px 0 0;padding:10px 0 24px}
 .sheet{overscroll-behavior:contain}
+html{touch-action:manipulation}   /* 12-12 대표: 두 번 눌러 커지는 것 막음 — 두 손가락 확대는 그대로(접근성) */
 html:has(.veil),html:has(.veil) body,html:has(.veil) #scr{overscroll-behavior:none}   /* 창을 끌 때 뒤 화면이 따라 내려가거나 브라우저 새로고침이 걸리지 않게 */
 .grab{width:38px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 10px}
 .toast .tact{display:inline-block;margin-left:10px;min-height:32px;font-size:14px;font-weight:700;color:inherit;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
@@ -663,7 +664,9 @@ body.pcmode .pfab{left:20px;bottom:100px}
 .pcroot .blink{font-size:14px}
 .moaline{display:flex;align-items:center;gap:8px;width:calc(100% - 40px);margin:24px 20px 0;min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:12px;font-size:14px;font-weight:600;color:var(--ink2)}
 .pcroot .moaline{width:100%;margin:28px 0 0}
-.bnote{margin-top:14px;font-size:12px;color:var(--tiny)}
+.dleg{display:flex;gap:6px 14px;flex-wrap:wrap;margin-top:9px;font-size:13px;color:var(--ink2)}.dleg>span{display:inline-flex;align-items:center;gap:5px}
+.bstat{margin-top:16px;padding:2px 14px 12px;border-radius:12px;background:var(--tSand)}.bstat .dleg{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}.bstat .dleg b{margin-left:auto;padding-right:6px}
+.bnote{margin-top:12px;font-size:13px;color:var(--ink2)}
 .bgrp{margin-top:26px}
 .bback{display:inline-flex;align-items:center;gap:4px;margin-top:16px;min-height:32px;font-size:14px;font-weight:600;color:var(--ink2)}.bback:hover{color:var(--ink)}
 .bidx{margin-top:10px;content-visibility:auto;contain-intrinsic-size:auto 600px}   /* 브랜드가 1,000곳이 넘어, 화면 밖 묶음은 볼 때 그림 */
@@ -1561,8 +1564,8 @@ const chipBar=p=>`<div class="chips"><div class="cwrap">
 
 // 묶음은 카테고리의 성격(시간 · 초기 불량)으로만 나눔 — 템플릿마다 따로 정하지 않아도 모든 소분류에 맞음
 // 묶음마다 「무엇으로 셌는지」를 머리에 밝힘(대표 12-12: 어떤 기준의 묶음인지 안 보임) · 머리 바탕도 묶음마다 다르게
-const CGRP=[['오래 써 봐야 아는 것',p=>`한 달 넘게 써 본 후기 ${nf(p.month)}건으로 셌어요`,c=>c.time,'clock','long','한 달 뒤'],
- ['쓰면서 바로 느끼는 것',p=>S.month?`한 달 써 본 후기 ${nf(p.month)}건으로 셌어요`:`모은 후기 ${nf(p.n)}건으로 셌어요`,c=>!c.time&&!c.defect,'check','now','쓰는 동안'],
+const CGRP=[['오래 써 봐야 아는 것',p=>`한 달 넘게 써 본 후기 ${nf(p.month)}건 기준이에요`,c=>c.time,'clock','long','한 달 뒤'],
+ ['쓰면서 바로 느끼는 것',p=>S.month?`한 달 써 본 후기 ${nf(p.month)}건 기준이에요`:`모은 후기 ${nf(p.n)}건 기준이에요`,c=>!c.time&&!c.defect,'check','now','쓰는 동안'],
  ['받자마자 문제',()=>'받았을 때부터 있던 문제예요',c=>c.defect,'alc','dfx','받은 날']];
 // 카테고리 점수와 등급 (2026-12-09 대표) — 다른 제품과 견준 구간(상대) 대신 **그 제품 자체의 점수**(절대)로. 점수 = 그 이야기를 한 후기 중 좋다는 후기의 비율(0~100).
 // 등급은 후기지수와 같은 선(85 · 65)이라 한 번만 배우면 됨: 좋음 · 갈림 · 아쉬움
@@ -1585,7 +1588,7 @@ const catsCompact=(p,grouped)=>{const cs=p.cats.filter(c=>c.m>0),rows=xs=>`<div 
  <div class="cseg" role="group" aria-label="어떤 후기로 셀지">
   <button class="${S.month?'':'on'}" ${S.month?'data-a="month"':''} aria-pressed="${!S.month}">모든 후기<span class="num">${nf(p.n)}</span></button>
   <button class="${S.month?'on':''}" ${S.month?'':'data-a="month"'} aria-pressed="${S.month}">한 달 써 본 후기<span class="num">${nf(p.month)}</span></button></div>
- ${S.month?`<div class="t-cap" style="margin-top:8px;color:var(--brand);font-weight:600">한 달 넘게 써 본 분의 후기 ${nf(p.month)}건으로만 다시 셌어요</div>`:''}
+ ${S.month?`<div class="t-cap" style="margin-top:8px;color:var(--brand);font-weight:600">한 달 넘게 써 본 분의 후기 ${nf(p.month)}건만 봤어요</div>`:''}
  ${grouped?`<div class="t-sub" style="margin-top:12px">언제 알 수 있는 이야기인지에 따라 나눴어요</div>`:''}
  ${grouped?CGRP.map(([t,cap,f,i,k,when])=>{const xs=cs.filter(f);return xs.length?`<div class="cgbox ${k}"><div class="catg"><span class="cgi">${ic(i,17,'var(--ink2)',2)}</span><span><b>${t}</b><span class="t-cap num">${cap(p)}</span></span><span class="cgw">${when}</span></div>${rows(xs)}</div>`:''}).join(''):rows(cs)}
  </section>`};
@@ -1633,7 +1636,7 @@ const howBlock=p=>{const L=LAB(p),r=rateOf(p),max=Math.max(...p.exclWhy.map(x=>x
  <div class="t-body" style="margin-top:6px;color:var(--ink2)">${L==='표본 부족'
    ?`제품 이야기가 50건이 안 돼서 아직 매기지 않았어요. 몇 건만 더 들어와도 숫자가 크게 달라져서요.`
    :bySent(`제품 이야기를 한 후기 ${nf(p.evalN)}건 중 문제를 말한 후기가 ${nf(p.probN)}건, <b class="num">${(r*100).toFixed(1)}%</b>예요. 그래서 후기지수는 <b class="num">${idxR(r)}</b>이고, ${idxR(r)>=85?'85 이상':idxR(r)>=65?'65 이상 85 미만':'65 미만'}이라 ${Q(L)}${J(L,'이에요','예요')}.`)}</div>
- <div class="t-cap" style="margin-top:4px">코팅처럼 시간이 지나야 알 수 있는 이야기는 한 달 써 본 후기에서만 셌어요.</div>
+ <div class="t-cap" style="margin-top:4px">코팅처럼 오래 써야 아는 이야기는 한 달 써 본 후기만 봤어요.</div>
  </details>
  <button class="more" data-a="sheet:method">기준표 전체 보기 ${ic('chev',14,'var(--brand)',2.2)}</button>
  </section>`};
@@ -1677,7 +1680,7 @@ const pendCard=p=>`<div class="pad"><div class="dcard"><div class="dcols">
 const pendBtnT=(p,f)=>few(p)?(f?'후기가 모이면 알려드릴게요':'후기가 모이면 알려주세요'):f?'분석이 끝나면 알려드릴게요':'분석이 끝나면 알려주세요';
 const protoNote=()=>S.real?`프로토타입 안내: 프라이팬 ${P.length}개는 실제 후기로 분석했고, 다른 제품은 네이버 별점 · 리뷰 수만 보여요(${[window.RK&&'주방 '+RK.day,window.RK2&&'뷰티 · 육아 '+RK2.day].filter(Boolean).join(' · ')} 수집)`:'프로토타입 안내: 프라이팬은 실제 후기로 분석했고, 다른 제품은 가상이에요';
 const pendFoot=p=>`${moaLine(p)}<div class="foot">${p.dom==='육아용품'?`<div class="t-cap" style="color:var(--ink2);margin-bottom:6px">${SAFETY}</div>`:''}
- <div class="t-cap">별점과 리뷰 수는 네이버 쇼핑에서 그대로 옮겨 왔어요.</div>
+ <div class="t-cap">별점과 리뷰 수는 네이버 쇼핑 그대로예요.</div>
  <div class="t-cap" style="margin-top:8px">${S.real?protoNote():'프로토타입 안내: ‘런칭 첫 모습’ — 뷰티 · 육아용품은 후기 분석 전으로 보여요'}</div></div>`;
 const pendStore=(p,sty)=>storeBtn(p,'rowbtn',sty,`<span style="display:flex;align-items:center;gap:10px">${ic('ext',18,'var(--ink2)')}<span class="t-body" style="font-weight:600">브랜드스토어에서 상세 보기</span></span><span class="t-sub num">${won(p.price)}</span>`);
 const pendBody=p=>`<div class="scr" id="scr">${header(p)}${indexCard(p)}
@@ -1713,7 +1716,7 @@ const pendHome=(dom,pc)=>{const od=pendOrder(dom),xs=ALL().filter(x=>midOf(x.sub
 const SAFETY='안전 인증(KC) 여부는 후기지수가 확인하지 않아요. 제품 페이지의 인증 정보를 함께 확인해 주세요.';
 const footer=p=>`${moaLine(p)}<div class="foot">
  ${p.dom==='육아용품'?`<div class="t-cap" style="color:var(--ink2);margin-bottom:6px">${SAFETY}</div>`:''}
- <div class="t-cap">${p.real?`리뷰 수는 네이버 스토어 표시 그대로, 별점은 리뷰 ${nf(p.found)}건 전부의 평균이에요.`:'별점과 리뷰 수는 네이버 쇼핑에서 그대로 옮겨 왔어요.'}</div>
+ <div class="t-cap">${p.real?`리뷰 수는 네이버 스토어 그대로, 별점은 리뷰 ${nf(p.found)}건의 평균이에요.`:'별점과 리뷰 수는 네이버 쇼핑 그대로예요.'}</div>
  ${p.fix?`<div class="t-cap">고친 기록 · ${p.fix}</div>`:''}
  ${p.seen?`<div class="t-cap">사람이 확인한 날 · ${p.seen} · 이번 주 무작위 5건 확인 · 1건 고침</div>`:''}
  <div class="t-cap">후기 분류 기준 · 마지막으로 고친 날 ${p.tplDay||OPS_TPL_DAY}</div>
@@ -1761,35 +1764,35 @@ const mergeEx=()=>`<div class="hwkx"><div class="t-sub">예: 자동 회전 팬�
    <div class="mrg" style="margin-top:8px"><span>“뒤집지 않아도 돼요”</span><span>“저어 주지 않아도 돼요”</span><span>“돌려 두고 다른 일을 해요”</span></div>
    <div class="mrgto">${ic('up',18,'var(--brand)',2)}<span>뒤집거나 젓지 않아도 돼요</span><b class="num">429건</b></div></div>`;   // 실제 프라이팬 후기의 묶음(틀 10f V+1) — 숫자는 예시 제품 하나의 건수. 뷰티 분석이 끝나면 더 좋은 예시로 바꿈(12-10 대표)
 const methodSheet=()=>`<div class="pad"><div class="t-h">후기지수는 이렇게 만들어요</div>
- ${hwkSec(1,'어떤 제품을 보나요',hwkLead('네이버 브랜드스토어에서 리뷰가 200건 이상 쌓인 제품을 봐요.'),
-  ['브랜드가 직접 파는 곳이라, 산 사람이 쓴 후기만 있어요.',
-   '200건 이상으로 정한 건, 몇 사람 의견에 숫자가 크게 흔들리지 않게 하려고요.',
-   '브랜드 크기는 보지 않아요. 작은 브랜드도 리뷰가 쌓이면 똑같이 들어와요.',
-   '200건이 안 되는 제품도 볼 수 있어요. 후기지수 대신 ‘리뷰가 아직 적어요’로 보여 드려요.'])}
- ${hwkSec(2,'어떤 후기를 세나요',hwkLead('제품 이야기가 담긴 후기만 세요. 별점은 보지 않고 글만 봐요.'),
-  ['내용 없는 짧은 글, 다른 옵션 이야기, 같은 글을 여러 번 올린 것은 빼요.',
-   '<span style="white-space:nowrap">배송·가격·응대</span> 이야기는 따로 모아 보여 드리고, 후기지수에는 넣지 않아요.',
-   '별점 5점에 ‘한 달 만에 코팅이 벗겨졌어요’ 같은 글이 흔해서, 별점 대신 글을 봐요.'])}
- ${hwkSec(3,'이야기는 한 줄로 모아요',hwkLead('말은 달라도 뜻이 같은 후기를 한 줄로 묶고, 몇 건인지 세요.')+mergeEx(),
-  ['후기 수천 건을 먼저 읽고, 자주 나오는 이야기부터 찾아요.',
-   '한 줄 문구는 후기에서 많이 나온 표현을 바탕으로 정해요.',
-   '몇 개 없는 후기는 문구로 만들지 않아요. 몇 사람의 말이 모두의 이야기처럼 보이지 않게요.',
-   '트러블이나 녹처럼 안전과 이어진 이야기는 몇 개 없어도 따로 세요.',
+ ${hwkSec(1,'어떤 제품을 보나요',hwkLead('네이버 브랜드스토어에서 리뷰가 200건 이상인 제품을 봐요.'),
+  ['브랜드스토어에서 실제 구매자가 쓴 리뷰만 읽어요.',
+   '리뷰가 적으면 몇 사람 의견에 숫자가 크게 흔들려요.',
+   '브랜드 크기는 상관없어요. 리뷰 수만 봐요.',
+   '200건이 안 되는 제품은 ‘리뷰가 아직 적어요’로 보여 드려요.'])}
+ ${hwkSec(2,'어떤 후기를 읽나요',hwkLead('별점은 보지 않고, 제품 이야기가 담긴 글만 읽어요.'),
+  ['내용 없는 글, 다른 옵션 이야기, 복사해 올린 글은 빼요.',
+   '<span style="white-space:nowrap">배송·가격·응대</span> 이야기는 후기지수에 넣지 않아요.',
+   '별점 5점에도 ‘한 달 만에 코팅이 벗겨졌어요’ 같은 글이 흔해요.'])}
+ ${hwkSec(3,'이야기는 한 줄로 모아요',hwkLead('뜻이 같은 후기를 한 줄로 묶고, 몇 건인지 보여 드려요.')+mergeEx(),
+  ['후기 수천 건에서 자주 나오는 이야기를 찾아요.',
+   '문구는 후기에 많이 나온 표현으로 정해요.',
+   '몇 사람만 한 이야기는 한 줄로 만들지 않아요.',
+   '트러블이나 녹처럼 안전과 이어진 이야기는 적어도 빠뜨리지 않아요.',
    '후기 글은 그대로 옮기지 않아요. 원본은 브랜드스토어에서 볼 수 있어요.'])}
  ${hwkSec(4,'숫자는 이렇게 나와요',hwkLead('제품 이야기를 한 후기 중 <b>문제를 말하지 않은 후기의 비율</b>이에요.')+`
   <div class="hwkx"><div class="t-sub">예: 제품 이야기를 한 후기가 100건이고, 그중 10건이 아쉬운 점을 말했다면</div>
    <div class="fbar" role="img" aria-label="문제를 말하지 않은 후기 90건, 문제를 말한 후기 10건"><i class="fn" style="width:90%"></i><i class="fx" style="width:10%"></i></div>
    <div class="t-body" style="margin-top:8px">후기지수는 <span class="hidx" style="font-size:22px">90</span>이에요.</div></div>`,
-  ['좋은 점과 아쉬운 점을 같이 말한 후기도 ‘문제를 말한 후기’로 세요. 숫자가 좋게 나오는 쪽으로 세지 않아요.',
-   '코팅처럼 써 봐야 아는 이야기는 한 달 써 본 후기만 세요.',
+  ['좋은 점과 아쉬운 점을 함께 말한 후기도 ‘문제를 말한 후기’에 넣어요.',
+   '코팅처럼 오래 써야 아는 이야기는 한 달 써 본 후기만 봐요.',
    '소수점 아래는 버려요. 좋게 반올림하지 않아요.'])}
  ${hwkSec(5,'숫자에 따라 이렇게 나눠요',`<div>${[['제품 이야기를 한 후기 50건 미만','표본 부족'],['후기지수 85 이상','대체로 만족'],['65 이상 85 미만','의견 갈림'],['65 미만','대체로 불만']]
     .map(([a,l])=>`<div class="ln t-body" style="padding:10px 0;border-bottom:.5px solid var(--line)"><span style="color:var(--sub)">${a}</span>
      <span style="display:flex;align-items:center;gap:6px;font-weight:700;color:${LCOL(l)}"><span class="dot" style="background:${LDOT(l)}"></span>${l}</span></div>`).join('')}</div>
-  <div class="t-sub" style="margin-top:10px;text-wrap:balance">제품 이야기를 한 후기가 50건이 안 되면 숫자를 보여 드리지 않아요. 100건이 안 되면 ‘후기가 더 모이면 바뀔 수 있어요’를 함께 적어요.</div>`)}
- <div class="hwknote">${hwkSec(0,'알아 두세요',hwkLi(['후기지수는 후기에 담긴 이야기를 센 숫자예요. 숫자가 낮다고 제품이 나쁘다는 뜻은 아니에요. 쓰는 사람과 쓰는 방법에 따라 잘 맞는 제품이 달라요.',
-  '후기지수가 제품을 직접 써 보거나 품질과 안전을 확인한 결과는 아니에요. 후기에 대해서만 이야기해요.',
-  '후기지수는 좋고 나쁨을 정하지 않아요. 모든 제품을 같은 기준으로 세어 보여 드릴 뿐이에요.']))}</div></div>`;
+  <div class="t-sub" style="margin-top:10px;text-wrap:balance">50건 미만은 숫자를 보여 드리지 않아요. 100건 미만은 ‘후기가 더 모이면 바뀔 수 있어요’를 함께 적어요.</div>`)}
+ <div class="hwknote">${hwkSec(0,'알아 두세요',hwkLi(['숫자가 낮다고 나쁜 제품은 아니에요. 쓰는 사람과 방법에 따라 잘 맞는 제품이 달라요.',
+  '제품을 직접 써 보거나 품질 · 안전을 검사한 결과가 아니에요. 후기만 정리했어요.',
+  '모든 제품에 같은 기준을 써요.']))}</div></div>`;
 const sheet=p=>{if(!S.sheet)return'';
  const inner=['bsort','bfilter'].includes(S.sheet)?bSheet():S.sheet==='mcats'?`<div class="pad"><div class="t-h">카테고리</div><div class="t-cap" style="margin-top:2px">모아 사기가 열린 곳만 보여드려요</div><div class="mtree" style="margin-top:10px">${mcatTree()}</div></div>`
   :S.sheet==='msort'?`<div class="pad"><div class="t-h">정렬</div><div style="margin-top:8px">${MSORTS.map(([k,t])=>`<button class="srow" data-a="msort:${k}"><span>${t}</span>${S.msort===k?ic('check',20,'var(--brand)',2.6):''}</button>`).join('')}</div></div>`
@@ -1873,7 +1876,7 @@ const pcHow=p=>{const L=LAB(p),r=rateOf(p),max=Math.max(...p.exclWhy.map(x=>x[1]
   <div style="margin-top:20px;font-size:16px;font-weight:700">${L==='표본 부족'?'아직 후기지수를 매기지 않았어요':`이렇게 ‘${L}’${J(L,'이','가')} 됐어요`}</div>
   <div class="t-body" style="margin-top:6px;color:var(--ink2)">${L==='표본 부족'?'제품 이야기가 50건이 안 돼서 아직 매기지 않았어요. 몇 건만 더 들어와도 숫자가 크게 달라져서요.'
    :bySent(`제품 이야기를 한 후기 ${nf(p.evalN)}건 중 문제를 말한 후기가 ${nf(p.probN)}건, <b class="num">${(r*100).toFixed(1)}%</b>예요. 그래서 후기지수는 <b class="num">${idxR(r)}</b>이고, ${idxR(r)>=85?'85 이상':idxR(r)>=65?'65 이상 85 미만':'65 미만'}이라 ${Q(L)}${J(L,'이에요','예요')}.`)}</div>
-  <div class="t-cap" style="margin-top:4px">코팅처럼 시간이 지나야 알 수 있는 이야기는 한 달 써 본 후기에서만 셌어요.</div>
+  <div class="t-cap" style="margin-top:4px">코팅처럼 오래 써야 아는 이야기는 한 달 써 본 후기만 봤어요.</div>
   <button class="more" data-a="sheet:method">기준표 전체 보기 ${ic('chev',14,'var(--brand)',2.2)}</button></div>
  <div><div style="font-size:16px;font-weight:700">제외한 이유</div>
   <div style="margin-top:4px">${p.exclWhy.map(([t,c])=>`<div class="why" style="font-size:14px"><div style="flex:1;min-width:0;padding-right:14px"><div>${t}</div>
@@ -1961,8 +1964,8 @@ const keyLine=(x,key)=>{if(pend(x))return x.nv.c?`네이버 별점 <b class="num
 
 const NW=t=>`<span style="white-space:nowrap">${t}</span>`;   // 「궁중팬·웍」 같은 이름이 가운뎃점에서 줄바꿈되지 않게
 const distBar=items=>{const cnt=LABS.map(l=>[l,items.filter(x=>labOf(x)===l).length]).filter(x=>x[1]),pn=items.filter(pend).length;items=items.filter(x=>!pend(x));   // 막대는 분석을 마친 제품만
- return (pn?`<div class="t-cap" style="margin-top:12px;margin-bottom:-8px">후기 분석을 마친 <b class="num" style="color:var(--ink2)">${nf(items.length)}종</b> · 나머지 ${nf(pn)}종은 분석 전이에요</div>`:'')+`<div class="bar" style="height:8px;margin-top:14px" role="img" aria-label="${cnt.map(([l,n])=>l+' '+n+'개').join(', ')}">${cnt.map(([l,n])=>`<i style="width:${n/items.length*100}%;background:${LDOT(l)}"></i>`).join('')}</div>
- <div style="display:flex;gap:6px 14px;flex-wrap:wrap;margin-top:9px;font-size:13px;color:var(--ink2)">${cnt.map(([l,n])=>`<span style="display:inline-flex;align-items:center;gap:5px"><span class="dot" style="background:${LDOT(l)}"></span>${l} <b class="num">${n}</b></span>`).join('')}</div>`};
+ return (pn?`<div class="t-cap" style="margin-top:12px;margin-bottom:-8px">분석을 마친 <b class="num" style="color:var(--ink2)">${nf(items.length)}종</b> · 분석 전 ${nf(pn)}종</div>`:'')+`<div class="bar" style="height:8px;margin-top:14px" role="img" aria-label="${cnt.map(([l,n])=>l+' '+n+'개').join(', ')}">${cnt.map(([l,n])=>`<i style="width:${n/items.length*100}%;background:${LDOT(l)}"></i>`).join('')}</div>
+ <div class="dleg">${cnt.map(([l,n])=>`<span><span class="dot" style="background:${LDOT(l)}"></span>${l} <b class="num">${n}</b></span>`).join('')}</div>`};
 
 const favBtn=(x,s=22)=>{const f=!!S.fav[x.id];return `<button class="ib2" data-a="fav:${x.id}" aria-pressed="${f}" aria-label="${x.name} 찜">${ic('heart',s,f?'var(--brand)':'var(--meta)',1.8,f?'var(--brand)':'none')}</button>`};
 const cmpBtn=x=>{if(pend(x))return '';const c=!!S.cmp[x.id];return `<button class="cbtn ${c?'on':''}" data-a="cmp:${x.id}" aria-pressed="${c}">${c?'담음':'＋ 비교'}</button>`};
@@ -2007,7 +2010,7 @@ const listBody=sub=>{const all=allIn(sub),key=lkey(sub),items=sortItems(filt(all
  <div class="pad" style="padding-top:26px;padding-bottom:10px"><div style="background:var(--surface2);border-radius:16px;padding:18px">
   <div style="font-size:15px;font-weight:700">찾는 ${sub}이 없나요?</div><div class="t-sub" style="margin-top:3px">알려주시면 후기를 모아 둘게요.</div>
   <button class="tbtn" style="margin-top:12px;background:var(--surface)" data-a="search">이 제품 후기 모아주세요</button></div></div>
- <div class="foot">${midOf(sub).dom==='육아용품'?`<div class="t-cap" style="color:var(--ink2);margin-bottom:6px">${SAFETY}</div>`:''}<div class="t-cap">별점과 리뷰 수는 네이버 쇼핑에서 그대로 옮겨 왔어요.</div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div>
+ <div class="foot">${midOf(sub).dom==='육아용품'?`<div class="t-cap" style="color:var(--ink2);margin-bottom:6px">${SAFETY}</div>`:''}<div class="t-cap">별점과 리뷰 수는 네이버 쇼핑 그대로예요.</div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div>
  </div>`};
 
 const tabBar=(sub,act=1)=>{const key=typeof act==='number'?['home','cats','cmp','fav'][act]:act;   // 칸 이름으로 활성 구분 (탭이 늘어도 밀리지 않게)
@@ -2061,7 +2064,7 @@ const pcList=sub=>{const all=allIn(sub),key=lkey(sub),items=sortItems(filt(all),
   <div style="margin-top:28px;background:var(--surface2);border-radius:16px;padding:20px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px">
    <div><div style="font-size:16px;font-weight:700">찾는 ${sub}이 없나요?</div><div class="t-sub" style="margin-top:2px">알려주시면 후기를 모아 둘게요.</div></div>
    <button class="tbtn" style="background:var(--surface)" data-a="search">이 제품 후기 모아주세요</button></div>
-  <div class="foot">${midOf(sub).dom==='육아용품'?`<div class="t-cap" style="color:var(--ink2);margin-bottom:6px">${SAFETY}</div>`:''}<div class="t-cap">별점과 리뷰 수는 네이버 쇼핑에서 그대로 옮겨 왔어요.</div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div>
+  <div class="foot">${midOf(sub).dom==='육아용품'?`<div class="t-cap" style="color:var(--ink2);margin-bottom:6px">${SAFETY}</div>`:''}<div class="t-cap">별점과 리뷰 수는 네이버 쇼핑 그대로예요.</div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div>
  </main></div></div>`+pcTray({sub})};
 
 /* ════ 전체보기 — 대분류 · 중분류 제품을 후기지수 갈래로 나눔 ════
@@ -2099,7 +2102,7 @@ const allBody=()=>{const sc=S.ascope,dom=aDom(sc),gs=allGroups(sc),n=gs.reduce((
  ${g?`<div class="t-cap pad" id="c-lstart" style="padding-top:14px;padding-bottom:4px;scroll-margin-top:8px">${g.l==='후기 분석 중'||g.l==='리뷰가 아직 적어요'?'리뷰 많은 순':g.l==='표본 부족'?'모은 후기 많은 순':'후기지수 높은 순'}</div>
   ${pgSlice(g.xs,1).map(x=>lcard(x,'default',1)).join('')}${pager(g.xs.length)}`
  :gs.map(g=>`<section class="asec">${aHead(g)}${g.xs.slice(0,ATOP).map(x=>lcard(x,'default',1)).join('')}${aMore(g)}</section>`).join('')}
- <div class="foot"><div class="t-cap">별점과 리뷰 수는 네이버 쇼핑에서 그대로 옮겨 왔어요.</div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div>
+ <div class="foot"><div class="t-cap">별점과 리뷰 수는 네이버 쇼핑 그대로예요.</div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div>
  </div>`};
 const aTable=(xs,top)=>`<div class="ptw" style="margin-top:${top}px"><table class="ptable ltable" style="table-layout:fixed"><thead><tr><th style="width:52%">제품</th><th style="width:22%">후기지수</th><th class="r" style="width:14%">가격</th><th style="width:12%"></th></tr></thead><tbody>
  ${xs.map(x=>pcRow(x,null,1)).join('')}</tbody></table></div>`;
@@ -2125,7 +2128,7 @@ const pcAll=()=>{const sc=S.ascope,dom=aDom(sc),gs=allGroups(sc),n=gs.reduce((a,
   ${g?`<div class="sortrow" id="c-lstart" style="scroll-margin-top:90px"><span class="t-sub">${g.l==='후기 분석 중'||g.l==='리뷰가 아직 적어요'?'리뷰 많은 순':g.l==='표본 부족'?'모은 후기 많은 순':'후기지수 높은 순'}</span></div>
    ${aTable(pgSlice(g.xs),10)}${pager(g.xs.length,true)}`
   :gs.map(g=>`<section class="asec pc">${aHead(g,1)}${aTable(g.xs.slice(0,ATOP),12)}${aMore(g,1)}</section>`).join('')}
-  <div class="foot"><div class="t-cap">별점과 리뷰 수는 네이버 쇼핑에서 그대로 옮겨 왔어요.</div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div>
+  <div class="foot"><div class="t-cap">별점과 리뷰 수는 네이버 쇼핑 그대로예요.</div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div>
  </main></div></div>`};
 
 /* ════ 비교 화면 ════
@@ -2167,7 +2170,7 @@ const cmpPairOf=items=>{let p=(S.cpair||[]).filter(id=>items.some(x=>x.id===id))
 // 비교함이 비었거나 하나만 있을 때 — 담긴 제품은 보여주고 뺄 수 있게
 const cmpEmpty=(sub,items)=>{const n=items.length;
  if(!sub)return `<div style="padding:44px 24px;text-align:center"><div class="t-h">비교함이 비어 있어요</div>
-  <div class="t-sub" style="margin-top:6px">보고 싶은 제품 목록에서 ‘＋ 비교’를 누르면 여기에 모여요. 같은 종류끼리 최대 4개까지 담을 수 있어요.</div>
+  <div class="t-sub" style="margin-top:6px">보고 싶은 제품 목록에서 ‘＋ 비교’를 눌러 담아 보세요. 같은 종류끼리 4개까지 담겨요.</div>
   <button class="tbtn" style="margin-top:16px" data-a="${S.view==='pc'?'mega:주방용품':'cats:'}">카테고리 둘러보기</button></div>`;
  return `<div style="padding:32px 20px 44px;text-align:center">
  ${n?`<div class="t-cap" style="margin-bottom:8px;text-align:left">${sub} 비교함에 담긴 제품</div>
@@ -2177,7 +2180,7 @@ const cmpEmpty=(sub,items)=>{const n=items.length;
      <div style="display:flex;align-items:center;gap:5px;margin-top:2px;font-size:13px;font-weight:600;color:${LCOL(L)}"><span class="dot" style="background:${LDOT(L)}"></span>${L}</div></div></button>
    <button class="tbtn" data-a="rmcmp:${x.id}" aria-label="${x.name} 비교함에서 빼기" style="flex-shrink:0">빼기</button></div>`}).join('')}`:''}
  <div class="t-h" style="margin-top:${n?26:0}px">${n?'하나 더 담으면 비교할 수 있어요':'비교함이 비어 있어요'}</div>
- <div class="t-sub" style="margin-top:6px">${sub} 목록에서 ‘＋ 비교’를 누르면 여기에 모여요. 같은 종류끼리 최대 4개까지 담을 수 있어요.</div>
+ <div class="t-sub" style="margin-top:6px">${sub} 목록에서 ‘＋ 비교’를 눌러 담아 보세요. 같은 종류끼리 4개까지 담겨요.</div>
  <button class="tbtn" style="margin-top:16px" data-a="list:${sub}">${sub} 목록으로 가기</button></div>`};
 
 const subSwitch=sub=>{const subs=cmpSubs();if(subs.length<2)return'';
@@ -2203,8 +2206,8 @@ const cmpBody=sub=>{const all=cmpList({sub});
   return gh+`<div class="crw"><div class="crl">${r.time?ic('clock',13,'var(--sub)',2.2):''}${r.label}${r.time?'<span class="t-cap" style="margin-left:4px">· 한 달 써 본 후기 중</span>':''}</div>
    <div class="crc">${r.cells.map(c=>`<div>${c}</div>`).join('')}</div></div>`}).join('')}
  ${S.cdiff&&hide?`<button class="more pad" data-a="cdiff" style="display:flex;padding-top:10px">접어 둔 ${hide}가지도 보기 ${ic('chev',14,'var(--brand)',2.2)}</button>`:''}
- <div class="foot"><div class="t-cap">숫자가 더 높은 쪽만 굵게 표시했어요. 어느 제품이 낫다고 정하지 않아요.</div>
-  <div class="t-cap">별점과 리뷰 수는 네이버 쇼핑에서 그대로 옮겨 왔어요.</div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div></div>`};
+ <div class="foot"><div class="t-cap">높은 숫자만 굵게 했어요. 어느 제품이 낫다는 뜻은 아니에요.</div>
+  <div class="t-cap">별점과 리뷰 수는 네이버 쇼핑 그대로예요.</div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div></div>`};
 
 /* PC — 담은 것 전부(최대 4개)를 한 표에 */
 const pcCompare=sub=>{const all=cmpList({sub}),mid=sub?midOf(sub).mid:null;
@@ -2229,8 +2232,8 @@ const pcCompare=sub=>{const all=cmpList({sub}),mid=sub?midOf(sub).mid:null;
     ${r.cells.map(c=>`<div class="pcgc">${c}</div>`).join('')}${all.length<4?'<div class="pcgc"></div>':''}</div>`}).join('')}
  </div>
  ${S.cdiff&&hide?`<button class="more" data-a="cdiff" style="margin-top:8px">접어 둔 ${hide}가지도 보기 ${ic('chev',14,'var(--brand)',2.2)}</button>`:''}
- <div class="foot" style="padding-bottom:60px"><div class="t-cap">숫자가 더 높은 쪽만 굵게 표시했어요. 어느 제품이 낫다고 정하지 않아요.</div>
-  <div class="t-cap">별점과 리뷰 수는 네이버 쇼핑에서 그대로 옮겨 왔어요.</div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div></div>`};
+ <div class="foot" style="padding-bottom:60px"><div class="t-cap">높은 숫자만 굵게 했어요. 어느 제품이 낫다는 뜻은 아니에요.</div>
+  <div class="t-cap">별점과 리뷰 수는 네이버 쇼핑 그대로예요.</div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div></div>`};
 
 /* ════ 홈 ════
    처음 온 사람: 검색 · 신뢰 문장 · 카테고리 · 고민별 · 별점만 보면 놓치는 이야기
@@ -2397,7 +2400,7 @@ const whyLine=I=>S.pOff?`<span>맞춤을 껐어요 · 모든 분께 같은 기�
  :`<span>새로고침하면 다른 제품이 나와요.</span>`;
 const forYouSec=(I,pc)=>{const xs=forYou(I);if(!xs.length)return '';const t=topSubs(I)[0],entryOnly=S.entry&&!S.recent.length&&!Object.keys(S.fav).filter(k=>S.fav[k]).length;
  const title=entryOnly?`‘${S.entry.kw}’ 찾아 오셨죠?`:`최근 ${S.recent.length||Object.keys(S.fav).filter(k=>S.fav[k]).length?'보신':'찾아보신'} ${t}${J(t,'과','와')} 비슷한 제품`;
- const sub2=entryOnly?`진짜 후기로 모은 ${t} ${nf(subCount(t))}종을 나란히 비교해 보세요.`:'모아보니 ‘대체로 만족’인 제품 중에서, 아직 안 보신 것만 골랐어요.';
+ const sub2=entryOnly?`진짜 후기로 모은 ${t} ${nf(subCount(t))}종을 비교해 보세요.`:'‘대체로 만족’ 중 아직 안 보신 제품이에요.';
  return `<section class="${pc?'':'hsec'} fysec" ${pc?'style="margin-top:36px"':''}><div class="${pc?'':'pad'}"><div class="t-h">${title}</div><div class="t-sub" style="margin-top:2px">${sub2}</div>
   <div class="why2">${whyLine(I)}</div></div>
   <div class="hs">${xs.map(x=>miniCard(x,`${x.sub}<i class="vb" aria-hidden="true"></i>모은 후기 ${nf(x.n)}건`)).join('')}</div>
@@ -2469,7 +2472,7 @@ const siteFoot=()=>`<footer class="sfoot">
  <nav class="sflinks" aria-label="서비스 정보">${[['서비스 소개','info:about'],['이용약관','info:terms'],['개인정보처리방침','info:privacy',1],['후기지수의 기준과 약속','sheet:method']]
   .map(([t,a,b])=>`<button data-a="${a}"${b?' class="sfb"':''}>${t}</button>`).join('')}</nav>
  <div class="t-cap sfbiz">${S.view==='pc'?BIZ.map(([k,v])=>`<span style="white-space:nowrap">${k} ${v}</span>`).join('<i class="vb" aria-hidden="true"></i>'):BIZ.map(([k,v])=>`<div>${k} ${v}</div>`).join('')}</div>
- <div class="t-cap" style="margin-top:12px">별점과 리뷰 수는 네이버 쇼핑에서 그대로 옮겨 왔어요. 후기지수는 네이버와 제휴하지 않은 독립 서비스예요.</div>
+ <div class="t-cap" style="margin-top:12px">별점과 리뷰 수는 네이버 쇼핑 그대로예요. 후기지수는 네이버와 제휴하지 않은 독립 서비스예요.</div>
  <div class="t-cap" style="margin-top:6px">© 2026 후기지수</div>
  <div class="t-cap" style="margin-top:14px">${protoNote()}</div></footer>`;
 
@@ -2481,41 +2484,41 @@ const aboutBody=()=>{const fp=allIn('프라이팬').filter(x=>x.real&&!isThin(x)
   <div class="abt-nm"><div class="abt-nt">${t}</div><div class="t-body abt-nd">${d}</div></div></div>`;
  const use=[['종류부터 골라 보세요','같은 종류를 리뷰 많은 순으로 모아 봐요. 후기지수 높은 순으로도 볼 수 있어요.'],
   ['걱정되는 이야기만 모아 보세요','코팅이 오래가는지, 손잡이가 뜨거워지는지처럼 내게 중요한 이야기만 골라 볼 수 있어요.'],
-  ['두세 개를 나란히 놓아 보세요','같은 기준으로 견주면 어디가 다른지 바로 보여요.'],
+  ['두세 개를 비교해 보세요','같은 기준으로 견주면 어디가 다른지 바로 보여요.'],
   ['마지막 결정은 직접 하세요','숫자는 출발점이에요. 쓰는 사람과 쓰는 방법에 따라 잘 맞는 제품이 달라요.']];
  const promise=[['리뷰를 직접 받지 않아요','네이버 브랜드스토어에 쌓인, 산 사람의 리뷰만 읽어요.'],
-  ['브랜드를 평가하지 않아요','같은 브랜드라도 제품마다 후기를 따로 세어요.'],
+  ['브랜드를 평가하지 않아요','같은 브랜드라도 제품마다 따로 매겨요.'],
   ['돈을 받고 숫자나 순서를 바꾸지 않아요','브랜드스토어로 가는 링크에도 제휴 수수료를 붙이지 않아요.'],
-  ['모아 사기는 따로 운영해요','모아 사기로는 브랜드에서 수수료를 받아요. 그래도 후기지수의 숫자, 순서, 추천에는 영향을 주지 않아요.']];
+  ['모아 사기는 따로 운영해요','모아 사기는 브랜드에서 수수료를 받아요. 후기지수의 숫자 · 순서 · 추천에는 영향을 주지 않아요.']];
  return `<div class="abt">
  <section class="abt-hero"><div class="abt-logo">${logoMark(64)}</div>
   <h1 class="abt-h1">별점 말고, 후기지수</h1>
-  <p class="abt-lead">네이버 브랜드스토어의 리뷰를 하나하나 읽고, 제품 이야기가 담긴 진짜 후기만 세어 제품마다 숫자 하나로 보여드려요.</p></section>
+  <p class="abt-lead">네이버 브랜드스토어 리뷰를 하나하나 읽고, 제품마다 숫자 하나로 보여 드려요.</p></section>
 
  <section class="abt-sec"><h2 class="abt-h2">이름에 담은 두 가지 뜻</h2>
   <div class="abt-read" aria-hidden="true">${[...'후기지수'].map(c=>`<span>${c}</span>`).join('')}</div>
-  ${row('後記指數','','후기로 만든 지수','후기를 읽고 진짜 후기만 세어, 제품이 실제로 어떤 평을 받는지 숫자로 보여드려요.')}
-  ${row('後起之秀','','뒤에 일어난 빼어난 사람','무협에서 그 세대의 촉망받는 젊은 고수를 부르는 말이에요. 브랜드 크기와 상관없이, 후기로 증명된 제품을 찾아 드린다는 뜻을 담았어요.',1)}
+  ${row('後記指數','','후기로 만든 지수','제품이 실제로 어떤 평을 받는지 후기로 보여 주는 숫자예요.')}
+  ${row('後起之秀','','뒤에 일어난 빼어난 사람','무협에서 촉망받는 젊은 고수를 부르는 말이에요. 브랜드 크기와 상관없이 후기로 증명된 제품을 찾는다는 뜻이에요.',1)}
   <p class="abt-sr">後記指數(후기지수), 後起之秀(후기지수)</p></section>
 
  <section class="abt-sec"><h2 class="abt-h2">왜 만들었나요</h2>
   <p class="t-body abt-p">제품 하나를 고르려고 해도 이런 일이 되풀이돼요.</p>
-  ${[['리뷰가 너무 많아요','인기 제품은 리뷰가 수천, 수만 개씩 쌓여 있어요. 하나하나 다 읽어 볼 수가 없어요.'],
-   ['어떤 제품이 있는지 다 찾기 어려워요','같은 종류라도 브랜드마다 스토어가 따로라, 비교할 후보를 모으는 일부터 시간이 걸려요.'],
-   ['광고와 추천이 너무 많아요','광고, 협찬 글, 추천 목록 사이에서 실제로 써 본 사람의 이야기를 골라내기 어려워요.'],
-   ['별점은 거의 같아요','별점은 대부분 4점대 후반이라 별점만으로는 고르기 어려워요. 그런데 리뷰를 하나하나 읽어 보면 이야기가 꽤 달라요.']]
+  ${[['리뷰가 너무 많아요','인기 제품은 리뷰가 수만 개라 다 읽을 수 없어요.'],
+   ['어떤 제품이 있는지 다 찾기 어려워요','브랜드마다 스토어가 따로라, 비교할 후보를 모으기도 어려워요.'],
+   ['광고와 추천이 너무 많아요','광고와 협찬 글 사이에서 실제 사용 후기를 찾기 어려워요.'],
+   ['별점은 거의 같아요','별점은 대부분 4점대 후반으로 비슷해요. 리뷰를 읽어 보면 이야기가 꽤 달라요.']]
    .map(([t,d])=>`<div class="abt-li"><div class="abt-lt">${t}</div><div class="t-body abt-ld">${d}</div></div>`).join('')}
   <div class="abt-cmp" role="img" aria-label="실제 프라이팬 ${fp.length}종의 네이버 별점은 ${rmin}에서 ${rmax}, 후기지수는 ${imin}에서 ${imax}">
    <div class="abt-ct">프라이팬 ${fp.length}종을 두 숫자로 보면</div>
    <div class="abt-cr"><span class="abt-cl">네이버 별점</span>${bar(rmin,rmax,5)}<b class="num">${rmin}~${rmax}</b></div>
    <div class="abt-cr"><span class="abt-cl">후기지수</span>${bar(imin,imax,100)}<b class="num">${imin}~${imax}</b></div>
-   <div class="t-cap" style="margin-top:8px">막대는 별점 5점, 후기지수 100점을 끝으로 한 범위예요. 실제 후기로 계산했어요.</div></div>
-  <p class="t-body abt-p"><b>후기지수는 이 수고를 대신하려고 만들었어요.</b><br>브랜드스토어가 있는 브랜드의 제품을 종류별로 한곳에 모아요. 광고 글 대신, 산 사람이 브랜드스토어에 쓴 리뷰만 하나하나 읽어요. 내용 없는 글과 복사해 올린 글은 빼고, 남은 후기 중 문제를 말하지 않은 후기가 얼마나 되는지 숫자 하나로 알려드려요.</p></section>
+   <div class="t-cap" style="margin-top:8px">막대 끝은 별점 5점, 후기지수 100이에요. 실제 후기로 계산했어요.</div></div>
+  <p class="t-body abt-p"><b>후기지수는 이 수고를 대신하려고 만들었어요.</b><br>브랜드스토어 제품을 종류별로 한곳에 모아요. 실제 구매자가 쓴 리뷰만 읽고, 문제를 말하지 않은 후기가 얼마나 되는지 숫자 하나로 알려 드려요.</p></section>
 
  <section class="abt-sec"><h2 class="abt-h2">수천 개의 리뷰를 몇 줄로</h2>
-  <p class="t-body abt-p">리뷰는 사람마다 말이 달라요. 뜻이 같은 말을 한 줄로 묶고, 그 이야기를 한 후기가 몇 건인지 세어 보여드려요.</p>
+  <p class="t-body abt-p">말은 달라도 뜻이 같은 후기를 한 줄로 묶고, 몇 건인지 보여 드려요.</p>
   ${mergeEx()}
-  <p class="t-body abt-p">문구는 후기에서 많이 나온 표현을 바탕으로 정해요. 몇 개 없는 후기는 문구로 만들지 않고, 숫자를 함께 적어 몇 사람의 이야기인지 알 수 있게 해요.</p></section>
+  <p class="t-body abt-p">문구는 후기에 많이 나온 표현으로 정하고, 몇 건인지 함께 적어요.</p></section>
 
  <section class="abt-sec"><h2 class="abt-h2">이렇게 써 주세요</h2>
   ${use.map(([t,d])=>`<div class="abt-li"><div class="abt-lt">${t}</div><div class="t-body abt-ld">${d}</div></div>`).join('')}</section>
@@ -2755,7 +2758,7 @@ const pcSearch=()=>pcProto()+pcGnb({sub:null,mid:null})+`<div class="wrap" style
  <div class="pcrumb"><button data-a="home" style="color:var(--meta)">홈</button><span aria-hidden="true">›</span><b>검색</b></div>
  <h1 class="t-title">‘${escA(S.q)}’ 검색 결과</h1>
  <div style="max-width:980px">${resHTML(S.q,true)}</div>
- <div class="foot"><div class="t-cap">별점과 리뷰 수는 네이버 쇼핑에서 그대로 옮겨 왔어요.</div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div></div>`+pcTray({sub:S.lsub});
+ <div class="foot"><div class="t-cap">별점과 리뷰 수는 네이버 쇼핑 그대로예요.</div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div></div>`+pcTray({sub:S.lsub});
 
 // 입력하는 동안에는 결과 칸만 바꿈 (화면 전체를 다시 그리면 입력이 끊김)
 function searchLive(inp){S.q=inp.value;S.sqDone=false;const root=inp.closest('[data-sroot]')||document;
@@ -2805,13 +2808,13 @@ const favBody=pc=>{const gs=favGroups(),n=favItems().length,news=favItems().filt
 const favTop=()=>rootTop(`찜${favSegOn()?'':` <span class="num" style="color:var(--meta);font-weight:500">${favItems().length}</span>`}`);
 const favScreen=()=>{const f=favBody(false),moa=favSeg()==='moa';return `<div class="scr" id="scr"><div class="pad" style="padding-top:14px">${f.noti}${favSegEl()}${moa?'':f.side}</div>
  <div class="pad">${moa?moaMine():f.main}</div>
- <div class="foot"><div class="t-cap">찜은 이 기기에 저장돼요. 알림을 받으려고 연결하면 다른 기기에서도 이어져요.</div><div class="t-cap" style="margin-top:6px">프로토타입 안내: 소식과 숫자는 모두 가상이에요</div></div></div>`};
+ <div class="foot"><div class="t-cap">찜은 이 기기에 저장돼요. 연결하면 다른 기기에서도 볼 수 있어요.</div><div class="t-cap" style="margin-top:6px">프로토타입 안내: 소식과 숫자는 모두 가상이에요</div></div></div>`};
 /* PC */
 const pcFavs=()=>{const f=favBody(true);return pcProto()+pcGnb({sub:null,mid:null})+`<div class="wrap" style="padding-bottom:140px">
  <div class="pcrumb"><button data-a="home" style="color:var(--meta)">홈</button><span aria-hidden="true">›</span><b>찜</b></div>
  <h1 class="t-title">찜${favSegOn()?'':` <span class="num" style="color:var(--meta);font-weight:500">${f.n}</span>`}</h1>
  <div class="favgrid"${f.empty?' style="display:block"':''}><aside${f.empty?' style="max-width:480px"':''}>${f.noti}${favSeg()==='moa'?'':f.side}</aside><main style="min-width:0">${favSegEl()}${favSeg()==='moa'?moaMine():f.main}</main></div>
- <div class="foot"><div class="t-cap">찜은 이 기기에 저장돼요. 알림을 받으려고 연결하면 다른 기기에서도 이어져요.</div><div class="t-cap" style="margin-top:6px">프로토타입 안내: 소식과 숫자는 모두 가상이에요</div></div></div>`+pcTray({sub:S.lsub})};
+ <div class="foot"><div class="t-cap">찜은 이 기기에 저장돼요. 연결하면 다른 기기에서도 볼 수 있어요.</div><div class="t-cap" style="margin-top:6px">프로토타입 안내: 소식과 숫자는 모두 가상이에요</div></div></div>`+pcTray({sub:S.lsub})};
 
 /* 창: 연결(로그인) · 알림 설정 */
 const loginSheet=()=>`<div class="pad"><div class="t-h">${S.pendJoin?'참여하시려면 연결해 주세요':'알림을 받으려면 연결해 주세요'}</div>
@@ -2835,7 +2838,7 @@ const notiSheet=()=>`<div class="pad"><div class="t-h">알림 설정</div><div c
 const storyData=(p,c)=>{const all={m:c.m,g:c.g,b:c.b},mon=c.time?{m:c.m,g:c.g,b:c.b}:{m:c.mm,g:c.mg,b:c.mb};
  return {all,mon,base:c.time?p.month:p.n,bn:c.time?'한 달 써 본 후기':'모은 후기'}};
 // 한 달 뒤 달라지는지 — 전체와 한 달 써 본 후기의 좋다 비율 차이
-const monthShift=(p,c)=>{if(c.time)return {txt:'이 이야기는 시간이 지나야 알 수 있어서, 처음부터 한 달 써 본 후기만 셌어요.',kind:'time'};
+const monthShift=(p,c)=>{if(c.time)return {txt:'오래 써야 아는 이야기라, 한 달 써 본 후기만 봤어요.',kind:'time'};
  const d=storyData(p,c);if(!d.mon.m)return {txt:'한 달 써 본 분의 이야기는 아직 없어요.',kind:'few'};
  if(d.mon.m<10)return {txt:`한 달 써 본 분의 이야기가 아직 ${d.mon.m}건뿐이라 비교하기 일러요.`,kind:'few'};
  // 차이는 화면에 보이는 반올림 숫자로 계산 — ‘40% → 35%’인데 ‘비슷해요’가 나오지 않게
@@ -2899,8 +2902,7 @@ const brandParts=(b,pc)=>{const xs=brandItems(b),subs=[...new Set(xs.map(x=>x.su
   <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
    <button class="tbtn ${f?'on':''}" data-a="follow:${escA(b)}" aria-pressed="${f}" style="${f?'border-color:var(--brand);color:var(--brand);background:var(--brandBg)':''}">${f?ic('check',16,'var(--brand)',2.6)+'새 제품 알림 받는 중':'새 제품이 모이면 알려주세요'}</button>
    ${brandStore(b)?`<a class="tbtn" href="${brandStore(b)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">${ic('ext',16,'var(--ink2)')}브랜드스토어</a>`:`<button class="tbtn" data-a="say:새 창에서 ${escA(b)} 브랜드스토어가 열려요">${ic('ext',16,'var(--ink2)')}브랜드스토어</button>`}</div>
-  <div class="bnote">${bySent('후기지수는 브랜드를 평가하지 않아요. 같은 브랜드라도 제품마다 후기를 따로 모아요.')}</div>
-  ${distBar(xs)}`;
+  <div class="bstat">${distBar(xs)}<div class="bnote">${bySent('후기지수는 브랜드를 평가하지 않아요. 제품마다 따로 매겨요.')}</div></div>`;   // 12-12 가독성: 분석 숫자 · 막대 · 범례 · 안내를 한 칸에
  return {head}};
 
 /* 브랜드 화면 본문 — 쇼핑몰형: 소분류로 골라 보기 · 정렬 · 필터 · 큰 사진 그리드 · 비교는 그대로 (2026-10-13) */
@@ -2952,14 +2954,14 @@ const brandTop=t=>`<div class="top"><button class="ib" data-a="brandback" aria-l
 const brandBody=()=>{const s=brandParts(S.brand);return `<div class="scr" id="scr"><div class="pad" style="padding-top:16px">${s.head}</div>
  <div class="msticky">${bSubRow()}${bTools()}</div>
  <div class="pad">${bHead()}${bGrid(false)}</div><div class="pad" style="padding-top:18px"><button class="more" data-a="brands">다른 브랜드 둘러보기 ${ic('chev',14,'var(--brand)',2.2)}</button></div>
- <div class="foot"><div class="t-cap">별점과 리뷰 수는 네이버 쇼핑에서 그대로 옮겨 왔어요.</div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div></div>`};
+ <div class="foot"><div class="t-cap">별점과 리뷰 수는 네이버 쇼핑 그대로예요.</div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div></div>`};
 // 브랜드 모아보기 — 가나다순, 초성으로 묶음
 // 브랜드 모아보기 — 대분류로 좁히고(그 대분류 제품이 있는 브랜드만), 자음으로 묶음 (2026-10-13 대분류 칩 추가)
 const bIn=(b,d)=>brandItems(b).filter(x=>!d||(x.dom||midOf(x.sub).dom)===d);
 // 브랜드마다 대분류별 제품 수 — 브랜드 1,000곳 × 대분류를 매번 거르지 않게(제품이 바뀌면 realIdx 가 비움)
 let BDN=null;const bN=(b,d)=>{if(!BDN){BDN=new Map();ALL().forEach(x=>{const c=BDN.get(x.brand)||BDN.set(x.brand,{}).get(x.brand),k=x.dom||midOf(x.sub).dom;c['']=(c['']||0)+1;c[k]=(c[k]||0)+1})}return (BDN.get(b)||{})[d||'']||0};
 const brandIndex=pc=>{const all=allBrands(),d=S.bdom,bs=all.filter(b=>bN(b,d)),keys=[...new Set(bs.map(choKey))];
- return `<div class="t-sub" style="margin-top:4px">후기지수가 후기를 모은 ${d?d+' ':''}브랜드 ${nf(bs.length)}곳이에요. 브랜드 공식 스토어가 있는 곳만 모아요.</div>
+ return `<div class="t-sub" style="margin-top:4px">브랜드스토어가 있는 ${d?d+' ':''}브랜드 ${nf(bs.length)}곳이에요.</div>
  <div class="dseg bdseg" role="tablist" style="margin-top:12px">${[[null,'전체',all.length],...Object.keys(TAX).map(k=>[k,k,all.filter(b=>bN(b,k)).length])]
   .map(([v,t,n])=>`<button role="tab" aria-selected="${d===v}" class="${d===v?'on':''}" data-a="bdom:${v||''}">${t} <span class="num" style="opacity:.7">${nf(n)}</span></button>`).join('')}</div>
  <div class="fchips" style="margin-top:10px">${keys.map(k=>`<button class="chip" data-a="bjump:${k}">${k}</button>`).join('')}</div>
@@ -2978,7 +2980,7 @@ const pcBrand=()=>{const s=brandParts(S.brand,true);return pcProto()+pcGnb({sub:
  <div style="max-width:620px">${s.head}</div>
  <div class="lgrid" style="margin-top:26px">${bSide()}<main style="min-width:0"><div class="sortrow" style="margin-top:0">${bHead()}
   <select class="lsel" data-change="bsort" style="margin-left:auto" aria-label="정렬">${BSORTS.map(([k,t])=>`<option value="${k}" ${S.bsort===k?'selected':''}>${t}</option>`).join('')}</select></div>${bGrid(true)}</main></div>
- <div class="foot"><div class="t-cap">별점과 리뷰 수는 네이버 쇼핑에서 그대로 옮겨 왔어요.</div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div></div>`+pcTray({sub:bCmpSub()||S.lsub})};
+ <div class="foot"><div class="t-cap">별점과 리뷰 수는 네이버 쇼핑 그대로예요.</div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div></div>`+pcTray({sub:bCmpSub()||S.lsub})};
 const pcBrands=()=>pcProto()+pcGnb({sub:null,mid:null})+`<div class="wrap" style="padding-bottom:80px">
  <div class="pcrumb"><button data-a="home" style="color:var(--meta)">홈</button><span aria-hidden="true">›</span><b>브랜드</b></div>
  <h1 class="t-title">브랜드 모아보기</h1><div style="max-width:980px">${brandIndex(true)}</div></div>`;
@@ -3695,7 +3697,7 @@ function draw(){if(S.toast&&toastAt!==S.screen+'|'+S.pid){S.toast=null;clearTime
  document.body.classList.remove('pcmode');app.className='phone';
  const old=document.getElementById('scr');const top=old?old.scrollTop:0;
  app.innerHTML=protoFab()+(S.screen==='console'?`<div class="top"><div style="flex:1;font-size:17px;font-weight:700;padding-left:6px">운영 콘솔</div></div><div class="scr" id="scr"><div style="padding:60px 24px;text-align:center"><div class="t-h">운영 콘솔은 PC에서만 열려요</div><div class="t-sub" style="margin-top:6px">화면이 넓어야 후보 표와 브랜드 답변을 한눈에 볼 수 있어요.</div><button class="tbtn" style="margin-top:14px" data-a="home">서비스 화면으로</button></div></div>`:S.screen==='moa'?moaTop()+moaBody()+tabBar(null,'moa'):S.screen==='deal'?dealTop()+dealBody():S.screen==='noti'?notiTop()+notiScreen():S.screen==='info'?infoTop()+infoScreen():S.screen==='brand'?brandTop('브랜드')+brandBody()+bCmpFloat():S.screen==='brands'?(S.brandsInTab?catsTop()+catSegEl('brand')+brandsBody()+tabBar(null,1):brandTop('브랜드 모아보기')+brandsBody()):S.screen==='story'?storyTop()+storyBody():S.screen==='favs'?favTop()+favScreen()+tabBar(null,3):S.screen==='search'?searchTop()+searchBody():S.screen==='cats'?catsTop()+catSegEl('cat')+catsBody()+tabBar(null,1):S.screen==='home'?homeTop()+homeBody()+tabBar(S.lastSub,0):S.screen==='compare'?cmpTop(S.csub)+cmpBody(S.csub)+tabBar(S.csub,2):S.screen==='all'?allTop()+allBody()+tabBar(null,1):list?listTop(S.lsub)+listBody(S.lsub)+tabBar(S.lsub):topBar()+body(p)+bottomBar(p))+sheet(p)+toast;
- const sc=document.getElementById('scr');if(sc)sc.scrollTop=S.keepTop?top:(S.resetTop?0:top);S.keepTop=0;S.resetTop=0;bindChips();bindCats();focusQ();goAfterDraw();navSync();ttArm()}
+ const sc=document.getElementById('scr');if(sc)sc.scrollTop=S.keepTop?top:(S.resetTop?0:top);S.keepTop=0;S.resetTop=0;bindChips();bindCats();focusQ();goAfterDraw();navSync();ttArm();bindVeil()}
 
 const goAll=sc=>{S.prev=null;S.cq='';S.screen='all';S.ascope=sc;S.agrp=null;S.f={good:false,pmin:null,pmax:null,brands:[]};S.fbAll=false;S.sheet=null;S.mega=null;S.crowXs={};S.resetTop=1;draw()};
 const goList=sub=>{S.prev=null;S.cq='';S.screen='list';S.lsub=sub;S.lsort='rv';S.f={good:false,pmin:null,pmax:null,brands:[]};S.fbAll=false;S.sheet=null;S.mega=null;S.crowXs={};S.resetTop=1;draw()};
@@ -3721,8 +3723,9 @@ const sdMove=y=>{if(!sd)return;sd.d=Math.max(0,y-sd.y);sd.sh.style.transition='n
 const sdEnd=()=>{if(!sd)return;const {sh,d}=sd;sd=null;sh.style.transition='';if(d>90){const v=document.querySelector('.veil');v&&v.click()}else sh.style.transform='';
  if(d>8){sdSkip=1;setTimeout(()=>sdSkip=0,80)}};   // 닫은 뒤에 켬 — 놓은 자리(창 아래 목록)의 버튼이 눌리지 않게
 document.addEventListener('touchstart',e=>sdStart(e.touches[0].clientY,e.target),{passive:true});
-document.addEventListener('touchmove',e=>{if(e.target.closest&&e.target.closest('.veil')&&!e.target.closest('.sheet')){e.preventDefault();return}   // 창 바깥(어두운 곳)을 끌어도 뒤 화면은 안 움직임
- if(!sd)return;const y=e.touches[0].clientY;if(y>sd.y){if(e.cancelable)e.preventDefault();sdMove(y)}else if(!sd.d)sd=null},{passive:false});   // 아래로 끄는 동안은 브라우저 스크롤 · 새로고침을 막음, 위로 밀면 창 안 스크롤에 맡김
+const veilMove=e=>{if(!e.target.closest('.sheet')){e.preventDefault();return}   // 창 바깥(어두운 곳)을 끌어도 뒤 화면은 안 움직임
+ if(!sd)return;const y=e.touches[0].clientY;if(y>sd.y){if(e.cancelable)e.preventDefault();sdMove(y)}else if(!sd.d)sd=null};
+const bindVeil=()=>{const v=document.querySelector('.veil');if(v)v.addEventListener('touchmove',veilMove,{passive:false})};   // 12-12 스크롤 멈춤: 막는(passive:false) 손가락 끌기는 창이 열렸을 때 창에만 — 문서 전체에 걸면 화면을 내릴 때마다 브라우저가 이 코드를 기다려 가끔 멈춤   // 아래로 끄는 동안은 브라우저 스크롤 · 새로고침을 막음, 위로 밀면 창 안 스크롤에 맡김
 document.addEventListener('touchend',sdEnd,{passive:true});document.addEventListener('touchcancel',sdEnd,{passive:true});
 document.addEventListener('mousedown',e=>sdStart(e.clientY,e.target));document.addEventListener('mousemove',e=>sd&&e.buttons&&sdMove(e.clientY));document.addEventListener('mouseup',sdEnd);
 document.addEventListener('click',e=>{if(sdSkip){sdSkip=0;e.stopPropagation();e.preventDefault()}},true);   // 끌다 놓은 자리의 버튼이 눌리지 않게
