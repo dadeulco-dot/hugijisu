@@ -181,7 +181,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 .catg .cgr{margin-left:auto;font-size:12px;color:var(--sub);white-space:nowrap;align-self:flex-end}
 .catg .cgi{width:30px;height:30px;border-radius:15px;background:var(--surface);display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .catg b{display:block;font-size:16px;font-weight:700;letter-spacing:-.02em}
-.catg .t-cap{display:block;margin-top:1px}
+.catg .t-cap{display:block;margin-top:2px;color:var(--ink2)}
+.cgbox.long .catg{background:var(--tSand)}.cgbox.now .catg{background:var(--tGray)}   /* 오래 = 모래색 · 바로 = 옅은 회색 */
+.cgbox.dfx .catg{background:var(--surface);border-bottom:1px solid var(--line)}.cgbox.dfx .cgi{background:var(--badBg)}
+.catg .cgw{margin-left:auto;align-self:flex-start;flex:none;font-size:12px;font-weight:700;color:var(--ink2);background:var(--surface);border-radius:8px;padding:3px 7px;white-space:nowrap}.cgbox.dfx .cgw{background:var(--badBg)}   /* 언제 알 수 있는 이야기인지 */   /* 받자마자 문제 = 흰 머리(점수 없는 묶음) */
 .cgbox .crows{border-top:0;margin-top:0;padding:0 16px}
 .cgbox .catr:last-child{border-bottom:0}
 .cgbox .crn{font-weight:500}
@@ -1556,7 +1559,10 @@ const chipBar=p=>`<div class="chips"><div class="cwrap">
   <span class="sw ${S.month?'on':''}"><i></i></span></button></div>`;
 
 // 묶음은 카테고리의 성격(시간 · 초기 불량)으로만 나눔 — 템플릿마다 따로 정하지 않아도 모든 소분류에 맞음
-const CGRP=[['오래 써 봐야 아는 것','한 달 넘게 쓴 후기만 셌어요',c=>c.time,'clock'],['쓰면서 바로 느끼는 것','',c=>!c.time&&!c.defect,'check'],['받자마자 문제','',c=>c.defect,'alc']];
+// 묶음마다 「무엇으로 셌는지」를 머리에 밝힘(대표 12-12: 어떤 기준의 묶음인지 안 보임) · 머리 바탕도 묶음마다 다르게
+const CGRP=[['오래 써 봐야 아는 것',p=>`한 달 넘게 써 본 후기 ${nf(p.month)}건으로 셌어요`,c=>c.time,'clock','long','한 달 뒤'],
+ ['쓰면서 바로 느끼는 것',p=>S.month?`한 달 써 본 후기 ${nf(p.month)}건으로 셌어요`:`모은 후기 ${nf(p.n)}건으로 셌어요`,c=>!c.time&&!c.defect,'check','now','쓰는 동안'],
+ ['받자마자 문제',()=>'받았을 때부터 있던 문제예요',c=>c.defect,'alc','dfx','받은 날']];
 // 카테고리 점수와 등급 (2026-12-09 대표) — 다른 제품과 견준 구간(상대) 대신 **그 제품 자체의 점수**(절대)로. 점수 = 그 이야기를 한 후기 중 좋다는 후기의 비율(0~100).
 // 등급은 후기지수와 같은 선(85 · 65)이라 한 번만 배우면 됨: 좋음 · 갈림 · 아쉬움
 const CSTATE=[['좋음','okc','var(--brand)','var(--brandBg)'],['갈림','half','var(--mid)','var(--midBg)'],['아쉬움','alc','var(--ink2)','var(--badBg)']];
@@ -1579,7 +1585,8 @@ const catsCompact=(p,grouped)=>{const cs=p.cats.filter(c=>c.m>0),rows=xs=>`<div 
   <button class="${S.month?'':'on'}" ${S.month?'data-a="month"':''} aria-pressed="${!S.month}">모든 후기<span class="num">${nf(p.n)}</span></button>
   <button class="${S.month?'on':''}" ${S.month?'':'data-a="month"'} aria-pressed="${S.month}">한 달 써 본 후기<span class="num">${nf(p.month)}</span></button></div>
  ${S.month?`<div class="t-cap" style="margin-top:8px;color:var(--brand);font-weight:600">한 달 넘게 써 본 분의 후기 ${nf(p.month)}건으로만 다시 셌어요</div>`:''}
- ${grouped?CGRP.map(([t,cap,f,i])=>{const xs=cs.filter(f);return xs.length?`<div class="cgbox"><div class="catg"><span class="cgi">${ic(i,17,'var(--ink2)',2)}</span><span><b>${t}</b>${cap?`<span class="t-cap">${cap}</span>`:''}</span></div>${rows(xs)}</div>`:''}).join(''):rows(cs)}
+ ${grouped?`<div class="t-sub" style="margin-top:12px">언제 알 수 있는 이야기인지에 따라 나눴어요</div>`:''}
+ ${grouped?CGRP.map(([t,cap,f,i,k,when])=>{const xs=cs.filter(f);return xs.length?`<div class="cgbox ${k}"><div class="catg"><span class="cgi">${ic(i,17,'var(--ink2)',2)}</span><span><b>${t}</b><span class="t-cap num">${cap(p)}</span></span><span class="cgw">${when}</span></div>${rows(xs)}</div>`:''}).join(''):rows(cs)}
  </section>`};
 const catBlock=(p,c)=>{const st=statOf(p,c);
  const tier=!S.month&&!c.defect?tierOf(norm(p),c.k):null, small=st.m<10;
