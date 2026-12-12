@@ -142,7 +142,18 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 .prog i{display:block;height:6px;background:var(--sub);border-radius:3px}
 
 /* 좋다 · 아쉽다 */
-.hl{margin-top:18px}
+.hl{margin-top:16px;padding:12px 14px 6px;border-radius:14px}
+.hl.good{background:var(--tGreen)}.hl.good .hlh{color:var(--brand)}   /* 좋다 = 옅은 초록 바탕 */
+.hl.bad{background:var(--surface);border:1px solid var(--line)}   /* 아쉽다 = 흰 바탕 테두리(빨강 금지 · 아쉬움은 회색 — 12-09 결정) */
+.howbox{background:var(--tSand)}   /* 근거 숫자 = 옅은 모래색 — 이야기 칸과 구분 */
+.fold>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;cursor:pointer;list-style:none}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary>svg{flex:none;transition:transform .2s}
+.fold[open]>summary>svg{transform:rotate(90deg)}
+.fold-s{display:block;margin-top:3px}
+.fold-in{margin-top:14px}
+.fold-more,.fold-less{margin-left:8px;font-size:14px}.fold-less{display:none}.fold[open] .fold-more{display:none}.fold[open] .fold-less{display:inline}   /* 제목 18px 보다 4px 작게 · 펼치면 「접기」 */
+@media (prefers-reduced-motion:reduce){.fold>summary>svg{transition:none}}
 .hlh{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:700;letter-spacing:-.02em;margin-bottom:6px}
 .pt{display:flex;align-items:flex-start;gap:10px;padding:6px 0}
 .pt+.pt{border-top:.5px solid var(--line2)}
@@ -1510,7 +1521,6 @@ const indexCard=p=>{if(pend(p))return pendCard(p);const L=LAB(p),thin=L==='표�
   ${thin||!b?`<div class="t-body" style="${gap?'margin-top:2px;':''}color:var(--ink2)">${bySent(msg)}</div>`
    :`<div class="dsum" style="${gap?'margin-top:8px':''}"><div>${mk('+')}<span><b>${b.name}</b> <b class="num">${scr(b.g,b.m)}점</b></span></div>
    ${w&&w!==b&&w.b?`<div>${mk('-')}<span><b>${w.name}</b> <b class="num">${scr(w.g,w.m)}점</b></span></div>`:''}</div>`}
-  ${thin?'':`<div class="t-sub num" style="margin-top:6px;white-space:nowrap">제품 이야기 ${nf(p.evalN)}건 중 문제 언급 ${nf(p.probN)}건</div>`}
  </div></div></div>`};
 
 // 같은 소분류에서 상위권인 카테고리 — 등수 대신 구간(2-6). 화해 「크림 · 수분 2위」 자리 (12-08 비교 검토 ③)
@@ -1519,14 +1529,14 @@ const topTier=p=>{const n=norm(p),cs=idxCats(p).filter(c=>tierOf(n,c.k)==='상�
 const ptRow=(p,c,x,withDen)=>`<div class="pt">${mk(x[0])}
  <div class="tx"><div class="t-body">${x[1]}</div>
   ${withDen&&c.time?`<div class="tnote">${ic('clock',13,'var(--tiny)',2)}한 달 써 본 후기 ${p.month}건 중</div>`:''}</div>
- <div class="ct num">${x[2]}건</div></div>`;
+ <div class="ct num">${nf(x[2])}건</div></div>`;
 
 const highlights=p=>{const thin=LAB(p)==='표본 부족';const pros=topPts(p,'+'),cons=topPts(p,'-');
  return `<div class="pad">
  ${thin?`<div class="t-sub" style="margin-top:18px;background:var(--surface2);border-radius:12px;padding:11px 13px">아직 ${p.n}건뿐이라 아래 이야기는 참고로만 봐 주세요.</div>`:''}
- <div class="hl"><div class="hlh">${mk('+')}좋다는 이야기</div>
+ <div class="hl good"><div class="hlh">${mk('+')}좋다는 이야기</div>
   ${pros.map(({c,x})=>ptRow(p,c,x,true)).join('')||'<div class="t-sub">아직 없어요</div>'}</div>
- <div class="hl" style="margin-top:14px"><div class="hlh">${mk('-')}아쉽다는 이야기</div>
+ <div class="hl bad" style="margin-top:12px"><div class="hlh">${mk('-')}아쉽다는 이야기</div>
   ${cons.map(({c,x})=>ptRow(p,c,x,true)).join('')||'<div class="t-sub">아직 없어요</div>'}</div>
  </div>`};
 
@@ -1557,7 +1567,7 @@ const catRow=(p,c)=>{const st=statOf(p,c),o=!!(S.copen||{})[c.k],small=st.m<10,s
   <span class="crn">${c.time&&S.dv!=='b'?ic('clock',15,'var(--sub)',2):''}${c.name}</span>${right}<span class="crt"${cst?` style="color:${cst[2]};background:${cst[3]};font-weight:700"`:''}>${cst?cst[0]:''}</span>${ic('chev',16,'var(--meta)',2.2)}</button>
   ${o?`<div class="crb"><div class="t-cap num">${st.bn} ${nf(st.base)}건 중 ${nf(st.m)}건이 이 이야기를 했어요${small||c.defect?'':` · 좋다 ${nf(st.g)}건 · 아쉽다 ${nf(st.b)}건`}</div>
    ${small&&!c.defect?`<div class="t-cap num">좋다 ${st.g}건 · 아쉽다 ${st.b}건 — 아직 적어서 비율은 보여드리지 않아요</div>`:''}
-   <div style="margin-top:4px">${pts.map(x=>`<div class="pt">${mk(x[0])}<div class="tx t-body">${x[1]}</div><div class="ct num">${x[2]}건</div></div>`).join('')||'<div class="t-sub" style="padding:8px 0">한 달 써 본 분의 이야기는 아직 없어요</div>'}</div>
+   <div style="margin-top:4px">${pts.map(x=>`<div class="pt">${mk(x[0])}<div class="tx t-body">${x[1]}</div><div class="ct num">${nf(x[2])}건</div></div>`).join('')||'<div class="t-sub" style="padding:8px 0">한 달 써 본 분의 이야기는 아직 없어요</div>'}</div>
    ${!small&&!c.defect?`<button class="more" data-a="story:${c.k}">이 이야기만 자세히 ${ic('chev',14,'var(--brand)',2.2)}</button>`:''}</div>`:''}</div>`};
 const catsCompact=(p,grouped)=>{const cs=p.cats.filter(c=>c.m>0),rows=xs=>`<div class="crows">${xs.map(c=>catRow(p,c)).join('')}</div>`;
  return `<section class="sect" id="c-cats2"><div class="t-h">이야기별로 보기</div>
@@ -1581,31 +1591,30 @@ const catBlock=(p,c)=>{const st=statOf(p,c);
  :`<div class="stat"><span class="t-num num" style="color:var(--brand)">${scr(st.g,st.m)}점</span>
    <span class="t-body num" style="color:var(--ink2)">좋다 ${nf(st.g)}건 · 아쉽다 ${nf(st.b)}건</span></div>
    <div class="bar" role="img" aria-label="좋다 ${pct(st.g,st.m)}퍼센트, 아쉽다 ${pct(st.b,st.m)}퍼센트"><i class="g" style="width:${st.g/st.m*100}%"></i><i class="b" style="width:${st.b/st.m*100}%"></i></div>`}
- <div style="margin-top:8px">${pts.map(x=>`<div class="pt">${mk(x[0])}<div class="tx t-body">${x[1]}</div><div class="ct num">${x[2]}건</div></div>`).join('')
+ <div style="margin-top:8px">${pts.map(x=>`<div class="pt">${mk(x[0])}<div class="tx t-body">${x[1]}</div><div class="ct num">${nf(x[2])}건</div></div>`).join('')
   ||'<div class="t-sub" style="padding:8px 0">한 달 써 본 분의 이야기는 아직 없어요</div>'}</div>
  ${!small&&!c.defect?`<button class="more" data-a="story:${c.k}">이 이야기만 자세히 ${ic('chev',14,'var(--brand)',2.2)}</button>`:''}
  </section>`};
 
-const expBlock=p=>`<section class="sect gray" id="c-exp" style="scroll-margin-top:96px;padding-bottom:18px">
- <div class="t-h">구매 경험</div>
- <div class="t-sub" style="margin-top:3px">배송 · 가격 · 응대 이야기예요. 제품 평가에는 넣지 않았어요.</div>
+const expBlock=p=>`<section class="sect" id="c-exp" style="scroll-margin-top:96px;padding-top:14px;padding-bottom:14px;border-top:8px solid var(--line2);border-bottom:8px solid var(--line2)">
+ <details class="fold"><summary><span><span class="t-h">구매 경험<span class="fold-more">펼치기</span><span class="fold-less">접기</span></span><span class="t-sub fold-s">배송 · 가격 · 응대 이야기 <span class="num">${nf(p.exp.reduce((a,e)=>a+e.m,0))}</span>건 · 지수에는 넣지 않았어요</span></span>${ic('chev',16,'var(--sub)',2.2)}</summary>
  ${p.exp.map(e=>`<div style="margin-top:16px"><div style="display:flex;justify-content:space-between;align-items:baseline">
-  <span style="font-size:16px;font-weight:700;letter-spacing:-.02em">${e.name}</span><span class="t-sub num">${e.m}건</span></div>
-  ${e.pts.filter(x=>x[2]>0).map(x=>`<div class="pt">${mk(x[0])}<div class="tx t-body">${x[1]}</div><div class="ct num">${x[2]}건</div></div>`).join('')}</div>`).join('')}
- </section>`;
+  <span style="font-size:16px;font-weight:700;letter-spacing:-.02em">${e.name}</span><span class="t-sub num">${nf(e.m)}건</span></div>
+  ${e.pts.filter(x=>x[2]>0).map(x=>`<div class="pt">${mk(x[0])}<div class="tx t-body">${x[1]}</div><div class="ct num">${nf(x[2])}건</div></div>`).join('')}</div>`).join('')}
+ </details></section>`;
 
 const consAll=p=>p.cats.flatMap(c=>c.pts.filter(x=>x[0]==='-'&&x[2]>0).map(x=>({c,x}))).sort((a,b)=>b.x[2]-a.x[2]);
 
 const howBlock=p=>{const L=LAB(p),r=rateOf(p),max=Math.max(...p.exclWhy.map(x=>x[1]));
  return `<section class="sect">
  <div class="t-h">어떻게 모았나</div>
- <div style="margin-top:14px;background:var(--surface2);border-radius:14px;padding:14px 16px">
+ <div class="howbox" style="margin-top:14px;border-radius:14px;padding:14px 16px">
   <div class="ln t-body"><span style="color:var(--sub)">찾은 후기</span><span class="num">${nf(p.found)}건</span></div>
   <div class="ln t-body"><span style="color:var(--sub)">제외한 후기</span><span class="num">-${nf(p.excl)}건</span></div>
   <div class="ln" style="border-top:1px solid var(--line);margin-top:6px;padding-top:10px">
    <span class="t-body" style="font-weight:700">모은 후기</span><span class="num" style="font-size:20px;font-weight:700;color:var(--brand)">${nf(p.n)}건</span></div>
  </div>
- <div style="margin-top:18px;font-size:15px;font-weight:700">제외한 이유</div>
+ <details class="fold fold-in"><summary><span class="t-body" style="font-weight:700;color:var(--brand)">제외한 이유 · 지수 계산 보기</span>${ic('chev',16,'var(--brand)',2.2)}</summary>
  <div style="margin-top:4px">${p.exclWhy.map(([t,c])=>`<div class="why"><div style="flex:1;min-width:0;padding-right:14px"><div>${t}</div>
    <div class="w" style="width:${Math.max(4,c/max*100)}%"></div></div><span class="num" style="color:var(--sub)">${nf(c)}건</span></div>`).join('')}</div>
  <div style="margin-top:18px;font-size:15px;font-weight:700">${L==='표본 부족'?'아직 후기지수를 매기지 않았어요':`이렇게 ‘${L}’${J(L,'이','가')} 됐어요`}</div>
@@ -1613,6 +1622,7 @@ const howBlock=p=>{const L=LAB(p),r=rateOf(p),max=Math.max(...p.exclWhy.map(x=>x
    ?`제품 이야기가 50건이 안 돼서 아직 매기지 않았어요. 몇 건만 더 들어와도 숫자가 크게 달라져서요.`
    :bySent(`제품 이야기를 한 후기 ${nf(p.evalN)}건 중 문제를 말한 후기가 ${nf(p.probN)}건, <b class="num">${(r*100).toFixed(1)}%</b>예요. 그래서 후기지수는 <b class="num">${idxR(r)}</b>이고, ${idxR(r)>=85?'85 이상':idxR(r)>=65?'65 이상 85 미만':'65 미만'}이라 ${Q(L)}${J(L,'이에요','예요')}.`)}</div>
  <div class="t-cap" style="margin-top:4px">코팅처럼 시간이 지나야 알 수 있는 이야기는 한 달 써 본 후기에서만 셌어요.</div>
+ </details>
  <button class="more" data-a="sheet:method">기준표 전체 보기 ${ic('chev',14,'var(--brand)',2.2)}</button>
  </section>`};
 
@@ -1772,7 +1782,7 @@ const sheet=p=>{if(!S.sheet)return'';
   :S.sheet==='moahow'?moaHowSheet():S.sheet==='login'?loginSheet():S.sheet==='phone'?phoneSheet():S.sheet==='noti'?notiSheet():(S.sheet==='sort'||S.sheet==='filter')?listSheet(S.lsub):S.sheet==='cons'?`<div class="pad"><div class="t-h">아쉽다는 이야기만 모아보기</div>
    <div class="t-sub" style="margin-top:3px">많이 나온 순이에요.</div>
    <div style="margin-top:10px">${consAll(p).map(({c,x})=>`<div class="pt">${mk('-')}<div class="tx"><div class="t-body">${x[1]}</div>
-    <div class="t-cap">${c.name}${c.time?` · 한 달 써 본 후기 ${p.month}건 중`:''}</div></div><div class="ct num">${x[2]}건</div></div>`).join('')||'<div class="t-sub">아직 없어요</div>'}</div></div>`
+    <div class="t-cap">${c.name}${c.time?` · 한 달 써 본 후기 ${p.month}건 중`:''}</div></div><div class="ct num">${nf(x[2])}건</div></div>`).join('')||'<div class="t-sub">아직 없어요</div>'}</div></div>`
  :methodSheet();
  return `<div class="veil" data-a="close"><div class="sheet" data-stop><div class="grab"></div>${inner}</div></div>`};
 
@@ -1835,8 +1845,8 @@ const pcTable=p=>{const all=sameSub(p),rows=all.filter(x=>x.id===p.id||!pend(x))
 
 const pcExp=p=>`<section class="sect" id="c-exp"><div class="t-h">구매 경험</div>
  <div class="t-sub" style="margin-top:3px">배송 · 가격 · 응대 이야기예요. 제품 평가에는 넣지 않았어요.</div>
- <div class="egrid">${p.exp.map(e=>`<div><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:17px;font-weight:700;letter-spacing:-.02em">${e.name}</span><span class="t-sub num">${e.m}건</span></div>
-  ${e.pts.filter(x=>x[2]>0).map(x=>`<div class="pt">${mk(x[0])}<div class="tx t-body">${x[1]}</div><div class="ct num">${x[2]}건</div></div>`).join('')}</div>`).join('')}</div></section>`;
+ <div class="egrid">${p.exp.map(e=>`<div><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:17px;font-weight:700;letter-spacing:-.02em">${e.name}</span><span class="t-sub num">${nf(e.m)}건</span></div>
+  ${e.pts.filter(x=>x[2]>0).map(x=>`<div class="pt">${mk(x[0])}<div class="tx t-body">${x[1]}</div><div class="ct num">${nf(x[2])}건</div></div>`).join('')}</div>`).join('')}</div></section>`;
 
 const pcHow=p=>{const L=LAB(p),r=rateOf(p),max=Math.max(...p.exclWhy.map(x=>x[1]));
  return `<section class="sect"><div class="t-h">어떻게 모았나</div>
@@ -3723,7 +3733,7 @@ document.addEventListener('click',e=>{
   case'proto':S.protoOpen=!S.protoOpen;S.keepTop=1;draw();break;
   case'month':S.month=!S.month;S.keepTop=1;draw();break;
   case'pcr':S.pcR=v;S.keepTop=1;draw();break;
-  case'go':{setAct(v);S.spyHold=Date.now()+900;const t=document.getElementById('c-'+v);if(t)t.scrollIntoView({behavior:'smooth',block:'start'});break}
+  case'go':{setAct(v);S.spyHold=Date.now()+900;const t=document.getElementById('c-'+v);if(t){const d=t.querySelector('details');if(d)d.open=true;}if(t)t.scrollIntoView({behavior:'smooth',block:'start'});break}
   case'cscroll':{const w=el.closest('.cwrap'),row=w&&w.querySelector('.crow');if(row)row.scrollBy({left:Number(v)*Math.round(row.clientWidth*.6),behavior:'smooth'});break}
   case'launch':S.launch=!S.launch;S.protoOpen=false;S.keepTop=1;draw();say(S.launch?'뷰티 · 육아용품을 후기 분석 전 모습으로 바꿨어요':'모든 대분류를 분석이 끝난 모습으로 돌렸어요');break;
   case'pnoti':S.pnoti[v]=!S.pnoti[v];S.keepTop=1;draw();say(S.pnoti[v]?`${v} 후기 분석이 끝나면 알려드릴게요`:'알림을 풀었어요');break;
