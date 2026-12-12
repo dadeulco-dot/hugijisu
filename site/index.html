@@ -2192,7 +2192,7 @@ const cmpBody=sub=>{const all=cmpList({sub});
  let g='';
  return `<div class="scr" id="scr">${subSwitch(sub)}
  <div class="pad" style="padding-top:14px"><h1 class="t-title">${sub} 비교</h1></div>
- ${all.length>2?`<div class="pad" style="padding-top:14px"><div class="t-cap" style="margin-bottom:6px">담은 ${all.length}개 중 두 개를 골라 나란히 봐요</div>
+ ${all.length>2?`<div class="pad" style="padding-top:14px"><div class="t-cap" style="margin-bottom:6px">담은 ${all.length}개 중 두 개를 골라 비교해요</div>
   <div class="fchips">${all.map(x=>`<button class="chip ${S.cpair.includes(x.id)?'on':''}" data-a="cpick:${x.id}">${x.brand}</button>`).join('')}</div></div>`:''}
  <div class="chead">${pair.map(x=>`<div class="chc">
   <button class="cx" data-a="rmcmp:${x.id}" aria-label="${x.name} 비교함에서 빼기"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--meta)" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -2353,7 +2353,7 @@ const pairCard=p=>{const va=scr(p.a.cs[p.c.k][1],p.a.cs[p.c.k][0]),vb=scr(p.b.cs
   ${[p.a,p.b].map((x,i)=>`${i?'<span class="t-cap" style="font-weight:700;flex-shrink:0">vs</span>':''}<button data-a="open:${x.id}" style="display:flex;gap:8px;align-items:center;min-width:0;text-align:left">${thumb(x,44,44)}<div style="min-width:0"><div class="t-cap" style="color:var(--sub)">${x.brand}</div><div class="chn" style="font-size:13px">${x.name}</div></div></button>`).join('')}</div>
  <div class="t-body" style="margin-top:12px;font-weight:700">가장 다른 곳은 ${Q(p.c.name)}${J(p.c.name,'이에요','예요')}</div>
  <div class="t-sub num">${p.a.brand} ${va}점 · ${p.b.brand} ${vb}점</div>
- <button class="tbtn" style="margin-top:12px;width:100%;justify-content:center" data-a="pair:${p.a.id},${p.b.id}">둘 다 비교함에 담고 나란히 보기</button></div>`};
+ <button class="tbtn" style="margin-top:12px;width:100%;justify-content:center" data-a="pair:${p.a.id},${p.b.id}">둘 다 비교함에 담고 비교하기</button></div>`};
 const pairs=dom=>wOrder(domSubs(dom).map(pairFor).filter(Boolean),p=>wItem(interest())(p.a),'pair');
 
 /* ════ 홈 맞춤 노출 ════
