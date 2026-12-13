@@ -604,6 +604,7 @@ body.pcmode .pfab{left:20px;bottom:100px}
 .prw{display:grid;gap:8px;margin-top:10px}.prr{display:flex;align-items:center;gap:10px;text-align:left;min-width:0}.prn{flex:1;min-width:0;display:flex;flex-direction:column}.pri{display:flex;flex-direction:column;align-items:flex-end;flex:none}.pri b{font-size:18px;letter-spacing:-.02em}
 .prh{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:15px;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
 .prb{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:13px}.prbn{flex:0 0 56px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.prbt{flex:1;height:8px;border-radius:4px;background:var(--surface2);overflow:hidden}.prbt i{display:block;height:100%;border-radius:4px}.prb b{flex:0 0 40px;text-align:right}
+.cnr{display:flex;align-items:center;gap:10px;min-width:0}.cnm{flex:1;min-width:0;display:flex;flex-direction:column;text-align:left}.cnb{flex:none;height:36px;padding:0 12px}
 .prt{display:flex;justify-content:space-between;align-items:center}.prsub{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 9px;border-radius:999px;background:var(--surface2);color:var(--ink);font-size:13px;font-weight:600;letter-spacing:-.02em}.prsub svg{color:var(--brand)}   /* 12-13 13:27 대표: 소분류를 탭처럼 아이콘 칩 · 후기지수는 점수 링(도식)   /* 12-13 13:09 대표 가독성: 「후기지수」 말은 위에 한 번 · 이름 두 줄 · 막대 이름은 브랜드 길이만큼 */
 .pri{flex:none;align-self:center}
 .prbs{display:grid;grid-template-columns:minmax(0,max-content) 1fr auto;align-items:center;gap:8px 10px;margin-top:8px;font-size:13px}.prbs .prbn{max-width:7.5em;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.prbs b{text-align:right}
@@ -2411,6 +2412,33 @@ const pairCard=p=>{const sc=x=>scr(x.cs[p.c.k][1],x.cs[p.c.k][0]),k=p.c.k;
  <div class="prbs">${[hi,lo].map(x=>`<span class="prbn">${x.brand}</span><span class="prbt"><i style="width:${sc(x)}%;background:${x===hi?'var(--brand)':'var(--meta)'}"></i></span><b class="num">${sc(x)}점</b>`).join('')}</div>
  ${say.length?`<div class="prs">${say.map(([x,t,s])=>`<div class="pt">${mk(s)}<div class="tx t-body"><span style="color:var(--sub)">${x.brand}</span> ${t[1]}</div><div class="ct num">${nf(t[2])}건</div></div>`).join('')}</div>`:''}
  <button class="tbtn" style="margin-top:12px;width:100%;justify-content:center" data-a="pair:${p.a.id},${p.b.id}">둘 다 비교함에 담고 비교하기</button></div>`};   // 12-12 대표: 「눌러 볼 까닭」 — 종합은 비슷한데 한 곳 점수가 벌어진 것을 막대로, 그 까닭을 후기 한 줄로
+/* ── 「비교해 보면 달라요」 = 내 제품을 비교함에 담게 이끄는 칸 (12-13 14:55 대표: 예시 제품만으로는 볼 까닭이 약함) ──
+   ① 비교함에 담은 것이 있으면: 2개 이상 → 「비교하기」, 1개 → 비슷한 가격의 같은 종류 둘을 「이 제품과 비교」
+   ② 없고 최근 본 분석 제품이 있으면: 그 제품 + 비슷한 가격 둘을 「이 제품과 비교」
+   ③ 처음 온 사람: 종류를 고르면(칩) 그 종류에서 둘 다 ‘만족’인데 한 이야기가 크게 다른 두 제품(pairFor) */
+const simOf=(b,n)=>allIn(b.sub).filter(x=>x.id!==b.id&&!isThin(x)).sort((m,o)=>Math.abs(m.price-b.price)-Math.abs(o.price-b.price)).slice(0,n);
+const cnRow=(x,act)=>`<div class="cnr">${thumb(x,44,44)}<button class="cnm" data-a="open:${x.id}"><span class="t-cap" style="color:var(--sub)">${x.brand}</span><span class="hnm" style="font-size:14px">${x.name}</span></button>
+ ${isThin(x)?'':`<span class="pri">${lring(idxR(rateX(x)),labOf(x),40)}</span>`}${act||''}</div>`;
+const cmpNudge=(dom,pc)=>{const inC=Object.keys(S.cmp).filter(k=>S.cmp[k]).map(itemOf).filter(Boolean);
+ let body='',sub2='';
+ if(inC.length){const by={};inC.forEach(x=>(by[x.sub]=by[x.sub]||[]).push(x));const sub=Object.keys(by).sort((a,b)=>by[b].length-by[a].length)[0],xs=by[sub];
+  if(xs.length>=2){sub2='담아 둔 제품을 바로 비교해 보세요.';
+   body=`<div class="pcard"><div class="prt"><button class="prsub" data-a="list:${sub}">${micon(midOf(sub).mid,18)}${sub}</button><span class="t-cap">비교함 ${xs.length}개</span></div>
+   <div class="prw">${xs.slice(0,4).map(x=>cnRow(x)).join('')}</div>
+   <button class="main" style="width:100%;height:46px;margin-top:14px" data-a="compare:${sub}">${sub} ${xs.length}개 비교하기</button></div>`}
+  else{const b=xs[0],sg=simOf(b,2);sub2='하나 더 담으면 비교할 수 있어요.';
+   body=`<div class="pcard"><div class="prt"><button class="prsub" data-a="list:${sub}">${micon(midOf(sub).mid,18)}${sub}</button><span class="t-cap">비교함에 담은 제품</span></div>
+   <div class="prw">${cnRow(b)}</div>${sg.length?`<div class="prh" style="font-size:14px">비슷한 가격의 ${sub}</div><div class="prw">${sg.map(x=>cnRow(x,`<button class="tbtn cnb" data-a="pair:${b.id},${x.id}">비교</button>`)).join('')}</div>`:''}
+   <button class="tbtn" style="margin-top:12px;width:100%;justify-content:center" data-a="list:${sub}">${sub} 목록에서 고르기</button></div>`}}
+ else{const b=S.recent.map(itemOf).find(x=>x&&!isThin(x)&&midOf(x.sub).dom===dom)||(!S.recent.length?null:S.recent.map(itemOf).find(x=>x&&!isThin(x)));
+  if(b){const sg=simOf(b,2);if(sg.length){sub2='최근 보신 제품을 비슷한 가격의 제품과 비교해 보세요.';
+   body=`<div class="pcard"><div class="prt"><button class="prsub" data-a="list:${b.sub}">${micon(midOf(b.sub).mid,18)}${b.sub}</button><span class="t-cap">최근 보신 제품</span></div>
+   <div class="prw">${cnRow(b)}</div><div class="prh" style="font-size:14px">비슷한 가격의 ${b.sub}</div>
+   <div class="prw">${sg.map(x=>cnRow(x,`<button class="tbtn cnb" data-a="pair:${b.id},${x.id}">비교</button>`)).join('')}</div></div>`}}
+  if(!body){const subs=domSubs(dom).filter(pairFor).slice(0,6);if(!subs.length)return '';const sub=subs.includes(S.hcs)?S.hcs:subs[0];
+   sub2='종류를 고르면 후기가 갈린 두 제품을 보여드려요.';
+   body=`<div class="fchips one" style="margin-bottom:12px">${subs.map(x=>`<button class="chip ${x===sub?'on':''}" data-a="hcs:${x}">${x}</button>`).join('')}</div>${pairCard(pairFor(sub))}`}}
+ return {sub2,body}};
 const pairs=dom=>wOrder(domSubs(dom).map(pairFor).filter(Boolean),p=>wItem(interest())(p.a),'pair');
 
 /* ════ 홈 맞춤 노출 ════
@@ -2492,8 +2520,7 @@ const homeBody=()=>{const h=homeParts(),sub=rankSub(),back=backUser(h),pr=pairs(
   <div style="margin-top:12px">${rankTabs(sub)}</div>${rankWhy(h.I,sub)}<div style="margin-top:4px">${rankBlock(sub,3)}</div></div></section>
  ${homeMoa(false)}
  ${back?heroLate(false):''}
- ${pr.length?`<section class="hsec"><div class="pad"><div class="t-h">비교해 보면 달라요</div><div class="t-sub" style="margin-top:2px">둘 다 ${LB('만족')}이지만 다른 곳이 있어요.</div></div>
-  <div class="hs pcs">${pr.map(pairCard).join('')}</div></section>`:''}`}
+ ${(cn=>cn?`<section class="hsec cnsec"><div class="pad"><div class="t-h">비교해 보면 달라요</div><div class="t-sub" style="margin-top:2px">${cn.sub2}</div><div style="margin-top:12px">${cn.body}</div></div></section>`:'')(cmpNudge(h.dom))}`}
  ${!pdom(h.dom)&&h.newly.length?`<section class="hsec"><div class="pad"><div class="t-h">새로 모은 제품</div><div class="t-sub" style="margin-top:2px">이번 주에 올린 제품이에요.</div></div>
   <div class="hs">${h.newly.map(x=>miniCard(x,`모은 후기 ${nf(x.n)}건`)).join('')}</div></section>`:''}
  <div class="pad">${homeAsk()}${siteFoot()}</div></div>`};
@@ -2509,8 +2536,7 @@ const pcHome=()=>{const h=homeParts(),sub=rankSub(),back=backUser(h),pr=pairs(h.
  ${pdom(h.dom)?pendHome(h.dom,true)+homeMoa(true):` <div class="hgrid">
   <section><div class="t-h">별점만 보면 놓치는 이야기</div><div class="t-sub" style="margin-top:2px">별점은 4.5 이상인데 후기는 갈린 제품이에요.</div>
    <div style="margin-top:8px">${h.gaps.map(gapCard).join('')||'<div class="t-sub">지금은 없어요</div>'}</div></section>
-  ${S.real&&!pr.length?'':`<section><div class="t-h">비교해 보면 달라요</div><div class="t-sub" style="margin-top:2px">둘 다 ${LB('만족')}이지만 다른 곳이 있어요.</div>
-   <div style="display:grid;gap:14px;margin-top:14px">${pr.slice(0,2).map(pairCard).join('')||'<div class="t-sub">지금은 없어요</div>'}</div></section>`}
+  ${(cn=>cn?`<section class="cnsec"><div class="t-h">비교해 보면 달라요</div><div class="t-sub" style="margin-top:2px">${cn.sub2}</div><div style="margin-top:14px">${cn.body}</div></section>`:'')(cmpNudge(h.dom,true))}
  </div>
  <section style="margin-top:44px"><div class="t-h">모아보니 ${LB('만족')}인 제품</div><div class="t-sub" style="margin-top:2px">모은 후기가 많은 순이에요.</div>
    <div style="margin-top:12px">${rankTabs(sub)}</div>${rankWhy(h.I,sub)}
@@ -3980,6 +4006,7 @@ document.addEventListener('click',e=>{
   case'pair':{const ids=v.split(','),sub=itemOf(ids[0]).sub,now=cmpList({sub}).map(x=>x.id),add=ids.filter(id=>!now.includes(id));
    if(now.length+add.length>4){say(`${sub} 비교함 자리가 모자라요. 비교함에서 하나를 빼고 다시 눌러 주세요`);break}
    add.forEach(id=>S.cmp[id]=1);S.cpair=ids;S.screen='compare';S.csub=sub;S.crowXs={};S.resetTop=1;draw();say('둘 다 비교함에 담았어요');break}
+  case'hcs':S.hcs=v;S.keepTop=1;draw();break;
   case'theme':{const [sub,k]=v.split(':');goList(sub);S.lsort='cat:'+k;S.keepTop=1;draw();break}
   case'demo1':Object.assign(S,{fav:{f1:true,f2:true,p3:true},recent:['p3','f1','f3'],recentSubs:['유아 로션·크림','프라이팬'],entry:null,hdomSet:false,hrank:null,pOff:false,screen:'home',resetTop:1});draw();break;
   case'demo0':S.cmp={};S.lastSub=null;S.screen='compare';S.csub=null;S.mega=null;S.resetTop=1;draw();break;
