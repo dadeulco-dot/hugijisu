@@ -436,6 +436,7 @@ body.pcmode{display:block;padding:0;background:var(--surface)}
 .lside .sl{display:flex;justify-content:space-between;width:100%;padding:8px 10px;border-radius:10px;font-size:15px;color:var(--ink2)}
 .lside .sl:hover{background:var(--surface2)}
 .lside .sl.on{background:var(--brandBg);color:var(--brand);font-weight:700}
+.lside .sl .lt{color:var(--tiny);font-weight:400}
 .ck{display:flex;align-items:center;gap:10px;width:100%;padding:7px 2px;font-size:15px;color:var(--ink2)}
 .box{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--faint);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
 .box.on{background:var(--brand);border-color:var(--brand)}
@@ -1979,7 +1980,7 @@ const idxLab=(x,L)=>L==='표본 부족'||pend(x)?L:S.bv==='a'?`<span class="hidx
  :S.bv==='b'?`${lring(idxR(rateX(x)),L,36)}<span style="margin-left:6px">${L}</span>`
  :S.bv==='c'?`${lring(idxR(rateX(x)),L,36)}<span style="margin-left:6px">${lbadge(L)}</span>`
  :S.bv==='d'?`${lringI(idxR(rateX(x)),L,30)}<span class="hidx" style="font-size:20px;margin:0 4px 0 6px">${idxR(rateX(x))}</span>${L}`:`<span class="hidx" style="font-size:20px;margin-right:2px">${idxR(rateX(x))}</span>${L}`;   // 표 · 비교의 ‘후기지수’ 칸: 숫자 · 라벨   // 표 · 비교의 ‘후기지수’ 칸: 숫자 · 라벨
-const SORTS=sub=>allPend(sub)?[['rv','리뷰 많은 순'],['price','가격 낮은 순'],['nv','네이버 별점 높은 순']]:[['rv','리뷰 많은 순'],['default','후기지수 높은 순'],['price','가격 낮은 순'],
+const SORTS=sub=>allPend(sub)?[['rv','리뷰 많은 순'],['price','가격 낮은 순'],['priceD','가격 높은 순'],['nv','네이버 별점 높은 순']]:[['rv','리뷰 많은 순'],['default','후기지수 높은 순'],['price','가격 낮은 순'],['priceD','가격 높은 순'],
  ...(allIn(sub).some(x=>x.vol)?[['unit','단위 가격 낮은 순']]:[]),['month','한 달 써 본 후기 많은 순'],['nv','네이버 별점 높은 순']];
 const sortName=(sub,key)=>key.startsWith('cat:')?`‘${tplOf(sub).find(c=>c.k===key.slice(4)).name}’ 점수 높은 순`:SORTS(sub).find(x=>x[0]===key)[1];
 /* 가격 범위: 막대의 양쪽 손잡이로 고름. null 이면 그 끝은 제한 없음 (1,000원 단위) */
@@ -2096,7 +2097,7 @@ const pcList=sub=>{const all=allIn(sub),key=lkey(sub),items=sortItems(filt(all),
  return pcProto()+pcGnb({sub,mid})+`<div class="wrap">
  <div class="pcrumb"><button data-a="mega:${dom}">${dom}</button><span aria-hidden="true">›</span><button data-a="mega:${dom}">${mid}</button><span aria-hidden="true">›</span><b>${sub}</b></div>
  <div class="lgrid"><aside class="lside">
-  <div class="sh">${mid}</div><button class="sl" data-a="all:${mid}">전체보기 <span class="num">${nf(scopeN(mid))}</span></button>${sibSubs(sub).map(s=>`<button class="sl ${s===sub?'on':''}" data-a="${hasSub(s)?'list:'+s:'say:'+noSub(s)}">${s}${s===sub?` <span class="num">${nf(all.length)}</span>`:''}</button>`).join('')}
+  <div class="sh">${mid}</div><button class="sl" data-a="all:${mid}">전체보기 <span class="num">${nf(scopeN(mid))}</span></button>${sibSubs(sub).map(s=>`<button class="sl ${s===sub?'on':''}" data-a="${hasSub(s)?'list:'+s:'say:'+noSub(s)}">${s}${s===sub?` <span class="num">${nf(all.length)}</span>`:hasSub(s)?` <span class="num lt">${nf(subCount(s))}</span>`:''}</button>`).join('')}
   <div class="sh" style="margin-top:26px">필터</div>
   ${soldTog(soldN(all))}
   ${ap?'':`<button class="ck" data-a="fgood" aria-pressed="${S.f.good}"><span class="box ${S.f.good?'on':''}">${S.f.good?ic('check',14,'#fff',3):''}</span>${LB('만족')}만</button>`}
@@ -2171,7 +2172,7 @@ const aFilt=sc=>{const all=scopeItems(sc),{bs,c,more}=fBrands(all);return `<div 
   ${more?`<button class="more" data-a="fball">브랜드 ${nf(more)}곳 더 보기 ${ic('chev',14,'var(--brand)',2.2)}</button>`:''}${filtN()?`<button class="more" data-a="freset" style="margin-top:10px">필터 풀기</button>`:''}`};
 const pcAll=()=>{const sc=S.ascope,dom=aDom(sc),gs=allGroups(sc),n=gs.reduce((a,g)=>a+g.xs.length,0),g=aCur(gs),isDom=!!TAX[sc];pgFor(JSON.stringify(['a',sc,S.agrp,S.showSold,S.f]));
  const side=isDom?TAX[sc].filter(([m])=>scopeN(m)).map(([m])=>`<button class="sl" data-a="all:${m}">${m} <span class="num">${nf(scopeN(m))}</span></button>`).join('')
-  :aNav(sc).map(([t,a])=>`<button class="sl" data-a="${a}">${t}</button>`).join('');
+  :aNav(sc).map(([t,a])=>`<button class="sl" data-a="${a}">${t}${hasSub(t)?` <span class="num lt">${nf(subCount(t))}</span>`:''}</button>`).join('');
  return pcProto()+pcGnb({sub:null,mid:isDom?null:sc})+`<div class="wrap">
  <div class="pcrumb"><button data-a="${isDom?'mega:'+dom:'all:'+dom}">${dom}</button>${isDom?'':`<span aria-hidden="true">›</span><button data-a="mega:${dom}">${sc}</button>`}<span aria-hidden="true">›</span><b>전체보기</b></div>
  <div class="lgrid"><aside class="lside">
@@ -3260,13 +3261,13 @@ function dStatus(d){const p=dDealPrice(d),c=dCount(d),j=myJoin(d);
  return {one:'이번엔 성사되지 않았어요',two:`${d.why}. 사람이 다시 모이면 다시 제안해요.`}}
 const dSt=d=>['done','failed'].includes(d.state)||(d.state==='open'&&!canBuy(d))?'past':d.state==='proposing'?'talking':d.state;
 const MSTATES=[['gathering','사람을 모으는 중'],['talking','브랜드와 협상 중'],['open','지금 살 수 있어요'],['past','지난 모여구매']];
-const MSORTS=[['hot','참여 많은 순'],['near','제안에 가까운 순'],['end','곧 끝나는 순'],['off','할인율 높은 순 (열린 것)'],['price','소비자가 낮은 순'],['new','새로 열린 순']];
+const MSORTS=[['hot','참여 많은 순'],['near','제안에 가까운 순'],['end','곧 끝나는 순'],['off','할인율 높은 순 (열린 것)'],['price','소비자가 낮은 순'],['priceD','소비자가 높은 순'],['new','새로 열린 순']];
 const dSoon=d=>d.state==='gathering'&&!dReached(d)&&dLeft(d)<=needOf(d)*.2;   // 제안 인원까지 20% 안쪽
 const nearKey=d=>d.state!=='gathering'?1e9:dReached(d)?0:dLeft(d)/needOf(d);
 const mfOk=d=>{const f=S.mf,x=dItem(d);if(pend(x))return false;return f.states.includes(dSt(d))&&(f.pmin==null||x.price>=f.pmin)&&(f.pmax==null||x.price<=f.pmax)&&(!f.off||dOff(d)>=f.off)
  &&(!f.soon||dSoon(d))&&(!f.brands.length||f.brands.includes(x.brand))&&(!f.mine||myJoin(d))};
 const endKey=d=>canBuy(d)?leftMs(d):1e15;
-const msortF={end:(a,b)=>endKey(a)-endKey(b),hot:(a,b)=>dCount(b)-dCount(a),near:(a,b)=>nearKey(a)-nearKey(b),off:(a,b)=>dOff(b)-dOff(a),price:(a,b)=>dPrice(a)-dPrice(b),new:(a,b)=>a.at-b.at};
+const msortF={end:(a,b)=>endKey(a)-endKey(b),hot:(a,b)=>dCount(b)-dCount(a),near:(a,b)=>nearKey(a)-nearKey(b),off:(a,b)=>dOff(b)-dOff(a),price:(a,b)=>dPrice(a)-dPrice(b),priceD:(a,b)=>dPrice(b)-dPrice(a),new:(a,b)=>a.at-b.at};
 
 /* ── 그대로 쓰는 부분 (카테고리 메뉴 · 리뷰 요약 · 화면 틀) ── */
 const FEE='모여구매로 후기지수는 브랜드에서 수수료를 받아요. 결제는 브랜드 페이지에서 해요.';
