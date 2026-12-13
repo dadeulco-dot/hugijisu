@@ -253,7 +253,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 .why .w{height:4px;border-radius:2px;background:var(--faint);margin-top:5px}
 
 .hs{display:flex;gap:10px;overflow-x:auto;padding:12px 20px 4px;scrollbar-width:none}.hs::-webkit-scrollbar{display:none}
-.mini{flex:0 0 136px}
+.mini{flex:0 0 136px;align-self:flex-start;text-align:left}   /* 12-13: 이름이 한 줄인 카드가 아래로 내려앉지 않게 · 아래 줄은 한 줄(소분류는 이름에 드러나 뺌) */
 .mini .th{width:136px;height:104px;border-radius:14px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .mini .nm{font-size:13px;font-weight:500;line-height:1.4;margin-top:7px;text-wrap:balance;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.8em}
 .dot{width:7px;height:7px;border-radius:4px;display:inline-block;flex-shrink:0}
@@ -492,7 +492,13 @@ body.pcmode{display:block;padding:0;background:var(--surface)}
 .mid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:80px;padding:10px 4px}.mid .mic{color:var(--brand)}   /* 12-13 아이콘 위 · 이름 아래 */
 .mid:hover{background:var(--brandBg);color:var(--brand)}
 .hsec{margin-top:26px;padding-top:22px;border-top:8px solid var(--surface2)}
-.gcard{display:flex;gap:12px;align-items:center;width:100%;padding:12px 0;border-bottom:.5px solid var(--line);text-align:left}
+.gcard{display:flex;gap:14px;align-items:flex-start;width:100%;padding:16px 0;border-bottom:.5px solid var(--line);text-align:left}
+/* 홈 카드 가독성(12-13 13:02 대표) — 이름은 보통 굵기 두 줄까지 · 굵게는 숫자만 · 테두리 띠 대신 한 문장 · 탭은 한 줄로 밀어 봄 */
+.hnm{font-size:15px;font-weight:500;letter-spacing:-.02em;line-height:1.4;color:var(--ink);margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}
+.gst{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--sub);white-space:nowrap}
+.gst>span{display:inline-flex;align-items:center;gap:4px}.gst b{color:var(--ink);font-weight:700}
+.gw{margin-top:6px;font-size:13px;line-height:1.5;color:var(--sub);word-break:keep-all;text-wrap:pretty}.gw b{color:var(--ink2);font-weight:700}
+.phone .fchips.one{flex-wrap:nowrap;overflow-x:auto;margin-left:-20px;margin-right:-20px;padding-left:20px;padding-right:20px;scrollbar-width:none}.phone .fchips.one::-webkit-scrollbar{display:none}.fchips.one .chip{flex:none}
 .gcard:last-child{border-bottom:0}
 .newsb{border:1px solid var(--line);border-radius:16px;padding:14px 16px 8px}
 .nrow{display:flex;gap:10px;align-items:center;width:100%;padding:9px 0;border-top:.5px solid var(--line2)}
@@ -595,7 +601,10 @@ body.pcmode .pfab{left:20px;bottom:100px}
 .prw{display:grid;gap:8px;margin-top:10px}.prr{display:flex;align-items:center;gap:10px;text-align:left;min-width:0}.prn{flex:1;min-width:0;display:flex;flex-direction:column}.pri{display:flex;flex-direction:column;align-items:flex-end;flex:none}.pri b{font-size:18px;letter-spacing:-.02em}
 .prh{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:15px;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
 .prb{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:13px}.prbn{flex:0 0 56px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.prbt{flex:1;height:8px;border-radius:4px;background:var(--surface2);overflow:hidden}.prbt i{display:block;height:100%;border-radius:4px}.prb b{flex:0 0 40px;text-align:right}
-.prs{margin-top:10px}
+.prt{display:flex;justify-content:space-between}   /* 12-13 13:09 대표 가독성: 「후기지수」 말은 위에 한 번 · 이름 두 줄 · 막대 이름은 브랜드 길이만큼 */
+.pri{flex:none;font-size:20px;letter-spacing:-.02em;align-self:center}
+.prbs{display:grid;grid-template-columns:minmax(0,max-content) 1fr auto;align-items:center;gap:8px 10px;margin-top:8px;font-size:13px}.prbs .prbn{max-width:7.5em;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.prbs b{text-align:right}
+.prs{margin-top:10px}.prr .chn{font-weight:500;font-size:14px!important}
 .h2col{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .pcroot .tcards{grid-template-columns:1fr 1fr}
 .rcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:32px}
@@ -700,7 +709,7 @@ body.pcmode .pfab{left:20px;bottom:100px}
 .udot{width:8px;height:8px;border-radius:4px;background:var(--brand);flex-shrink:0;margin-top:8px}
 .nhow{display:grid;gap:8px;margin-top:14px}
 .nh{display:flex;gap:12px;align-items:center;background:var(--surface2);border-radius:14px;padding:12px 14px}
-/* ════ 모아 사기 ════ */
+/* ════ 모아 사기(이름 다시 정하는 중 — 12-13 13:09 대표 「사기가 걸린다면 대안 검토」 · 홈 칸 머리에 「공동구매」 작은 글) ════ */
 .msec{margin-top:26px}
 .dcardm{display:flex;gap:12px;align-items:flex-start;width:100%;padding:14px 0;border-bottom:.5px solid var(--line);text-align:left}
 .dline{margin-top:6px;font-size:14px;color:var(--ink)}.dline b{color:var(--brand)}
@@ -2295,13 +2304,11 @@ const PH=['인덕션 프라이팬','안 새는 빨대컵','가벼운 냄비','�
 const miniCard=(x,sub2)=>{const L=labOf(x);return `<button class="mini" data-a="open:${x.id}">${thumb(x,136,104,'th')}
  <div class="t-cap" style="margin-top:8px;color:var(--sub)">${x.brand}</div><div class="nm">${x.name}</div>
  <div style="display:flex;align-items:center;gap:5px;margin-top:4px;font-size:12px;color:var(--ink2)"><span class="dot" style="background:${LDOT(L)}"></span>${L}</div>
- ${sub2?`<div class="t-cap" style="margin-top:2px">${sub2}</div>`:''}</button>`};
-const gapCard=x=>{const L=labOf(x),w=weakCat(x);return `<button class="gcard" data-a="open:${x.id}">${thumb(x,64,64)}
- <div style="min-width:0;flex:1"><div class="t-cap" style="color:var(--sub)">${x.brand}<i class="vb" aria-hidden="true"></i>${x.sub}</div><div class="chn" style="font-size:15px">${x.name}</div>
-  <div style="margin-top:5px;font-size:13px;color:var(--ink2);display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-   <span style="display:inline-flex;align-items:center;gap:3px"><span style="color:var(--sub)">별점</span>${ic('star',13,'var(--star)',1.2,'var(--star)')}<b class="num">${x.nv.r}</b></span><span aria-hidden="true">→</span>
-   <span style="display:inline-flex;align-items:baseline;gap:5px;font-weight:700;color:${LCOL(L)}"><span style="font-weight:400;color:var(--sub)">후기지수</span><span class="hidx" style="font-size:18px" aria-label="후기지수 ${idxR(rateX(x))}">${idxR(rateX(x))}</span>${L}</span></div>
-  ${w?`<div class="gweak"><span>점수가 가장 낮은 곳 ${Q(w.name)} <b class="num">${scr(x.cs[w.k][1],x.cs[w.k][0])}점</b></span></div>`:''}</div></button>`};
+ ${sub2?`<div class="t-cap" style="margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${sub2}</div>`:''}</button>`};
+const gapCard=x=>{const L=labOf(x),w=weakCat(x),v=idxR(rateX(x));return `<button class="gcard" data-a="open:${x.id}" aria-label="${x.brand} ${x.name} — 네이버 별점 ${x.nv.r}, 후기지수 ${v} ${L}">${thumb(x,64,64)}
+ <div style="min-width:0;flex:1" aria-hidden="true"><div class="t-cap" style="color:var(--sub)">${x.brand}<i class="vb"></i>${x.sub}</div><div class="hnm">${x.name}</div>
+  <div class="gst"><span>별점${ic('star',12,'var(--star)',1.2,'var(--star)')}<b class="num">${x.nv.r}</b></span><i class="vb"></i><span>후기지수<b class="num" style="font-size:16px">${v}</b><b style="color:${LCOL(L)}">${L}</b></span></div>
+  ${w?`<div class="gw">${Q(w.name)} 점수가 <span style="white-space:nowrap"><b class="num">${scr(x.cs[w.k][1],x.cs[w.k][0])}점</b>으로 가장 낮아요</span></div>`:''}</div></button>`};
 
 const homeParts=()=>{const dom=effDom(),I=interest(),st=readStats(),favs=Object.keys(S.fav).filter(k=>S.fav[k]).map(itemOf).filter(Boolean);
  const news=favs.filter(x=>NEWS[x.id]),recent=S.recent.map(itemOf).filter(Boolean);
@@ -2373,10 +2380,10 @@ const funnelCard=(st,compact)=>{const ex=st.excl/st.found,ten=Math.round(ex*10),
 // ⑥ 처음 온 사람에게만 — 이렇게 써요
 const stepsStrip=()=>`<div class="steps">${[['1','종류 고르기'],['2','진짜 후기 보기'],['3','비교하기']].map(([n,t])=>`<span class="step"><span class="sn num">${n}</span>${t}</span>`).join(`<span aria-hidden="true" style="color:var(--faint)">›</span>`)}</div>`;
 // ② 모아보니 ‘만족’인 제품 — 모은 후기 많은 순
-const rankTabs=sub=>`<div class="fchips">${rankSubs(effDom()).map(s=>`<button class="chip ${s===sub?'on':''}" data-a="hrank:${s}">${s}</button>`).join('')}</div>`;
+const rankTabs=sub=>`<div class="fchips one">${rankSubs(effDom()).map(s=>`<button class="chip ${s===sub?'on':''}" data-a="hrank:${s}">${s}</button>`).join('')}</div>`;
 const rankBlock=(sub,n)=>{const xs=sortItems(allIn(sub),'n').filter(x=>labOf(x)==='만족').slice(0,n);
- return `${xs.map(x=>`<button class="rrow" data-a="open:${x.id}">${thumb(x,56,56)}<div style="min-width:0;flex:1;text-align:left"><div class="t-cap" style="color:var(--sub)">${x.brand}</div><div class="chn" style="font-size:15px">${x.name}</div>
-  <div class="t-cap num" style="margin-top:3px;display:flex;align-items:baseline;gap:6px;white-space:nowrap"><span class="hidx" style="font-size:19px" aria-label="후기지수 ${idxR(rateX(x))}">${idxR(rateX(x))}</span><span>후기지수<i class="vb" aria-hidden="true"></i>모은 후기 ${nf(x.n)}건</span></div></div>
+ return `${xs.map(x=>`<button class="rrow" data-a="open:${x.id}">${thumb(x,56,56)}<div style="min-width:0;flex:1;text-align:left"><div class="t-cap" style="color:var(--sub)">${x.brand}</div><div class="hnm">${x.name}</div>
+  <div class="t-cap num" style="margin-top:4px;display:flex;align-items:baseline;gap:6px;white-space:nowrap"><span class="hidx" style="font-size:19px" aria-label="후기지수 ${idxR(rateX(x))}">${idxR(rateX(x))}</span><span>후기지수<i class="vb" aria-hidden="true"></i>모은 후기 ${nf(x.n)}건</span></div></div>
   <div style="text-align:right;flex-shrink:0"><div class="num" style="font-weight:700">${won(x.price)}</div>${x.vol?`<div class="t-cap num">${unitPrice(x)}</div>`:''}</div></button>`).join('')}
  <button class="more" data-a="list:${sub}">${sub} ${nf(subCount(sub))}종 전체 보기 ${ic('chev',14,'var(--brand)',2.2)}</button>`};
 // 고민 추천어(검색 첫 화면) — 그 소분류에 점수가 있는 고민만
@@ -2391,10 +2398,10 @@ const pairCard=p=>{const sc=x=>scr(x.cs[p.c.k][1],x.cs[p.c.k][0]),k=p.c.k;
  const [hi,lo]=sc(p.a)>=sc(p.b)?[p.a,p.b]:[p.b,p.a];
  const top=(x,s)=>{const c=(byId(x.id)||{cats:[]}).cats.find(c=>c.k===k);return c?c.pts.filter(t=>t[0]===s&&t[2]>0).sort((m,n)=>n[2]-m[2])[0]:null};
  const say=[[hi,top(hi,'+'),'+'],[lo,top(lo,'-'),'-']].filter(r=>r[1]);
- return `<div class="pcard"><div class="t-cap">${p.a.sub}</div>
- <div class="prw">${[p.a,p.b].map(x=>`<button class="prr" data-a="open:${x.id}">${thumb(x,40,40)}<span class="prn"><span class="t-cap" style="color:var(--sub)">${x.brand}</span><span class="chn" style="font-size:13px;-webkit-line-clamp:1">${x.name}</span></span><span class="pri"><span class="t-cap">후기지수</span><b class="num">${idxR(rateX(x))}</b></span></button>`).join('')}</div>
+ return `<div class="pcard"><div class="prt t-cap"><span>${p.a.sub}</span><span>후기지수</span></div>
+ <div class="prw">${[p.a,p.b].map(x=>`<button class="prr" data-a="open:${x.id}" aria-label="${x.brand} ${x.name} 후기지수 ${idxR(rateX(x))}">${thumb(x,40,40)}<span class="prn"><span class="t-cap" style="color:var(--sub)">${x.brand}</span><span class="hnm" style="font-size:14px">${x.name}</span></span><b class="num pri">${idxR(rateX(x))}</b></button>`).join('')}</div>
  <div class="prh">그런데 ${Q(p.c.name)} 점수는 이만큼 달라요</div>
- ${[hi,lo].map(x=>`<div class="prb"><span class="prbn">${x.brand}</span><span class="prbt"><i style="width:${sc(x)}%;background:${x===hi?'var(--brand)':'var(--meta)'}"></i></span><b class="num">${sc(x)}점</b></div>`).join('')}
+ <div class="prbs">${[hi,lo].map(x=>`<span class="prbn">${x.brand}</span><span class="prbt"><i style="width:${sc(x)}%;background:${x===hi?'var(--brand)':'var(--meta)'}"></i></span><b class="num">${sc(x)}점</b>`).join('')}</div>
  ${say.length?`<div class="prs">${say.map(([x,t,s])=>`<div class="pt">${mk(s)}<div class="tx t-body"><span style="color:var(--sub)">${x.brand}</span> ${t[1]}</div><div class="ct num">${nf(t[2])}건</div></div>`).join('')}</div>`:''}
  <button class="tbtn" style="margin-top:12px;width:100%;justify-content:center" data-a="pair:${p.a.id},${p.b.id}">둘 다 비교함에 담고 비교하기</button></div>`};   // 12-12 대표: 「눌러 볼 까닭」 — 종합은 비슷한데 한 곳 점수가 벌어진 것을 막대로, 그 까닭을 후기 한 줄로
 const pairs=dom=>wOrder(domSubs(dom).map(pairFor).filter(Boolean),p=>wItem(interest())(p.a),'pair');
@@ -2446,7 +2453,7 @@ const forYouSec=(I,pc)=>{const {sub:t,xs}=forYouOf(I);if(!xs.length)return '';co
  const sub2=entryOnly?`진짜 후기로 모은 ${t} ${nf(subCount(t))}종을 비교해 보세요.`:'‘만족’ 중 아직 안 보신 제품이에요.';
  return `<section class="${pc?'':'hsec'} fysec" ${pc?'style="margin-top:36px"':''}><div class="${pc?'':'pad'}"><div class="t-h">${title}</div><div class="t-sub" style="margin-top:2px">${sub2}</div>
   <div class="why2">${whyLine(I)}</div></div>
-  <div class="hs">${xs.map(x=>miniCard(x,`${x.sub}<i class="vb" aria-hidden="true"></i>모은 후기 ${nf(x.n)}건`)).join('')}</div>
+  <div class="hs">${xs.map(x=>miniCard(x,`모은 후기 ${nf(x.n)}건`)).join('')}</div>
   ${entryOnly?`<div class="${pc?'':'pad'}"><button class="tbtn" style="margin-top:10px" data-a="list:${t}">${t} ${nf(subCount(t))}종 모두 비교하기</button></div>`:''}</section>`};
 
 /* 홈 구성 (12-13 12:20 대표 확정) — 처음 온 사람: 소개 + A/B 비교 카드 / 다시 온 사람(본 제품 · 찜이 있음): 「이어 보기」(최근 본 제품 + 찜 소식)
@@ -2481,7 +2488,7 @@ const homeBody=()=>{const h=homeParts(),sub=rankSub(),back=backUser(h),pr=pairs(
  ${pr.length?`<section class="hsec"><div class="pad"><div class="t-h">비교해 보면 달라요</div><div class="t-sub" style="margin-top:2px">둘 다 ‘만족’이지만 다른 곳이 있어요.</div></div>
   <div class="hs pcs">${pr.map(pairCard).join('')}</div></section>`:''}`}
  ${!pdom(h.dom)&&h.newly.length?`<section class="hsec"><div class="pad"><div class="t-h">새로 모은 제품</div><div class="t-sub" style="margin-top:2px">이번 주에 올린 제품이에요.</div></div>
-  <div class="hs">${h.newly.map(x=>miniCard(x,`${x.sub}<i class="vb" aria-hidden="true"></i>모은 후기 ${nf(x.n)}건`)).join('')}</div></section>`:''}
+  <div class="hs">${h.newly.map(x=>miniCard(x,`모은 후기 ${nf(x.n)}건`)).join('')}</div></section>`:''}
  <div class="pad">${homeAsk()}${siteFoot()}</div></div>`};
 
 /* PC 홈 */
@@ -2504,7 +2511,7 @@ const pcHome=()=>{const h=homeParts(),sub=rankSub(),back=backUser(h),pr=pairs(h.
  ${homeMoa(true)}
  ${back?heroLate(true):''}`}
  ${!pdom(h.dom)&&h.newly.length?`<section style="margin-top:44px"><div class="t-h">새로 모은 제품</div><div class="t-sub" style="margin-top:2px">이번 주에 올린 제품이에요.</div>
-  <div class="hs">${h.newly.map(x=>miniCard(x,`${x.sub}<i class="vb" aria-hidden="true"></i>모은 후기 ${nf(x.n)}건`)).join('')}</div></section>`:''}
+  <div class="hs">${h.newly.map(x=>miniCard(x,`모은 후기 ${nf(x.n)}건`)).join('')}</div></section>`:''}
  ${homeAsk()}${siteFoot()}</div>`};
 
 /* ════ 서비스 소개 · 이용약관 · 개인정보처리방침 (2026-12-05 대표 요청) ════
@@ -2848,7 +2855,7 @@ const favBody=pc=>{const gs=favGroups(),n=favItems().length,news=favItems().filt
  const main=empty?`<div style="padding:30px 4px 10px;text-align:center"><div class="t-h">아직 찜한 제품이 없어요</div>
   <div class="t-sub" style="margin-top:6px">마음에 드는 제품에 ♡를 누르면 여기에 모여요.</div>
   <button class="tbtn" style="margin-top:14px" data-a="cats:">카테고리 둘러보기</button></div>
-  ${I.has&&forYou(I).length?`<div style="margin-top:22px"><div class="t-h">관심 가질 만한 제품</div><div class="hs" style="padding-left:0;padding-right:0">${forYou(I).map(x=>miniCard(x,`${x.sub}<i class="vb" aria-hidden="true"></i>모은 후기 ${nf(x.n)}건`)).join('')}</div></div>`:''}`
+  ${I.has&&forYou(I).length?`<div style="margin-top:22px"><div class="t-h">관심 가질 만한 제품</div><div class="hs" style="padding-left:0;padding-right:0">${forYou(I).map(x=>miniCard(x,`모은 후기 ${nf(x.n)}건`)).join('')}</div></div>`:''}`
  :gs.map(([sub,xs])=>`<section class="fgrp"><div class="fgh"><span><b>${sub}</b> <span class="num" style="color:var(--meta)">${xs.length}</span></span>
    ${xs.filter(x=>!isThin(x)).length>=2?`<button class="plink" style="font-size:13px" data-a="favcmp:${sub}">${xs.length>4?'4개까지 ':''}비교함에 담아 비교하기</button>`:''}</div>
    <div class="${pc?'fgrid':''}">${xs.map(favRow).join('')}</div></section>`).join('');
@@ -3434,7 +3441,7 @@ const hmLive=()=>DEALS.filter(d=>!pend(dItem(d))&&(canBuy(d)||(d.state==='gather
 const homeMoa=pc=>{if(!S.moaOn)return '';const all=hmLive(),doms=DOMS().filter(d=>all.some(x=>dItem(x).dom===d));
  const dom=doms.includes(S.hmDom)?S.hmDom:'전체',inDom=all.filter(d=>dom==='전체'||dItem(d).dom===dom);
  const xs=inDom.slice().sort((a,b)=>(canBuy(b)-canBuy(a))||(nearKey(a)+rnd('hm:'+a.id)*.5)-(nearKey(b)+rnd('hm:'+b.id)*.5)).slice(0,pc?4:4),buy=all.filter(canBuy).length;
- return `<section class="${pc?'':'hsec'} hmoa ${pc?'pc':''}"><div class="${pc?'':'pad'}"><div class="hmh"><div><div class="t-cap" style="color:var(--brand);font-weight:700">모아 사기</div>
+ return `<section class="${pc?'':'hsec'} hmoa ${pc?'pc':''}"><div class="${pc?'':'pad'}"><div class="hmh"><div><div class="t-cap" style="color:var(--brand);font-weight:700">모아 사기 <span style="color:var(--tiny);font-weight:400">· 공동구매</span></div>
   <div class="t-h" style="margin-top:2px">좋은 후기를 받은 제품, 모여서 더 싸게</div>
   <div class="t-sub" style="margin-top:4px">진짜 후기에서 ‘만족’인 제품에 사람을 모아요. 많이 모일수록 더 낮은 가격으로 협상해요. 지금 <b class="num" style="color:var(--ink)">${all.length-buy}개</b>를 모으는 중이고${buy?`, <b class="num" style="color:var(--ink)">${buy}개</b>는 바로 살 수 있어요`:''}.</div></div>
   ${pc?`<button class="tbtn" style="background:var(--brand);color:#fff;border-color:var(--brand);flex-shrink:0" data-a="moa">모아 사기 전체 보기</button>`:''}</div>
