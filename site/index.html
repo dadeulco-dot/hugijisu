@@ -2398,9 +2398,13 @@ const newsBox=(favs,news)=>favs.length?`<div class="newsb"><div style="display:f
 const domSubs=dom=>lsubs().filter(s=>midOf(s).dom===dom&&allIn(s).some(x=>!pend(x)));
 // 순위 탭: 실제 모드는 분석한 제품이 3종 이상인 소분류만, 많은 순 8개(12-13 — 1 · 2종짜리 순위는 뜻이 없고 탭이 수십 개가 됨)
 const anN=s=>allIn(s).filter(x=>!pend(x)).length;
-const rankSubs=dom=>S.real?domSubs(dom).filter(s=>anN(s)>=3).sort((a,b)=>anN(b)-anN(a)).slice(0,8):domSubs(dom);
+const satN=s=>allIn(s).filter(x=>!pend(x)&&labOf(x)==='만족').length;
+const rankSubs=dom=>S.real?domSubs(dom).filter(s=>satN(s)>=3).sort((a,b)=>anN(b)-anN(a)).slice(0,8):domSubs(dom);
 const rpick=(a,k)=>a[Math.floor(rnd(k)*a.length)];   // 12-14 대표: 새로고침 · 홈 탭 다시 누름마다 다른 카테고리 — 한 번 열린 동안은 그대로(2-7 · SEED)
-const rankSub=()=>{const subs=rankSubs(effDom());if(subs.includes(S.hrank))return S.hrank;const t=topSubs(interest()).find(x=>subs.includes(x));return t||rpick(subs,'rank')};
+const autoRank=subs=>topSubs(interest()).find(x=>subs.includes(x))||rpick(subs,'rank');
+const rankSub=()=>{const subs=rankSubs(effDom());return subs.includes(S.hrank)?S.hrank:autoRank(subs)};
+// 12-14 11:10 대표: 섞을 때 칩 줄도 바뀌어 보이게 — 자동으로 고른 종류를 맨 앞, 나머지는 섞음(직접 누른 칩은 줄이 안 움직임)
+const lead=(subs,a)=>[a,...subs.filter(x=>x!==a).sort((p,q)=>rnd('o'+p)-rnd('o'+q))];
 // ① 걸러 내기 — 제외 이유 비율은 상세 데이터가 있는 제품 기준
 const exclAgg=()=>{const m={};P.forEach(p=>p.exclWhy.forEach(([t,c])=>{m[t]=(m[t]||0)+c}));const tot=Object.values(m).reduce((a,b)=>a+b,0);
  return Object.entries(m).sort((a,b)=>b[1]-a[1]).map(([t,c])=>[t,c/tot])};
@@ -2414,7 +2418,7 @@ const funnelCard=(st,compact)=>{const ex=st.excl/st.found,ten=Math.round(ex*10),
 // ⑥ 처음 온 사람에게만 — 이렇게 써요
 const stepsStrip=()=>`<div class="steps">${[['1','종류 고르기'],['2','진짜 후기 보기'],['3','비교하기']].map(([n,t])=>`<span class="step"><span class="sn num">${n}</span>${t}</span>`).join(`<span aria-hidden="true" style="color:var(--faint)">›</span>`)}</div>`;
 // ② 모아보니 ‘만족’인 제품 — 만족 제품 중 새로고침마다 섞어서(12-14 대표)
-const rankTabs=sub=>`<div class="fchips one">${rankSubs(effDom()).map(s=>`<button class="chip ${s===sub?'on':''}" data-a="hrank:${s}">${s}</button>`).join('')}</div>`;
+const rankTabs=sub=>{const subs=rankSubs(effDom());return `<div class="fchips one">${lead(subs,autoRank(subs)).map(s=>`<button class="chip ${s===sub?'on':''}" data-a="hrank:${s}">${s}</button>`).join('')}</div>`};
 const rankBlock=(sub,n)=>{const xs=allIn(sub).filter(x=>!pend(x)&&labOf(x)==='만족').sort((a,b)=>rnd('rk'+a.id)-rnd('rk'+b.id)).slice(0,n);   // 12-14 10:54 대표: 만족 제품 중 섞어서(새로고침마다)
  return `${xs.map(x=>`<button class="rrow" data-a="open:${x.id}">${thumb(x,56,56)}<div style="min-width:0;flex:1;text-align:left"><div class="t-cap" style="color:var(--sub)">${x.brand}</div><div class="hnm">${x.name}</div>
   <div class="t-cap num" style="margin-top:4px;display:flex;align-items:baseline;gap:6px;white-space:nowrap"><span class="hidx" style="font-size:19px" aria-label="후기지수 ${idxR(rateX(x))}">${idxR(rateX(x))}</span><span>후기지수<i class="vb" aria-hidden="true"></i>모은 후기 ${nf(x.n)}건</span></div></div>
@@ -2435,7 +2439,7 @@ function pairFor(sub){const key=sub+'|'+SEED+'|'+S.real+'|'+S.launch;if(PAIRM.ha
  PAIRM.set(key,best);return best}
 const pairCard=p=>{const sc=(x,c)=>scr(x.cs[c.k][1],x.cs[c.k][0]);
  const top=(x,c)=>{const g=(byId(x.id)||{cats:[]}).cats.find(z=>z.k===c.k);return g?g.pts.filter(t=>t[0]==='+'&&t[2]>0).sort((m,n)=>n[2]-m[2])[0]:null};
- const blk=(w,o,c)=>{const t=top(w,c);return `<div class="prh">${qtag(c.name)}${J(c.name,'은','는')} <span style="color:var(--ink)">${w.brand}</span>${J(w.brand,'이','가')} 앞서요</div>
+ const blk=(w,o,c)=>{const t=top(w,c);return `<div class="prh">${qtag(c.name)} <span style="white-space:nowrap"><span aria-hidden="true" style="color:var(--meta);margin:0 4px 0 2px">→</span><span style="color:var(--ink)">${w.brand}</span> ${sc(w,c)-sc(o,c)}점 높아요</span></div>
   <div class="prbs">${[w,o].map(x=>`<span class="prbn">${x.brand}</span><span class="prbt"><i style="width:${sc(x,c)}%;background:${x===w?'var(--brand)':'var(--meta)'}"></i></span><b class="num">${sc(x,c)}점</b>`).join('')}</div>
   ${t?`<div class="prs"><div class="pt">${mk('+')}<div class="tx t-body">${t[1]}</div><div class="ct num">${nf(t[2])}건</div></div></div>`:''}`};
  return `<div class="pcard"><div class="prt"><button class="prsub" data-a="list:${p.a.sub}">${micon(midOf(p.a.sub).mid,18)}${p.a.sub}</button><span class="t-cap">후기지수</span></div>
@@ -2465,9 +2469,9 @@ const cmpNudge=(dom,pc)=>{const inC=Object.keys(S.cmp).filter(k=>S.cmp[k]).map(i
    body=`<div class="pcard"><div class="prt"><button class="prsub" data-a="list:${b.sub}">${micon(midOf(b.sub).mid,18)}${b.sub}</button><span class="t-cap">최근 보신 제품</span></div>
    <div class="prw">${cnRow(b)}</div><div class="prh" style="font-size:14px">비슷한 가격의 ${b.sub}</div>
    <div class="prw">${sg.map(x=>cnRow(x,`<button class="tbtn cnb" data-a="pair:${b.id},${x.id}">비교</button>`)).join('')}</div></div>`}}
-  if(!body){const subs=domSubs(dom).filter(pairFor).slice(0,6);if(!subs.length)return '';const sub=subs.includes(S.hcs)?S.hcs:rpick(subs,'cmp');
+  if(!body){const subs=domSubs(dom).filter(pairFor).slice(0,6);if(!subs.length)return '';const auto=rpick(subs,'cmp'),sub=subs.includes(S.hcs)?S.hcs:auto;
    sub2='종류를 고르면 잘하는 게 다른 두 제품을 보여드려요.';
-   body=`<div class="fchips one" style="margin-bottom:12px">${subs.map(x=>`<button class="chip ${x===sub?'on':''}" data-a="hcs:${x}">${x}</button>`).join('')}</div>${pairCard(pairFor(sub))}`}}
+   body=`<div class="fchips one" style="margin-bottom:12px">${lead(subs,auto).map(x=>`<button class="chip ${x===sub?'on':''}" data-a="hcs:${x}">${x}</button>`).join('')}</div>${pairCard(pairFor(sub))}`}}
  return {sub2,body}};
 
 /* ════ 홈 맞춤 노출 ════
