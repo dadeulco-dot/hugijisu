@@ -1623,11 +1623,11 @@ const CGRP=[['오래 써 봐야 아는 것',p=>`한 달 넘게 써 본 후기 ${
  ['쓰면서 바로 느끼는 것',p=>S.month?`한 달 써 본 후기 ${nf(p.month)}건 기준이에요`:`모은 후기 ${nf(p.n)}건 기준이에요`,c=>!c.time&&!c.defect,'check','now','쓰는 동안'],
  ['받자마자 문제',()=>'받았을 때부터 있던 문제예요',c=>c.defect,'alc','dfx','받은 날']];
 // 카테고리 점수와 등급 (2026-12-09 대표) — 다른 제품과 견준 구간(상대) 대신 **그 제품 자체의 점수**(절대)로. 점수 = 그 이야기를 한 후기 중 좋다는 후기의 비율(0~100).
-// 등급은 후기지수와 같은 선(85 · 65)이라 한 번만 배우면 됨: 좋음 · 갈림 · 아쉬움
-const CSTATE=[['좋음','okc','var(--brand)','var(--brandBg)'],['갈림','half','var(--mid)','var(--midBg)'],['아쉬움','alc','var(--ink2)','var(--badBg)']];
-const cstate=v=>CSTATE[v>=85?0:v>=65?1:2];
-// 막대 색: 좋음 초록 · 갈림 노랑 · 아쉬움 옅은 회색(「아쉬움」 고리와 같은 색) · 무게 · 디자인도 같은 색 줄(후기지수에 넣음 — 2026-12-10 대표)
-const cbarCol=v=>cstate(v)[2].replace('--mid','--midHi').replace('--ink2','--bad');
+// 등급은 후기지수와 같은 선(85 · 75 · 65 · 4단계)이라 한 번만 배우면 됨: 좋음 · 괜찮음 · 갈림 · 아쉬움 (12-15 대표 제안 — 80점대가 「갈림」으로 보이던 것)
+const CSTATE=[['좋음','okc','var(--brand)','var(--brandBg)'],['괜찮음','okc','var(--ok)','var(--okBg)'],['갈림','half','var(--mid)','var(--midBg)'],['아쉬움','alc','var(--ink2)','var(--badBg)']];
+const cstate=v=>CSTATE[v>=85?0:v>=75?1:v>=65?2:3];
+// 막대 색: 좋음 초록 · 괜찮음 파랑(제품 「괜찮음」과 같은 --okHi) · 갈림 노랑 · 아쉬움 옅은 회색(「아쉬움」 고리와 같은 색) · 무게 · 디자인도 같은 색 줄(후기지수에 넣음 — 2026-12-10 대표)
+const cbarCol=v=>cstate(v)[2].replace('--ok)','--okHi)').replace('--mid','--midHi').replace('--ink2','--bad');
 const catRow=(p,c)=>{const st=statOf(p,c),o=!!(S.copen||{})[c.k],small=st.m<10,sc=small||c.defect?null:scr(st.g,st.m),cst=sc===null?null:cstate(sc);
  const pts=c.pts.map(x=>[x[0],x[1],cnt(c,x)]).filter(x=>x[2]>0);
  const right=c.defect?`<span class="t-sub num">${st.b}건</span>`:small?`<span class="t-cap num">아직 적어요</span>`
