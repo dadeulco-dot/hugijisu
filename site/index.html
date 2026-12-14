@@ -1848,10 +1848,11 @@ const methodSheet=()=>`<div class="pad"><div class="t-h">후기지수는 이렇�
    '다치거나 망가지는 것처럼 꼭 알아야 할 문제는 좋은 말이 함께 있어도 온전히 문제로 봐요.',
    '코팅처럼 오래 써야 아는 이야기는 한 달 써 본 후기만 봐요.',
    '소수점 아래는 버려요. 좋게 반올림하지 않아요.'])}
- ${hwkSec(5,'숫자에 따라 이렇게 나눠요',`<div>${[['제품 이야기를 한 후기 50건 미만','표본 부족'],['후기지수 85 이상','만족'],['75 이상 85 미만','괜찮음'],['65 이상 75 미만','의견 갈림'],['65 미만','아쉬움']]
-    .map(([a,l])=>`<div class="ln t-body" style="padding:10px 0;border-bottom:.5px solid var(--line)"><span style="color:var(--sub)">${a}</span>
-     <span style="display:flex;align-items:center;gap:6px;font-weight:700;color:${LCOL(l)}"><span class="dot" style="background:${LDOT(l)}"></span>${l}</span></div>`).join('')}</div>
-  <div class="t-sub" style="margin-top:10px;text-wrap:balance">50건 미만은 숫자를 보여 드리지 않아요. 100건 미만은 ‘후기가 더 모이면 바뀔 수 있어요’를 함께 적어요.</div>`)}
+ ${hwkSec(5,'숫자에 따라 이렇게 나눠요',`<div>${[['후기지수 85 이상','만족'],['75 이상 85 미만','괜찮음'],['65 이상 75 미만','의견 갈림'],['65 미만','아쉬움'],['<span class="nw">모은 후기 30 ~ 49건</span><br><span class="nw">또는 리뷰 100 ~ 199건</span>','간단 분석'],['<span class="nw">모은 후기 30건 미만</span><br><span class="nw">또는 리뷰 100건 미만</span>','표본 부족']]
+    .map(([a,l])=>`<div class="ln t-body" style="padding:10px 0;border-bottom:.5px solid var(--line);gap:12px"><span style="color:var(--sub);min-width:0">${a}</span>
+     <span style="display:flex;align-items:center;gap:6px;font-weight:700;white-space:nowrap;flex:none;color:${LCOL(l)}"><span class="dot" style="background:${LDOT(l)}"></span>${l}</span></div>`).join('')}</div>
+  <div class="t-sub" style="margin-top:10px;text-wrap:balance">후기지수는 리뷰 200건 · 모은 후기 50건이 넘는 제품에만 매겨요. ‘간단 분석’은 점수 없이 많이 나온 좋다 · 아쉽다 이야기만 보여 드려요.</div>
+  <div class="t-sub" style="margin-top:6px;text-wrap:balance">제품 이야기를 한 후기가 100건 미만이면 ‘후기가 더 모이면 바뀔 수 있어요’를 함께 적어요.</div>`)}
  <div class="hwknote">${hwkSec(0,'알아 두세요',hwkLi(['숫자가 낮다고 나쁜 제품은 아니에요. 쓰는 사람과 방법에 따라 잘 맞는 제품이 달라요.',
   '제품을 직접 써 보거나 품질 · 안전을 검사한 결과가 아니에요. 후기만 정리했어요.',
   '모든 제품에 같은 기준을 써요.']))}</div></div>`;
