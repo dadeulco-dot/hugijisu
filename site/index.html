@@ -1563,7 +1563,7 @@ const indexCard=p=>{if(pend(p))return pendCard(p);const L=LAB(p),thin=L==='표�
      <div class="t-sub num" style="margin-top:2px">모은 후기 ${nf(p.n)}건</div>${SOFT(p)?`<div class="t-cap" style="margin-top:2px">후기가 더 모이면 바뀔 수 있어요</div>`:''}`}
   </div>
   <div class="dcol">
-   <div class="dk" style="font-weight:600">네이버 쇼핑</div>
+   <div class="dk" style="font-weight:600">공식 네이버스토어</div>
    <div style="display:flex;align-items:center;gap:4px;margin-top:8px">${ic('star',19,'var(--star)',1.2,'var(--star)')}
     <span class="t-title num">${fr(p.nv.r)}</span></div>
    <div class="t-sub num" style="margin-top:4px">리뷰 ${nf(p.nv.c)}건</div><div class="t-cap num">${p.nv.chk} 확인</div>
@@ -1734,16 +1734,16 @@ const pendCard=p=>lite(p)?liteCard(p):`<div class="pad"><div class="dcard"><div 
   <div class="dcol"><div class="dk"><span>후기지수</span></div>
    <div class="t-title" style="margin-top:8px;color:var(--sub);font-size:20px">${few(p)?'표본 부족':'분석 중'}</div>
    <div class="t-sub" style="margin-top:6px">아직 후기지수가 없어요</div></div>
-  <div class="dcol"><div class="dk" style="font-weight:600">네이버 쇼핑</div>
+  <div class="dcol"><div class="dk" style="font-weight:600">공식 네이버스토어</div>
    ${p.nv.c?`<div style="display:flex;align-items:center;gap:4px;margin-top:8px">${ic('star',19,'var(--star)',1.2,'var(--star)')}<span class="t-title num">${fr(p.nv.r)}</span></div>
    <div class="t-sub num" style="margin-top:4px">리뷰 ${nf(p.nv.c)}건</div>`:'<div class="t-title" style="margin-top:8px;color:var(--sub);font-size:20px">리뷰 없음</div>'}<div class="t-cap num">${p.nv.chk} 확인</div></div></div>
  <div class="dmsg"><div class="t-body" style="color:var(--ink2)">${bySent(few(p)?'리뷰가 100건이 안 돼서 아직 분석하지 않아요. 100건이 모이면 분석해서 알려드릴게요.':`리뷰 ${nf(p.nv.c)}건을 읽고 있어요. 끝나면 후기지수로 알려드릴게요.`)}</div></div></div></div>`;
 const pendBtnT=(p,f)=>few(p)||lite(p)?(f?'후기가 모이면 알려드릴게요':'후기가 모이면 알려주세요'):f?'분석이 끝나면 알려드릴게요':'분석이 끝나면 알려주세요';
 const protoNote=()=>S.real?`프로토타입 안내: ${nf(P.length)}종은 실제 후기로 분석했고, 다른 제품은 네이버 별점 · 리뷰 수만 보여요(${[window.RK&&'주방 '+RK.day,window.RK2&&'육아 '+RK2.day].filter(Boolean).join(' · ')} 수집)`:'프로토타입 안내: 프라이팬은 실제 후기로 분석했고, 다른 제품은 가상이에요';
 const pendFoot=p=>`${moaLine(p)}<div class="foot">
- <div class="t-cap">별점과 리뷰 수는 네이버 쇼핑 그대로예요.</div>
+ <div class="t-cap">별점과 리뷰 수는 공식 네이버스토어 그대로예요.</div>
  <div class="t-cap" style="margin-top:8px">${S.real?protoNote():'프로토타입 안내: ‘런칭 첫 모습’ — 육아용품은 후기 분석 전으로 보여요'}</div></div>`;
-const pendStore=(p,sty)=>storeBtn(p,'rowbtn',sty,`<span style="display:flex;align-items:center;gap:10px">${ic('ext',18,'var(--ink2)')}<span class="t-body" style="font-weight:600">브랜드스토어에서 상세 보기</span></span><span class="t-sub num">${won(p.price)}</span>`);
+const pendStore=(p,sty)=>storeBtn(p,'rowbtn',sty,`<span style="display:flex;align-items:center;gap:10px">${ic('ext',18,'var(--ink2)')}<span class="t-body" style="font-weight:600">공식 네이버스토어에서 보기</span></span><span class="t-sub num">${won(p.price)}</span>`);
 const pendBody=p=>`<div class="scr" id="scr">${header(p)}${indexCard(p)}
  ${priceChart(p)}${pendStore(p,'border-top:.5px solid var(--line);margin-top:14px')}
  ${siblings(p)}${pendFoot(p)}</div>`;
@@ -1755,7 +1755,7 @@ const pcLeftPend=p=>{const f=!!S.fav[p.id];return `<aside class="pleft">
  ${pendCard(p).replace('<div class="pad">','<div>')}
  <button class="pmainbtn ${f?'on':''}" data-a="fav" aria-pressed="${f}">${pendBtnT(p,f)}</button>
  ${priceChart(p,{cls:'phc-pc'})}
- ${storeBtn(p,'pstore','',`<span style="display:flex;align-items:center;gap:8px">${ic('ext',18,'var(--ink2)')}브랜드스토어에서 상세 보기</span><span class="t-sub num">${won(p.price)}</span>`)}
+ ${storeBtn(p,'pstore','',`<span style="display:flex;align-items:center;gap:8px">${ic('ext',18,'var(--ink2)')}공식 네이버스토어에서 보기</span><span class="t-sub num">${won(p.price)}</span>`)}
  </aside>`};
 const pcPend=p=>pcProto()+pcGnb(p)+`<div class="wrap">
  <div class="pcrumb"><button data-a="mega:${p.dom}">${p.dom}</button><span aria-hidden="true">›</span><button data-a="mega:${p.dom}">${p.mid}</button><span aria-hidden="true">›</span><button data-a="list:${p.sub}" style="font-weight:600;color:var(--ink2);text-decoration:underline;text-underline-offset:3px">${p.sub}</button></div>
@@ -1777,11 +1777,11 @@ const pendHome=(dom,pc)=>{const od=pendOrder(dom),xs=ALL().filter(x=>midOf(x.sub
 // KC 안내 문장은 12-13 대표 결정으로 뺌 — 안전은 육아 상세의 「안전과 이어진 이야기」 칸(데이터가 오면 넣음)
 const footer=p=>`${moaLine(p)}<div class="foot">
  
- <div class="t-cap">${p.real?`리뷰 수는 네이버 스토어 그대로, 별점은 리뷰 ${nf(p.found)}건의 평균이에요.`:'별점과 리뷰 수는 네이버 쇼핑 그대로예요.'}</div>
+ <div class="t-cap">${p.real?`리뷰 수는 공식 네이버스토어 그대로, 별점은 리뷰 ${nf(p.found)}건의 평균이에요.`:'별점과 리뷰 수는 공식 네이버스토어 그대로예요.'}</div>
  ${p.fix?`<div class="t-cap">고친 기록 · ${p.fix}</div>`:''}
  ${p.seen?`<div class="t-cap">사람이 확인한 날 · ${p.seen} · 이번 주 무작위 5건 확인 · 1건 고침</div>`:''}
  <div class="t-cap">후기 분류 기준 · 마지막으로 고친 날 ${p.tplDay||OPS_TPL_DAY}</div>
- <div class="t-cap" style="margin-top:8px">${p.real?`프로토타입 안내: 이 제품의 숫자는 네이버 스토어 실제 후기로 분석했어요(${p.anDay||'12.04 수집'})`:'프로토타입 안내: 프라이팬은 실제 후기로 분석했고, 다른 제품은 가상이에요'}</div></div>`;
+ <div class="t-cap" style="margin-top:8px">${p.real?`프로토타입 안내: 이 제품의 숫자는 공식 네이버스토어 실제 후기로 분석했어요(${p.anDay||'12.04 수집'})`:'프로토타입 안내: 프라이팬은 실제 후기로 분석했고, 다른 제품은 가상이에요'}</div></div>`;
 
 const body=p=>pend(p)?pendBody(p):`<div class="scr" id="scr">
  ${header(p)}${indexCard(p)}${carNote(p)}${highlights(p)}${safeCard(p)}${S.dv?catsCompact(p,S.dv==='b'):chipBar(p)+p.cats.filter(c=>c.m>0).map(c=>catBlock(p,c)).join('')}
@@ -1798,8 +1798,8 @@ const body=p=>pend(p)?pendBody(p):`<div class="scr" id="scr">
  </div>`;
 
 // 큰 버튼 = 사러 가기(브랜드스토어). 2026-12-09 대표: 후기를 다 본 사람의 다음 일은 구매 — 맨 아래 줄에 있어 찾기 어려웠고, 「N종과 비교」는 「같은 ○○ 더 보기」와 겹침
-const storeMain=(p,cls)=>p.url?`<a class="${cls}" href="${p.url}" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none">브랜드스토어에서 보기${ic('ext',17,'currentColor',2.2)}</a>`
- :`<button class="${cls}" data-a="say:새 창에서 브랜드스토어가 열려요" style="display:flex;align-items:center;justify-content:center;gap:6px">브랜드스토어에서 보기${ic('ext',17,'currentColor',2.2)}</button>`;
+const storeMain=(p,cls)=>p.url?`<a class="${cls}" href="${p.url}" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none">공식 네이버스토어에서 보기${ic('ext',17,'currentColor',2.2)}</a>`
+ :`<button class="${cls}" data-a="say:새 창에서 공식 네이버스토어가 열려요" style="display:flex;align-items:center;justify-content:center;gap:6px">공식 네이버스토어에서 보기${ic('ext',17,'currentColor',2.2)}</button>`;
 const bottomBar=p=>{if(pend(p)){const f=!!S.fav[p.id];return `<div class="bottom"><button class="main ${f?'on':''}" data-a="fav" aria-pressed="${f}">${pendBtnT(p,f)}</button></div>`}
  const thin=LAB(p)==='표본 부족',f=!!S.fav[p.id],c=!!S.cmp[p.id];
  const cmpN=cmpList(p).length;
@@ -1825,8 +1825,8 @@ const mergeEx=()=>`<div class="hwkx"><div class="t-sub">예: 자동 회전 팬�
    <div class="mrg" style="margin-top:8px"><span>“뒤집지 않아도 돼요”</span><span>“저어 주지 않아도 돼요”</span><span>“돌려 두고 다른 일을 해요”</span></div>
    <div class="mrgto">${ic('up',18,'var(--brand)',2)}<span>뒤집거나 젓지 않아도 돼요</span><b class="num">429건</b></div></div>`;   // 실제 프라이팬 후기의 묶음(틀 10f V+1) — 숫자는 예시 제품 하나의 건수. 뷰티 분석이 끝나면 더 좋은 예시로 바꿈(12-10 대표)
 const methodSheet=()=>`<div class="pad"><div class="t-h">후기지수는 이렇게 만들어요</div>
- ${hwkSec(1,'어떤 제품을 보나요',hwkLead('네이버 브랜드스토어에서 리뷰가 100건 이상인 제품을 봐요.'),
-  ['브랜드스토어에서 실제 구매자가 쓴 리뷰만 읽어요.',
+ ${hwkSec(1,'어떤 제품을 보나요',hwkLead('공식 네이버스토어(브랜드스토어 · 공식 스마트스토어)에서 리뷰가 100건 이상인 제품을 봐요.'),
+  ['공식 네이버스토어에서 실제 구매자가 쓴 리뷰만 읽어요.',
    '리뷰가 적으면 몇 사람 의견에 숫자가 크게 흔들려요.',
    '브랜드 크기는 상관없어요. 리뷰 수만 봐요.',
    '리뷰 200건 · 모은 후기 50건이 넘으면 후기지수를, 리뷰 100건 · 모은 후기 30건이 넘으면 ‘간단 분석’을 보여 드려요. 그보다 적으면 ‘표본 부족’이에요.'])}
@@ -1839,7 +1839,7 @@ const methodSheet=()=>`<div class="pad"><div class="t-h">후기지수는 이렇�
    '문구는 후기에 많이 나온 표현으로 정해요.',
    '몇 사람만 한 이야기는 한 줄로 만들지 않아요.',
    '트러블이나 녹처럼 안전과 이어진 이야기는 적어도 빠뜨리지 않아요.',
-   '후기 글은 그대로 옮기지 않아요. 원본은 브랜드스토어에서 볼 수 있어요.'])}
+   '후기 글은 그대로 옮기지 않아요. 원본은 공식 네이버스토어에서 볼 수 있어요.'])}
  ${hwkSec(4,'숫자는 이렇게 나와요',hwkLead('제품 이야기를 한 후기 중 <b>문제를 말하지 않은 후기의 비율</b>이에요.')+`
   <div class="hwkx"><div class="t-sub" style="text-wrap:balance">예: 제품 이야기를 한 후기 100건 중 문제만 말한 후기 6건, 좋은 점과 함께 아쉬움을 말한 후기 8건이면 6 + 4 = 10건</div>
    <div class="fbar" role="img" aria-label="문제를 말하지 않은 후기 90건, 문제를 말한 후기 10건"><i class="fn" style="width:90%"></i><i class="fx" style="width:10%"></i></div>
@@ -1920,7 +1920,7 @@ const pcLeft=p=>{if(pend(p))return pcLeftPend(p);const thin=LAB(p)==='표본 부
   :storeMain(p,'pmainbtn')+`<button class="plink" data-a="list:${p.sub}" style="display:flex;align-items:center;gap:2px;margin:12px auto 0;font-size:14px">같은 ${p.sub} ${nf(subCount(p.sub))}종과 비교 ${ic('chev',14,'var(--brand)',2.2)}</button>`}
  ${highlights(p).replace('<div class="pad">','<div>')}${simCmp(p,1)}
  ${priceChart(p,{cls:'phc-pc'})}
- ${thin?storeBtn(p,'pstore','',`<span style="display:flex;align-items:center;gap:8px">${ic('ext',18,'var(--ink2)')}브랜드스토어에서 상세 보기</span><span class="t-sub num">${won(p.price)}</span>`):''}
+ ${thin?storeBtn(p,'pstore','',`<span style="display:flex;align-items:center;gap:8px">${ic('ext',18,'var(--ink2)')}공식 네이버스토어에서 보기</span><span class="t-sub num">${won(p.price)}</span>`):''}
  </aside>`};
 
 const pcTable=p=>{const all=sameSub(p),near=new Set(all.filter(x=>x.id!==p.id&&!pend(x)).sort((m,n)=>Math.abs(m.price-p.price)-Math.abs(n.price-p.price)).slice(0,9).map(x=>x.id)),rows=all.filter(x=>x.id===p.id||near.has(x.id)),hasVol=rows.some(x=>x.vol);   // 12-12: 같은 소분류 전부(프라이팬 228줄)를 다 깔면 화면이 끝없이 길어짐 → 가격이 가까운 9개 + 지금 제품
@@ -2086,7 +2086,7 @@ const listBody=sub=>{const all=allIn(sub),key=lkey(sub),items=sortItems(filt(all
  <div class="pad" style="padding-top:26px;padding-bottom:10px"><div style="background:var(--surface2);border-radius:16px;padding:18px">
   <div style="font-size:15px;font-weight:700">찾는 ${sub}이 없나요?</div><div class="t-sub" style="margin-top:3px">알려주시면 후기를 모아 둘게요.</div>
   <button class="tbtn" style="margin-top:12px;background:var(--surface)" data-a="search">이 제품 후기 모아주세요</button></div></div>
- <div class="foot"><div class="t-cap">별점과 리뷰 수는 네이버 쇼핑 그대로예요.</div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div>
+ <div class="foot"><div class="t-cap">별점과 리뷰 수는 공식 네이버스토어 그대로예요.</div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div>
  </div>`};
 
 const tabBar=(sub,act=1)=>{const key=typeof act==='number'?['home','cats','cmp','fav'][act]:act;   // 칸 이름으로 활성 구분 (탭이 늘어도 밀리지 않게)
@@ -2140,7 +2140,7 @@ const pcList=sub=>{const all=allIn(sub),key=lkey(sub),items=sortItems(filt(all),
   <div style="margin-top:28px;background:var(--surface2);border-radius:16px;padding:20px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px">
    <div><div style="font-size:16px;font-weight:700">찾는 ${sub}이 없나요?</div><div class="t-sub" style="margin-top:2px">알려주시면 후기를 모아 둘게요.</div></div>
    <button class="tbtn" style="background:var(--surface)" data-a="search">이 제품 후기 모아주세요</button></div>
-  <div class="foot"><div class="t-cap">별점과 리뷰 수는 네이버 쇼핑 그대로예요.</div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div>
+  <div class="foot"><div class="t-cap">별점과 리뷰 수는 공식 네이버스토어 그대로예요.</div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div>
  </main></div></div>`+pcTray({sub})};
 
 /* ════ 전체보기 — 대분류 · 중분류 제품을 후기지수 갈래로 나눔 ════
@@ -2178,7 +2178,7 @@ const allBody=()=>{const sc=S.ascope,dom=aDom(sc),gs=allGroups(sc),n=gs.reduce((
  ${g?`<div class="t-cap pad" id="c-lstart" style="padding-top:14px;padding-bottom:4px;scroll-margin-top:8px">${g.l==='후기 분석 중'||g.l==='표본 부족'?'리뷰 많은 순':g.l==='간단 분석'?'모은 후기 많은 순':'후기지수 높은 순'}</div>
   ${pgSlice(g.xs,1).map(x=>lcard(x,'default',1)).join('')}${pager(g.xs.length)}`
  :gs.map(g=>`<section class="asec">${aHead(g)}${g.xs.slice(0,ATOP).map(x=>lcard(x,'default',1)).join('')}${aMore(g)}</section>`).join('')}
- <div class="foot"><div class="t-cap">별점과 리뷰 수는 네이버 쇼핑 그대로예요.</div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div>
+ <div class="foot"><div class="t-cap">별점과 리뷰 수는 공식 네이버스토어 그대로예요.</div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div>
  </div>`};
 const aTable=(xs,top)=>`<div class="ptw" style="margin-top:${top}px"><table class="ptable ltable" style="table-layout:fixed"><thead><tr><th style="width:52%">제품</th><th style="width:22%">후기지수</th><th class="r" style="width:14%">가격</th><th style="width:12%"></th></tr></thead><tbody>
  ${xs.map(x=>pcRow(x,null,1)).join('')}</tbody></table></div>`;
@@ -2204,7 +2204,7 @@ const pcAll=()=>{const sc=S.ascope,dom=aDom(sc),gs=allGroups(sc),n=gs.reduce((a,
   ${g?`<div class="sortrow" id="c-lstart" style="scroll-margin-top:90px"><span class="t-sub">${g.l==='후기 분석 중'||g.l==='표본 부족'?'리뷰 많은 순':g.l==='간단 분석'?'모은 후기 많은 순':'후기지수 높은 순'}</span></div>
    ${aTable(pgSlice(g.xs),10)}${pager(g.xs.length,true)}`
   :gs.map(g=>`<section class="asec pc">${aHead(g,1)}${aTable(g.xs.slice(0,ATOP),12)}${aMore(g,1)}</section>`).join('')}
-  <div class="foot"><div class="t-cap">별점과 리뷰 수는 네이버 쇼핑 그대로예요.</div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div>
+  <div class="foot"><div class="t-cap">별점과 리뷰 수는 공식 네이버스토어 그대로예요.</div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div>
  </main></div></div>`};
 
 /* ════ 비교 화면 ════
@@ -2283,7 +2283,7 @@ const cmpBody=sub=>{const all=cmpList({sub});
    <div class="crc">${r.cells.map(c=>`<div>${c}</div>`).join('')}</div></div>`}).join('')}
  ${S.cdiff&&hide?`<button class="more pad" data-a="cdiff" style="display:flex;padding-top:10px">접어 둔 ${hide}가지도 보기 ${ic('chev',14,'var(--brand)',2.2)}</button>`:''}
  <div class="foot"><div class="t-cap">높은 숫자만 굵게 했어요. 어느 제품이 낫다는 뜻은 아니에요.</div>
-  <div class="t-cap">별점과 리뷰 수는 네이버 쇼핑 그대로예요.</div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div></div>`};
+  <div class="t-cap">별점과 리뷰 수는 공식 네이버스토어 그대로예요.</div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div></div>`};
 
 /* PC — 담은 것 전부(최대 4개)를 한 표에 */
 const pcCompare=sub=>{const all=cmpList({sub}),mid=sub?midOf(sub).mid:null;
@@ -2309,7 +2309,7 @@ const pcCompare=sub=>{const all=cmpList({sub}),mid=sub?midOf(sub).mid:null;
  </div>
  ${S.cdiff&&hide?`<button class="more" data-a="cdiff" style="margin-top:8px">접어 둔 ${hide}가지도 보기 ${ic('chev',14,'var(--brand)',2.2)}</button>`:''}
  <div class="foot" style="padding-bottom:60px"><div class="t-cap">높은 숫자만 굵게 했어요. 어느 제품이 낫다는 뜻은 아니에요.</div>
-  <div class="t-cap">별점과 리뷰 수는 네이버 쇼핑 그대로예요.</div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div></div>`};
+  <div class="t-cap">별점과 리뷰 수는 공식 네이버스토어 그대로예요.</div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div></div>`};
 
 /* ════ 홈 ════
    처음 온 사람: 검색 · 신뢰 문장 · 카테고리 · 별점만 보면 놓치는 이야기
@@ -2381,7 +2381,7 @@ const heroPair=()=>{const p=heroPick();if(!p)return '';
 const heroStats=st=>{const xs=ALL();return [['브랜드',new Set(xs.map(x=>x.brand)).size,'곳'],['제품',xs.length,'종'],['읽은 후기',st.found,'건']]
  .map(([t,v,u])=>`<span style="white-space:nowrap">${t} <b style="color:var(--ink)">${nf(v)}${u}</b></span>`).join('<i class="vb" aria-hidden="true"></i>')};
 const heroText=st=>`<h1 class="t-title" style="font-size:26px">별점은 거의 같은데,<br>후기는 달랐어요</h1>
- <div class="t-sub num" style="margin-top:8px">브랜드스토어 후기를 읽고 숫자 하나로 보여드려요.</div>
+ <div class="t-sub num" style="margin-top:8px">공식 네이버스토어 후기를 읽고 숫자 하나로 보여드려요.</div>
  <div class="t-sub num hstat">${heroStats(st)}</div>
  <button class="more" data-a="sheet:method">후기지수는 어떻게 만드나요 ${ic('chev',14,'var(--brand)',2.2)}</button>`;
 const domSeg=dom=>`<div class="dseg" role="tablist">${DOMS().map(d=>`<button role="tab" aria-selected="${d===dom}" class="${d===dom?'on':''}" data-a="hdom:${d}">${d}</button>`).join('')}</div>`;
@@ -2607,7 +2607,7 @@ const siteFoot=()=>`<footer class="sfoot">
  <nav class="sflinks" aria-label="서비스 정보">${[['서비스 소개','info:about'],['이용약관','info:terms'],['개인정보처리방침','info:privacy'],['후기지수의 기준과 약속','sheet:method']]
   .map(([t,a])=>`<button data-a="${a}">${t}</button>`).join('')}</nav>
  <div class="t-cap sfbiz">${S.view==='pc'?BIZ.map(([k,v])=>`<span style="white-space:nowrap">${k} ${v}</span>`).join('<i class="vb" aria-hidden="true"></i>'):BIZ.map(([k,v])=>`<div>${k} ${v}</div>`).join('')}</div>
- <div class="t-cap" style="margin-top:12px">별점과 리뷰 수는 네이버 쇼핑 그대로예요. 후기지수는 네이버와 제휴하지 않은 독립 서비스예요.</div>
+ <div class="t-cap" style="margin-top:12px">별점과 리뷰 수는 공식 네이버스토어 그대로예요. 후기지수는 네이버와 제휴하지 않은 독립 서비스예요.</div>
  <div class="t-cap" style="margin-top:6px">© 2026 후기지수</div>
  <div class="t-cap" style="margin-top:14px">${protoNote()}</div></footer>`;
 
@@ -2621,14 +2621,14 @@ const aboutBody=()=>{const fp=allIn('프라이팬').filter(x=>x.real&&!isThin(x)
   ['걱정되는 이야기만 모아 보세요','코팅이 오래가는지, 손잡이가 뜨거워지는지처럼 내게 중요한 이야기만 골라 볼 수 있어요.'],
   ['두세 개를 비교해 보세요','같은 기준으로 견주면 어디가 다른지 바로 보여요.'],
   ['마지막 결정은 직접 하세요','숫자는 출발점이에요. 쓰는 사람과 쓰는 방법에 따라 잘 맞는 제품이 달라요.']];
- const promise=[['리뷰를 직접 받지 않아요','네이버 브랜드스토어에 쌓인, 산 사람의 리뷰만 읽어요.'],
+ const promise=[['리뷰를 직접 받지 않아요','공식 네이버스토어에 쌓인, 산 사람의 리뷰만 읽어요.'],
   ['브랜드를 평가하지 않아요','같은 브랜드라도 제품마다 따로 매겨요.'],
-  ['돈을 받고 숫자나 순서를 바꾸지 않아요','브랜드스토어로 가는 링크에도 제휴 수수료를 붙이지 않아요.'],
+  ['돈을 받고 숫자나 순서를 바꾸지 않아요','공식 네이버스토어로 가는 링크에도 제휴 수수료를 붙이지 않아요.'],
   ['모여구매는 따로 운영해요','모여구매는 브랜드에서 수수료를 받아요. 후기지수의 숫자 · 순서 · 추천에는 영향을 주지 않아요.']];
  return `<div class="abt">
  <section class="abt-hero"><div class="abt-logo">${logoMark(64)}</div>
   <h1 class="abt-h1">별점 말고, 후기지수</h1>
-  <p class="abt-lead">네이버 브랜드스토어 리뷰를 하나하나 읽고, 제품마다 숫자 하나로 보여 드려요.</p></section>
+  <p class="abt-lead">공식 네이버스토어 리뷰를 하나하나 읽고, 제품마다 숫자 하나로 보여 드려요.</p></section>
 
  <section class="abt-sec"><h2 class="abt-h2">이름에 담은 두 가지 뜻</h2>
   <div class="abt-read" aria-hidden="true">${[...'후기지수'].map(c=>`<span>${c}</span>`).join('')}</div>
@@ -2648,7 +2648,7 @@ const aboutBody=()=>{const fp=allIn('프라이팬').filter(x=>x.real&&!isThin(x)
    <div class="abt-cr"><span class="abt-cl">네이버 별점</span>${bar(rmin,rmax,5)}<b class="num">${rmin}~${rmax}</b></div>
    <div class="abt-cr"><span class="abt-cl">후기지수</span>${bar(imin,imax,100)}<b class="num">${imin}~${imax}</b></div>
    <div class="t-cap" style="margin-top:8px">막대 끝은 별점 5점, 후기지수 100이에요. 실제 후기로 계산했어요.</div></div>
-  <p class="t-body abt-p"><b>후기지수는 이 수고를 대신하려고 만들었어요.</b><br>브랜드스토어 제품을 종류별로 한곳에 모아요. 실제 구매자가 쓴 리뷰만 읽고, 문제를 말하지 않은 후기가 얼마나 되는지 숫자 하나로 알려 드려요.</p></section>
+  <p class="t-body abt-p"><b>후기지수는 이 수고를 대신하려고 만들었어요.</b><br>공식 네이버스토어 제품을 종류별로 한곳에 모아요. 실제 구매자가 쓴 리뷰만 읽고, 문제를 말하지 않은 후기가 얼마나 되는지 숫자 하나로 알려 드려요.</p></section>
 
  <section class="abt-sec"><h2 class="abt-h2">수천 개의 리뷰를 몇 줄로</h2>
   <p class="t-body abt-p">말은 달라도 뜻이 같은 후기를 한 줄로 묶고, 몇 건인지 보여 드려요.</p>
@@ -2669,10 +2669,10 @@ const aboutBody=()=>{const fp=allIn('프라이팬').filter(x=>x.real&&!isThin(x)
 const LGL={
  terms:{t:'이용약관',d:'시행일 [런칭일]',s:[
   ['제1조 목적',['이 약관은 후기지수(이하 ‘서비스’)를 이용하는 데 필요한 조건과 절차, 이용자와 서비스의 권리와 의무를 정해요.']],
-  ['제2조 뜻',['- ‘서비스’는 네이버 브랜드스토어에 공개된 리뷰를 읽고 정리해 제품마다 후기지수와 후기 이야기를 보여 주는 웹사이트와 그에 딸린 기능을 말해요.','- ‘이용자’는 이 약관에 따라 서비스를 쓰는 사람을 말해요. 연결(카카오 · 네이버 계정 연결)을 하지 않아도 이용자예요.','- ‘후기지수’는 제품 이야기를 한 후기 중 문제를 말하지 않은 후기의 비율로 만든 0~100의 숫자예요.','- ‘모여구매’는 같은 제품을 사려는 사람을 모아 브랜드에 할인을 제안하는 기능이에요.']],
+  ['제2조 뜻',['- ‘서비스’는 공식 네이버스토어에 공개된 리뷰를 읽고 정리해 제품마다 후기지수와 후기 이야기를 보여 주는 웹사이트와 그에 딸린 기능을 말해요.','- ‘공식 네이버스토어’는 네이버 브랜드스토어와, 브랜드나 브랜드의 공식 유통사가 운영하는 네이버 스마트스토어를 말해요.','- ‘이용자’는 이 약관에 따라 서비스를 쓰는 사람을 말해요. 연결(카카오 · 네이버 계정 연결)을 하지 않아도 이용자예요.','- ‘후기지수’는 제품 이야기를 한 후기 중 문제를 말하지 않은 후기의 비율로 만든 0~100의 숫자예요.','- ‘모여구매’는 같은 제품을 사려는 사람을 모아 브랜드에 할인을 제안하는 기능이에요.']],
   ['제3조 약관의 게시와 변경',['이 약관은 서비스 화면에 게시해요. 약관을 바꿀 때는 시행 7일 전부터, 이용자에게 불리한 변경은 30일 전부터 바꾸는 내용과 이유를 알려드려요.']],
   ['제4조 서비스 내용',['- 제품별 후기지수, 후기 이야기(좋다 · 아쉽다) 건수, 같은 종류 제품 비교','- 찜, 비교함, 알림, 맞춤 노출','- 모여구매 참여와 요청','서비스는 무료예요. 서비스 안에서 제품을 팔거나 결제를 받지 않아요.']],
-  ['제5조 후기지수 정보의 성격',['- 후기지수와 후기 이야기는 네이버 브랜드스토어에 공개된 리뷰를 정해진 기준대로 센 참고 정보예요.','- 후기지수는 제품을 직접 써 보거나 품질과 안전을 확인한 결과가 아니고, 제품의 좋고 나쁨을 보증하지 않아요.','- 가격 · 별점 · 리뷰 수는 수집한 때의 값이라 브랜드스토어와 다를 수 있어요. 구매 전에는 브랜드스토어에서 확인해 주세요.','- 잘못된 정보를 알려 주시면 확인해서 고쳐요.']],
+  ['제5조 후기지수 정보의 성격',['- 후기지수와 후기 이야기는 공식 네이버스토어에 공개된 리뷰를 정해진 기준대로 센 참고 정보예요.','- 후기지수는 제품을 직접 써 보거나 품질과 안전을 확인한 결과가 아니고, 제품의 좋고 나쁨을 보증하지 않아요.','- 가격 · 별점 · 리뷰 수는 수집한 때의 값이라 공식 네이버스토어와 다를 수 있어요. 구매 전에는 공식 네이버스토어에서 확인해 주세요.','- 잘못된 정보를 알려 주시면 확인해서 고쳐요.']],
   ['제6조 연결',['찜 이어 보기, 알림, 모여구매 참여는 카카오나 네이버 계정을 연결해야 쓸 수 있어요. 연결은 언제든 끊을 수 있고, 끊으면 연결로 받은 정보는 개인정보처리방침에 따라 지워요.']],
   ['제7조 모여구매',['- 참여는 무료이고, 참여했다고 해서 살 의무가 생기지 않아요.','- 모인 인원으로 브랜드에 제안하지만, 성사를 약속하지 않아요.','- 가격은 서비스가 브랜드와 협상해 정해요. 열리기 전에는 가격을 약속하지 않고, 열리면 그 가격과 할인 폭을 밝혀요.','- 성사되면 구매와 결제는 브랜드 페이지에서 해요. 판매, 결제, 배송, 교환 · 환불의 책임은 판매하는 브랜드에 있어요.','- 서비스는 성사된 모여구매에 대해 브랜드에서 수수료를 받아요. 이 수수료는 후기지수의 숫자와 순서에 영향을 주지 않아요.']],
   ['제8조 이용자가 지킬 것',['- 자동화된 수단으로 서비스의 정보를 대량으로 가져가거나, 서비스 운영을 방해하지 않아요.','- 다른 사람의 계정을 쓰거나, 모여구매 참여 · 요청을 부풀리지 않아요.','- 서비스의 정보를 출처 없이 다시 게시하거나 상업적으로 쓰지 않아요.']],
@@ -2687,7 +2687,7 @@ const LGL={
   ['2. 기기에 저장하는 정보',['맞춤 노출에 쓰는 이용 기록은 이용자의 기기(브라우저)에 저장해요. 연결하지 않으면 서버로 보내지 않아요. 홈의 ‘맞춤 끄기’로 언제든 끌 수 있고, 브라우저의 사이트 데이터를 지우면 함께 지워져요. 다른 서비스의 검색 기록은 쓰지 않아요.']],
   ['3. 보관 기간과 지우는 방법',['- 연결을 끊거나 탈퇴하면 연결로 받은 정보를 바로 지워요.','- 분석에 쓴 리뷰 본문은 30일이 지나면 지우고, 이야기별 건수와 후기지수만 남겨요.','- 법령이 보관을 정한 정보는 그 기간 동안만 따로 보관해요.','- 전자 파일은 되살릴 수 없는 방법으로 지워요.']],
   ['4. 다른 곳에 주는 정보',['이용자의 개인정보를 다른 곳에 주지 않아요. 모여구매가 성사돼도 브랜드에 이용자의 개인정보를 넘기지 않고, 구매는 이용자가 브랜드 페이지에서 직접 해요. 법령에 따른 요청이 있을 때만 예외로 해요.']],
-  ['5. 처리를 맡기는 곳',['- [호스팅 업체]: 서비스 서버 운영','- [알림 발송 업체]: 알림 보내기','- [AI 분류 업체]: 네이버 브랜드스토어에 공개된 리뷰의 본문을 이야기별로 나누기. 본문만 보내고 쓴 사람의 아이디 · 이름은 보내지 않아요. 맡긴 곳은 최대 30일까지 보관하고, 결과를 받으면 바로 지워 달라고 요청해요.','맡기는 곳이 바뀌면 이 방침에 알려드려요.']],
+  ['5. 처리를 맡기는 곳',['- [호스팅 업체]: 서비스 서버 운영','- [알림 발송 업체]: 알림 보내기','- [AI 분류 업체]: 공식 네이버스토어에 공개된 리뷰의 본문을 이야기별로 나누기. 본문만 보내고 쓴 사람의 아이디 · 이름은 보내지 않아요. 맡긴 곳은 최대 30일까지 보관하고, 결과를 받으면 바로 지워 달라고 요청해요.','맡기는 곳이 바뀌면 이 방침에 알려드려요.']],
   ['6. 이용자의 권리',['이용자는 언제든 자신의 개인정보를 보거나, 고치거나, 지우거나, 처리를 멈춰 달라고 요청할 수 있어요. 아래 연락처로 요청하면 지체 없이 처리해요.']],
   ['7. 쿠키',['서비스는 방문 통계를 위해 쿠키를 써요. 브라우저 설정에서 쿠키 저장을 거부할 수 있고, 그래도 서비스의 주요 기능은 쓸 수 있어요.']],
   ['8. 안전하게 지키는 방법',['개인정보는 접근 권한을 가진 사람만 볼 수 있게 하고, 전송 구간을 암호화하며, 접근 기록을 남겨요.']],
@@ -2899,7 +2899,7 @@ const pcSearch=()=>pcProto()+pcGnb({sub:null,mid:null})+`<div class="wrap" style
  <div class="pcrumb"><button data-a="home" style="color:var(--meta)">홈</button><span aria-hidden="true">›</span><b>검색</b></div>
  <h1 class="t-title">‘${escA(S.q)}’ 검색 결과</h1>
  <div style="max-width:980px">${resHTML(S.q,true)}</div>
- <div class="foot"><div class="t-cap">별점과 리뷰 수는 네이버 쇼핑 그대로예요.</div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div></div>`+pcTray({sub:S.lsub});
+ <div class="foot"><div class="t-cap">별점과 리뷰 수는 공식 네이버스토어 그대로예요.</div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div></div>`+pcTray({sub:S.lsub});
 
 // 입력하는 동안에는 결과 칸만 바꿈 (화면 전체를 다시 그리면 입력이 끊김)
 function searchLive(inp){S.q=inp.value;S.sqDone=false;const root=inp.closest('[data-sroot]')||document;
@@ -3014,7 +3014,7 @@ const storyParts=(p,k,pc)=>{const c=p.cats.find(x=>x.k===k),d=storyData(p,c),st=
    <span class="pbar"><i style="width:${v*100}%"></i></span><span class="num pv">${scr(x.cs[k][1],x.cs[k][0])}점</span></button>`}).join('')}</div>
   ${few.length?`<div class="t-cap" style="margin-top:8px">이 이야기를 한 후기가 30건이 안 되는 ${few.length}종은 뺐어요.</div>`:''}
   <button class="more" data-a="theme:${p.sub}:${k}">이 기준으로 ${p.sub} 목록 보기 ${ic('chev',14,'var(--brand)',2.2)}</button></section>`;
- const foot=`<div class="foot"><div class="t-cap">리뷰 원문은 옮겨 오지 않아요. 원래 글은 브랜드스토어에서 볼 수 있어요.</div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div>`;
+ const foot=`<div class="foot"><div class="t-cap">리뷰 원문은 옮겨 오지 않아요. 원래 글은 공식 네이버스토어에서 볼 수 있어요.</div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div>`;
  return {head,points,month,cmp,foot,c}};
 
 const storyTop=()=>`<div class="top"><button class="ib" data-a="storyback" aria-label="제품으로 돌아가기">${ic('back',22,'var(--ink)')}</button>
@@ -3030,7 +3030,7 @@ const pcStory=()=>{const p=byId(S.pid),s=storyParts(p,S.storyK,true);
 
 /* ════ 브랜드 ════
    후기지수는 브랜드를 평가하지 않음 — 브랜드 평점 · 브랜드 라벨 없음. 제품을 모아 보여주고, 라벨은 제품마다 따로 */
-const brandStore=b=>{const c={};brandItems(b).forEach(x=>{const m=/^https:\/\/brand\.naver\.com\/[^\/]+/.exec(x.url||'');if(m)c[m[0]]=(c[m[0]]||0)+1});
+const brandStore=b=>{const c={};brandItems(b).forEach(x=>{const m=/^https:\/\/(?:brand|smartstore)\.naver\.com\/[^\/]+/.exec(x.url||'');if(m)c[m[0]]=(c[m[0]]||0)+1});
  return Object.keys(c).sort((a,z)=>c[z]-c[a])[0]||''};
 const brandItems=b=>[...P.filter(p=>p.brand===b).map(p=>itemOf(p.id)),...mBy('brand',b)];
 let BNS=null;const allBrands=()=>BNS||(BNS=[...new Set(ALL().map(x=>x.brand))].sort((a,b)=>a.localeCompare(b,'ko')));
@@ -3042,7 +3042,7 @@ const brandParts=(b,pc)=>{const xs=brandItems(b),subs=[...new Set(xs.map(x=>x.su
   <div class="t-sub num" style="margin-top:4px">제품 ${nf(xs.length)}종</div>
   <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
    <button class="tbtn ${f?'on':''}" data-a="follow:${escA(b)}" aria-pressed="${f}" style="${f?'border-color:var(--brand);color:var(--brand);background:var(--brandBg)':''}">${f?ic('check',16,'var(--brand)',2.6)+'새 제품 알림 받는 중':'새 제품이 모이면 알려주세요'}</button>
-   ${brandStore(b)?`<a class="tbtn" href="${brandStore(b)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">${ic('ext',16,'var(--ink2)')}브랜드스토어</a>`:`<button class="tbtn" data-a="say:새 창에서 ${escA(b)} 브랜드스토어가 열려요">${ic('ext',16,'var(--ink2)')}브랜드스토어</button>`}</div>
+   ${brandStore(b)?`<a class="tbtn" href="${brandStore(b)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">${ic('ext',16,'var(--ink2)')}공식 네이버스토어</a>`:`<button class="tbtn" data-a="say:새 창에서 ${escA(b)} 공식 네이버스토어가 열려요">${ic('ext',16,'var(--ink2)')}공식 네이버스토어</button>`}</div>
   <div class="bstat">${distBar(xs)}<div class="bnote">${bySent('후기지수는 브랜드를 평가하지 않아요. 제품마다 따로 매겨요.')}</div></div>`;   // 12-12 가독성: 분석 숫자 · 막대 · 범례 · 안내를 한 칸에
  return {head}};
 
@@ -3095,14 +3095,14 @@ const brandTop=t=>`<div class="top"><button class="ib" data-a="brandback" aria-l
 const brandBody=()=>{const s=brandParts(S.brand);return `<div class="scr" id="scr"><div class="pad" style="padding-top:16px">${s.head}</div>
  <div class="msticky">${bSubRow()}${bTools()}</div>
  <div class="pad">${bHead()}${bGrid(false)}</div><div class="pad" style="padding-top:18px"><button class="more" data-a="brands">다른 브랜드 둘러보기 ${ic('chev',14,'var(--brand)',2.2)}</button></div>
- <div class="foot"><div class="t-cap">별점과 리뷰 수는 네이버 쇼핑 그대로예요.</div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div></div>`};
+ <div class="foot"><div class="t-cap">별점과 리뷰 수는 공식 네이버스토어 그대로예요.</div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div></div>`};
 // 브랜드 모아보기 — 가나다순, 초성으로 묶음
 // 브랜드 모아보기 — 대분류로 좁히고(그 대분류 제품이 있는 브랜드만), 자음으로 묶음 (2026-10-13 대분류 칩 추가)
 const bIn=(b,d)=>brandItems(b).filter(x=>!d||(x.dom||midOf(x.sub).dom)===d);
 // 브랜드마다 대분류별 제품 수 — 브랜드 1,000곳 × 대분류를 매번 거르지 않게(제품이 바뀌면 realIdx 가 비움)
 let BDN=null;const bN=(b,d)=>{if(!BDN){BDN=new Map();ALL().forEach(x=>{const c=BDN.get(x.brand)||BDN.set(x.brand,{}).get(x.brand),k=x.dom||midOf(x.sub).dom;c['']=(c['']||0)+1;c[k]=(c[k]||0)+1})}return (BDN.get(b)||{})[d||'']||0};
 const brandIndex=pc=>{const all=allBrands(),d=S.bdom,bs=all.filter(b=>bN(b,d)),keys=[...new Set(bs.map(choKey))];
- return `<div class="t-sub" style="margin-top:4px">브랜드스토어가 있는 ${d?d+' ':''}브랜드 ${nf(bs.length)}곳이에요.</div>
+ return `<div class="t-sub" style="margin-top:4px">공식 네이버스토어가 있는 ${d?d+' ':''}브랜드 ${nf(bs.length)}곳이에요.</div>
  <div class="dseg bdseg" role="tablist" style="margin-top:12px">${[[null,'전체',all.length],...DOMS().map(k=>[k,k,all.filter(b=>bN(b,k)).length])]
   .map(([v,t,n])=>`<button role="tab" aria-selected="${d===v}" class="${d===v?'on':''}" data-a="bdom:${v||''}">${t} <span class="num" style="opacity:.7">${nf(n)}</span></button>`).join('')}</div>
  <div class="fchips" style="margin-top:10px">${keys.map(k=>`<button class="chip" data-a="bjump:${k}">${k}</button>`).join('')}</div>
@@ -3121,7 +3121,7 @@ const pcBrand=()=>{const s=brandParts(S.brand,true);return pcProto()+pcGnb({sub:
  <div style="max-width:620px">${s.head}</div>
  <div class="lgrid" style="margin-top:26px">${bSide()}<main style="min-width:0"><div class="sortrow" style="margin-top:0">${bHead()}
   <select class="lsel" data-change="bsort" style="margin-left:auto" aria-label="정렬">${BSORTS.map(([k,t])=>`<option value="${k}" ${S.bsort===k?'selected':''}>${t}</option>`).join('')}</select></div>${bGrid(true)}</main></div>
- <div class="foot"><div class="t-cap">별점과 리뷰 수는 네이버 쇼핑 그대로예요.</div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div></div>`+pcTray({sub:bCmpSub()||S.lsub})};
+ <div class="foot"><div class="t-cap">별점과 리뷰 수는 공식 네이버스토어 그대로예요.</div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div></div>`+pcTray({sub:bCmpSub()||S.lsub})};
 const pcBrands=()=>pcProto()+pcGnb({sub:null,mid:null})+`<div class="wrap" style="padding-bottom:80px">
  <div class="pcrumb"><button data-a="home" style="color:var(--meta)">홈</button><span aria-hidden="true">›</span><b>브랜드</b></div>
  <h1 class="t-title">브랜드 모아보기</h1><div style="max-width:980px">${brandIndex(true)}</div></div>`;
@@ -3344,7 +3344,7 @@ const reviewMini=x=>{const L=labOf(x),pros=x.full?topPts(byId(x.id),'+').slice(0
   <span class="t-sub num">네이버 ★${fr(x.nv.r)}<i class="vb" aria-hidden="true"></i>리뷰 ${nf(x.nv.c)}건</span></div>
   <div style="margin-top:6px">${[...pros.map(p2=>['+',...p2]),...cons.map(p2=>['-',...p2])].map(([sg,t,n])=>`<div class="pt">${mk(sg)}<div class="tx" style="font-size:14px;line-height:1.45">${t}</div>${n?`<div class="ct num">${n}건</div>`:''}</div>`).join('')}</div>
   <div class="t-cap num" style="margin-top:6px">진짜 후기 ${nf(x.n)}건 기준</div>
-  <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="tbtn" data-a="open:${x.id}">진짜 후기 전체 보기</button><button class="tbtn" data-a="say:새 창에서 브랜드스토어가 열려요">${ic('ext',16,'var(--ink2)')}브랜드스토어</button></div></div>`};
+  <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="tbtn" data-a="open:${x.id}">진짜 후기 전체 보기</button><button class="tbtn" data-a="say:새 창에서 공식 네이버스토어가 열려요">${ic('ext',16,'var(--ink2)')}공식 네이버스토어</button></div></div>`};
 const moaTop=()=>S.moaSeg==='mine'?rootTop('내 참여',{back:`<button class="ib" data-a="moaseg:live" aria-label="모여구매로">${ic('back',22,'var(--ink)')}</button>`}):rootTop('모여구매');
 const moaBody=()=>{if(S.moaSeg==='mine')return `<div class="scr" id="scr"><div class="pad" style="padding-top:8px">${moaMine()}</div>
  <div class="foot"><div class="t-cap">${FEE}</div></div></div>`;
@@ -3605,7 +3605,7 @@ function opsVerdictHtml(d,price){const v=offerVerdict(d,price),L=lineOf(d),[t,c]
 const FEE_RATE=12,ANS_DAYS=7,WEEK_CAP=5;   // 수수료율(부가세 별도) · 답변 기한 · 한 주에 제안할 건수 (처음 값)
 const opsProposal=d=>{const x=dItem(d),L=labOf(x),pros=x.full?topPts(byId(x.id),'+').slice(0,3).map(o=>o.x[1]):[x.pro].filter(Boolean);
  return `<div class="opsdoc"><b>${x.brand} 담당자님께 드리는 모여구매 제안</b>
- <p>후기지수는 네이버 브랜드스토어의 리뷰를 읽고 제품 이야기가 담긴 후기만 정리하는 서비스입니다. 아래 제품을 사려는 분들이 모여 제안드립니다.</p>
+ <p>후기지수는 공식 네이버스토어의 리뷰를 읽고 제품 이야기가 담긴 후기만 정리하는 서비스입니다. 아래 제품을 사려는 분들이 모여 제안드립니다.</p>
  <table><tr><th>제품</th><td>${x.name} (소비자가 ${won(x.price)})</td></tr>
  <tr><th>모인 인원</th><td class="num">${nf(dCount(d))}명 (알림을 연결한 분만 셌습니다)</td></tr>
  <tr><th>제안 가격</th><td class="num">${won(dAsk(d))} (${offOf(d,dAsk(d))}% 할인)</td></tr>
@@ -3616,7 +3616,7 @@ const opsProposal=d=>{const x=dItem(d),L=labOf(x),pros=x.full?topPts(byId(x.id),
  <p class="t-cap">후기지수의 라벨과 순위는 이 제안의 수락 여부와 관계없이 후기로만 정해집니다. 참여 대비 구매 기록은 ${DEALS.some(o=>o.state==='done')?'지난 진행 건의 값을 함께 드립니다':'첫 진행이라 아직 없습니다'}.</p></div>`};
 const opsContact=d=>{const c=S.opsCon[d.id]||{},n=(c.sent||[]).length,ch=c.ch||'톡톡';
  return `<div class="opsrow" style="margin-top:14px;align-items:center;flex-wrap:wrap"><span class="opsk" style="margin:0">연락</span>
-  <div class="dseg">${['톡톡','메일'].map(k=>`<button class="${ch===k?'on':''}" data-a="opsch:${d.id}:${k}">${k==='톡톡'?'브랜드스토어 문의':'입점 담당 메일'}</button>`).join('')}</div>
+  <div class="dseg">${['톡톡','메일'].map(k=>`<button class="${ch===k?'on':''}" data-a="opsch:${d.id}:${k}">${k==='톡톡'?'공식 네이버스토어 문의':'입점 담당 메일'}</button>`).join('')}</div>
   <span class="t-sub num">${n?c.sent.map((t,i)=>`${i+1}차 ${t} 보냄`).join(', ')+` → 답변 기한 ${opsDays(ANS_DAYS)}`:'아직 보내지 않았어요'}</span>
   <span style="margin-left:auto;display:flex;gap:8px"><button class="tbtn" data-a="opsdoc:${d.id}">${S.opsDocOpen===d.id?'제안서 접기':'제안서 보기'}</button>
    ${n<2?`<button class="tbtn opsgo" data-a="opssent:${d.id}">${n?'한 번 더 보냈어요':'보냈어요'}</button>`:`<button class="tbtn" data-a="opsnoans:${d.id}">답 없음으로 닫기</button>`}</span></div>
@@ -3807,7 +3807,7 @@ function fitLeft(){fitSide();const L=document.querySelector('.pleft');if(!L)retu
 function goAfterDraw(){if(!S.goAfter)return;const t=document.getElementById('c-'+S.goAfter);S.goAfter=null;if(t)t.scrollIntoView({block:'start'})}
 function focusQ(){if(!S.focusSearch)return;S.focusSearch=false;const i=document.querySelector('[data-sq]');if(i){i.focus();const n=i.value.length;try{i.setSelectionRange(n,n)}catch(e){}}}
 // 실제 제품은 브랜드스토어 상품 페이지를 새 창으로 엶 (재고 · 품절은 그 페이지에서 확인). 가상 제품은 안내만
-const storeBtn=(p,cls,sty,inner)=>p.url?`<a class="${cls}" href="${p.url}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit;${sty}">${inner}</a>`:`<button class="${cls}" data-a="say:새 창에서 브랜드스토어가 열려요" style="${sty}">${inner}</button>`;
+const storeBtn=(p,cls,sty,inner)=>p.url?`<a class="${cls}" href="${p.url}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit;${sty}">${inner}</a>`:`<button class="${cls}" data-a="say:새 창에서 공식 네이버스토어가 열려요" style="${sty}">${inner}</button>`;
 // 브라우저 뒤로 가기 — 화면이 바뀌면 주소 기록에 한 칸 쌓고, 같은 화면에서 정렬 · 필터만 바뀌면 지금 칸을 고침
 const NAVK=['screen','pid','lsub','lsort','ascope','agrp','pg','pgSig','f','csub','cpair','cdiff','brand','bdom','bsub','bsort','bf','storyK','month','q','sqDone','favSeg','moaSeg','moaDom','mcat','mf','msort','did','opsTab','cdom','dPrev','bPrev','bFromIdx','sPrev','prev','mPrev','nPrev','cmpPrev','info','iPrev'];
 const navId=()=>{const c=S.screen;return [c,c==='detail'||c==='story'?S.pid:'',c==='list'?S.lsub:'',c==='compare'?S.csub:'',c==='brand'?S.brand:'',c==='story'?S.storyK:'',c==='search'?S.sqDone:'',c==='deal'?S.did:'',c==='console'?S.opsTab:'',c==='info'?S.info:''].join('|')};
