@@ -1978,7 +1978,7 @@ const pcPage=p=>pend(p)?pcPend(p):pcProto()+pcGnb(p)+`<div class="wrap">
 const unitVal=x=>x.vol?x.price/x.vol.v:Infinity;
 const isThin=x=>pend(x)||labOf(x)==='표본 부족';
 // 정렬: 표본 부족은 어떤 정렬에서도 맨 뒤에 따로 모음
-function sortItems(items,key){const L=items.slice();const thin=(a,b)=>isThin(a)-isThin(b),RK_=new Map(L.map(x=>[x,!pend(x)?(labOf(x)==='표본 부족'?3:0):few(x)?3:lite(x)?2:1])),pd=(a,b)=>RK_.get(a)-RK_.get(b),pf=(a,b)=>key==='price'?a.price-b.price:key==='nv'?b.nv.r-a.nv.r||b.nv.c-a.nv.c:b.nv.c-a.nv.c;
+function sortItems(items,key){const L=items.slice();const thin=(a,b)=>isThin(a)-isThin(b),RK_=new Map(L.map(x=>[x,!pend(x)?(labOf(x)==='표본 부족'?3:0):few(x)?3:lite(x)?2:1])),pd=(a,b)=>RK_.get(a)-RK_.get(b),pf=(a,b)=>key==='price'?a.price-b.price:key==='priceD'?b.price-a.price:key==='nv'?b.nv.r-a.nv.r||b.nv.c-a.nv.c:b.nv.c-a.nv.c;
  const f={default:(a,b)=>idxR(rateX(b))-idxR(rateX(a))||b.n-a.n,   /* 보이는 후기지수 높은 순(리뷰 수와 상관없이 · 12-10 대표) → 같으면 모은 후기 많은 순 */ prob:(a,b)=>rateX(a)-rateX(b)||b.n-a.n, n:(a,b)=>b.n-a.n,
   price:(a,b)=>a.price-b.price, priceD:(a,b)=>b.price-a.price, unit:(a,b)=>unitVal(a)-unitVal(b), month:(a,b)=>b.month-a.month, nv:(a,b)=>b.nv.r-a.nv.r||b.nv.c-a.nv.c,rv:(a,b)=>b.nv.c-a.nv.c}[key];
  if(key.startsWith('cat:')){const k=key.slice(4),ok=x=>x.cs[k]&&x.cs[k][0]>=30;
