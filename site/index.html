@@ -598,8 +598,8 @@ body.pcmode .pfab{left:20px;bottom:100px}
 .gdrow{display:flex;gap:12px;align-items:center;width:100%;padding:12px 0;border-bottom:.5px solid var(--line)}
 .gdrow .sn{background:var(--surface2);color:var(--ink2)}
 .pcard{border:1px solid var(--line);border-radius:16px;padding:16px}
-.swp{display:flex;align-items:flex-start;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 20px;margin:0 -20px;padding:0 20px;scrollbar-width:none;overscroll-behavior-x:contain}.swp::-webkit-scrollbar{display:none}
-.sws{flex:0 0 calc(100% - 28px);min-width:0;scroll-snap-align:start;display:flex;flex-direction:column}.sws:only-child{flex-basis:100%}
+.swp{display:flex;align-items:flex-start;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 20px;margin:0 -20px;padding:0 20px;scrollbar-width:none;overscroll-behavior-x:contain}.swp::-webkit-scrollbar{display:none}
+.sws{flex:0 0 calc(100% - 14px);min-width:0;scroll-snap-align:start;display:flex;flex-direction:column}.sws:only-child{flex-basis:100%}.sws>.rbox{border:1px solid var(--line);border-radius:16px;padding:4px 16px 8px}.rbox .rrow:last-of-type{border-bottom:0}.rbox .more{margin-top:2px}
 /* [제품 A] vs [제품 B] 를 한 묶음으로 가운데 — vs 양쪽 간격이 같게 */
 .pvs{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:12px}
 .pvs>button{flex:0 1 auto;max-width:calc(50% - 30px)}
@@ -2424,9 +2424,9 @@ const swipe=(subs,f,cur,act)=>`<div class="swp" data-act="${act}" data-cur="${cu
 function bindSwipe(){document.querySelectorAll('.swp').forEach(t=>{const sl=[...t.children],act=t.dataset.act,sec=t.closest('section');
  const step=()=>sl[1]?sl[1].offsetLeft-sl[0].offsetLeft:1,chips=()=>[...sec.querySelectorAll('.fchips .chip')];
  const showChip=(s,sm)=>{const c=chips().find(c=>c.dataset.a===act+':'+s);if(!c)return;chips().forEach(x=>x.classList.toggle('on',x===c));const r=c.parentElement;r.scrollTo({left:Math.max(0,r.scrollLeft+c.getBoundingClientRect().left-r.getBoundingClientRect().left-20),behavior:sm?'smooth':'auto'})};
- const i0=Math.max(0,sl.findIndex(x=>x.dataset.s===t.dataset.cur));t.scrollLeft=i0*step();showChip(t.dataset.cur,false);let tm;
- t.addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(()=>{const x=sl[Math.round(t.scrollLeft/step())];if(!x||x.dataset.s===t.dataset.cur)return;
-  t.dataset.cur=x.dataset.s;S[act]=x.dataset.s;showChip(x.dataset.s,true)},90)},{passive:true})})}
+ const i0=Math.max(0,sl.findIndex(x=>x.dataset.s===t.dataset.cur));t.scrollLeft=i0*step();showChip(t.dataset.cur,false);let rf=0;
+ t.addEventListener('scroll',()=>{if(rf)return;rf=requestAnimationFrame(()=>{rf=0;const x=sl[Math.round(t.scrollLeft/step())];if(!x||x.dataset.s===t.dataset.cur)return;   // 12-14 11:50 대표: 미는 도중 절반을 넘으면 칩도 바로(멈출 때까지 기다리지 않음)
+  t.dataset.cur=x.dataset.s;S[act]=x.dataset.s;showChip(x.dataset.s,true)})},{passive:true})})}
 // ② 모아보니 ‘만족’인 제품 — 만족 제품 중 새로고침마다 섞어서(12-14 대표)
 const rankOrder=()=>{const subs=rankSubs(effDom());return lead(subs,autoRank(subs))};
 const rankTabs=sub=>{return `<div class="fchips one">${rankOrder().map(s=>`<button class="chip ${s===sub?'on':''}" data-a="hrank:${s}">${s}</button>`).join('')}</div>`};
@@ -2562,7 +2562,7 @@ const homeBody=()=>{const h=homeParts(),sub=rankSub(),back=backUser(h);
   <div class="t-sub" style="margin-top:2px">별점은 4.5 이상인데 후기는 갈린 제품이에요.</div>
   <div style="margin-top:10px">${h.gaps.map(gapCard).join('')}</div></div></section>`:''}
  <section class="hsec"><div class="pad"><div class="t-h">모아보니 ${LB('만족')}인 제품</div>
-  <div style="margin-top:12px">${rankTabs(sub)}</div>${swipe(rankOrder(),s=>`${rankWhy(h.I,s)}<div style="margin-top:4px">${rankBlock(s,3)}</div>`,sub,'hrank')}</div></section>
+  <div style="margin-top:12px">${rankTabs(sub)}</div>${swipe(rankOrder(),s=>`${rankWhy(h.I,s)}<div class="rbox" style="margin-top:4px">${rankBlock(s,3)}</div>`,sub,'hrank')}</div></section>
  ${homeMoa(false)}
  ${(cn=>cn?`<section class="hsec cnsec"><div class="pad"><div class="t-h">비교해 보면 달라요</div><div class="t-sub" style="margin-top:2px">${cn.sub2}</div><div style="margin-top:12px">${cn.body}</div></div></section>`:'')(cmpNudge(h.dom))}`}
  ${!pdom(h.dom)&&h.newly.length?`<section class="hsec"><div class="pad"><div class="t-h">새로 모은 제품</div><div class="t-sub" style="margin-top:2px">이번 주에 올린 제품이에요.</div></div>
