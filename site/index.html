@@ -2519,7 +2519,7 @@ const forYouSec=(I,pc)=>{const {sub:t,xs}=forYouOf(I);if(!xs.length)return '';co
   <div class="hs">${xs.map(x=>miniCard(x,`모은 후기 ${nf(x.n)}건`)).join('')}</div>
   ${entryOnly?`<div class="${pc?'':'pad'}"><button class="tbtn" style="margin-top:10px" data-a="list:${t}">${t} ${nf(subCount(t))}종 모두 비교하기</button></div>`:''}</section>`};
 
-/* 홈 구성 (12-13 12:20 대표 확정) — 처음 온 사람: 소개 + A/B 비교 카드 / 다시 온 사람(본 제품 · 찜이 있음): 「이어 보기」(최근 본 제품 + 찜 소식)
+/* 홈 구성 (12-13 12:20 대표 확정 · 12-14 10:37 고침) — 누구나 소개 + A/B 비교 카드가 먼저 / 다시 온 사람(본 제품 · 찜이 있음)은 그 아래 「이어 보기」(최근 본 제품 + 찜 소식)
    그다음 카테고리 → 별점만 보면 놓치는 이야기 → 모아보니 ‘만족’(최근 본 소분류부터 · 맞춤 끄기 한 줄) → 비교해 보면 달라요(다시 온 사람의 A/B 카드도 여기)
    따로 있던 맞춤 칸은 순위 칸과 겹쳐 뺌 · 검색으로 처음 온 사람의 「‘○○’ 찾아 오셨죠?」 칸은 그대로 */
 const backUser=h=>!!(h.recent.length||h.favs.length);
@@ -2530,14 +2530,13 @@ const resumeSec=(h,pc)=>`<section class="${pc?'':'hsec'} rsm" ${pc?'style="margi
 // 순위 칸 아래 한 줄 — 맞춤이 순위를 고른 때만 「최근 보신 ○○부터」, 끈 때는 그 자리에서 「껐어요 · 켜기」
 const rankWhy=(I,sub)=>S.pOff?`<div class="why2"><span>맞춤을 껐어요 · 모든 분께 같은 순서로 보여드려요</span><button data-a="poff" class="plink">맞춤 켜기</button></div>`
  :I.has?`<div class="why2"><span>${S.hrank!==sub&&topSubs(I).includes(sub)?`최근 보신 ${sub}부터 보여드려요`:'보신 제품을 바탕으로 처음 탭을 골라요'}</span><button data-a="poff" class="plink">맞춤 끄기</button></div>`:'';
-const heroLate=pc=>{const hp=heroPair();return hp?`<section class="${pc?'':'hsec'}" ${pc?'style="margin-top:44px;max-width:560px"':''}><div class="${pc?'':'pad'}"><div class="t-h">별점은 거의 같은데, 후기는 달랐어요</div><div style="margin-top:12px">${hp}</div></div></section>`:''};
 /* 모바일 홈 */
 const homeTop=()=>`<div class="top rtop"><button class="logo" data-a="home" aria-label="후기지수 홈">${logoMark(40)}</button><div class="rti" style="margin-left:auto">${bellBtn()}</div></div>`;
 const homeBody=()=>{const h=homeParts(),sub=rankSub(),back=backUser(h),pr=pairs(h.dom);
  return `<div class="scr" id="scr"><div class="pad" style="padding-top:12px">
  <button class="hsearch" data-a="search">${ic('search',20,'var(--meta)')}<span data-ph>${PH[S.phI%PH.length]}</span></button>
- ${back?'':`<div style="margin-top:22px">${heroText(h.st)}</div>
- <div style="margin-top:14px">${heroPair()}</div>`}</div>
+ <div style="margin-top:22px">${heroText(h.st)}</div>
+ <div style="margin-top:14px">${heroPair()}</div></div>
  ${back?resumeSec(h):''}${!back&&h.I.has&&entryOnlyU()?forYouSec(h.I):''}<div class="pad">
  <div style="margin-top:20px">${domSeg(h.dom)}</div>
  ${midTiles(h.dom)}</div>
@@ -2547,7 +2546,6 @@ const homeBody=()=>{const h=homeParts(),sub=rankSub(),back=backUser(h),pr=pairs(
  <section class="hsec"><div class="pad"><div class="t-h">모아보니 ${LB('만족')}인 제품</div><div class="t-sub" style="margin-top:2px">모은 후기가 많은 순이에요.</div>
   <div style="margin-top:12px">${rankTabs(sub)}</div>${rankWhy(h.I,sub)}<div style="margin-top:4px">${rankBlock(sub,3)}</div></div></section>
  ${homeMoa(false)}
- ${back?heroLate(false):''}
  ${(cn=>cn?`<section class="hsec cnsec"><div class="pad"><div class="t-h">비교해 보면 달라요</div><div class="t-sub" style="margin-top:2px">${cn.sub2}</div><div style="margin-top:12px">${cn.body}</div></div></section>`:'')(cmpNudge(h.dom))}`}
  ${!pdom(h.dom)&&h.newly.length?`<section class="hsec"><div class="pad"><div class="t-h">새로 모은 제품</div><div class="t-sub" style="margin-top:2px">이번 주에 올린 제품이에요.</div></div>
   <div class="hs">${h.newly.map(x=>miniCard(x,`모은 후기 ${nf(x.n)}건`)).join('')}</div></section>`:''}
@@ -2556,8 +2554,9 @@ const homeBody=()=>{const h=homeParts(),sub=rankSub(),back=backUser(h),pr=pairs(
 /* PC 홈 */
 const pcHome=()=>{const h=homeParts(),sub=rankSub(),back=backUser(h),pr=pairs(h.dom);
  return pcProto()+pcGnb({sub:null,mid:null})+`<div class="wrap" style="padding-bottom:60px">
- ${back?resumeSec(h,true):`<div class="phero"><div style="flex:1;min-width:0">${heroText(h.st)}</div>
-  <div style="width:min(480px,46%);flex-shrink:0">${heroPair()}</div></div>`}
+ <div class="phero"><div style="flex:1;min-width:0">${heroText(h.st)}</div>
+  <div style="width:min(480px,46%);flex-shrink:0">${heroPair()}</div></div>
+ ${back?resumeSec(h,true):''}
  ${!back&&h.I.has&&entryOnlyU()?forYouSec(h.I,true):''}
  <div style="display:flex;align-items:center;gap:16px;margin-top:36px">${domSeg(h.dom)}</div>
  ${midTiles(h.dom)}
@@ -2570,7 +2569,7 @@ const pcHome=()=>{const h=homeParts(),sub=rankSub(),back=backUser(h),pr=pairs(h.
    <div style="margin-top:12px">${rankTabs(sub)}</div>${rankWhy(h.I,sub)}
   <div class="rgrid">${rankBlock(sub,6).replace(/<button class="more"/,'</div><button class="more"').replace(/^/,'<div class="rcols">')}</div></section>
  ${homeMoa(true)}
- ${back?heroLate(true):''}`}
+ `}
  ${!pdom(h.dom)&&h.newly.length?`<section style="margin-top:44px"><div class="t-h">새로 모은 제품</div><div class="t-sub" style="margin-top:2px">이번 주에 올린 제품이에요.</div>
   <div class="hs">${h.newly.map(x=>miniCard(x,`모은 후기 ${nf(x.n)}건`)).join('')}</div></section>`:''}
  ${homeAsk()}${siteFoot()}</div>`};
