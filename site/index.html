@@ -2401,7 +2401,7 @@ const domSubs=dom=>lsubs().filter(s=>midOf(s).dom===dom&&allIn(s).some(x=>!pend(
 // 순위 탭: 실제 모드는 분석한 제품이 3종 이상인 소분류만, 많은 순 8개(12-13 — 1 · 2종짜리 순위는 뜻이 없고 탭이 수십 개가 됨)
 const anN=s=>allIn(s).filter(x=>!pend(x)).length;
 const satN=s=>allIn(s).filter(x=>!pend(x)&&labOf(x)==='만족').length;
-const rankSubs=dom=>S.real?domSubs(dom).filter(s=>satN(s)>=3).sort((a,b)=>anN(b)-anN(a)).slice(0,8):domSubs(dom);
+const rankSubs=dom=>S.real?domSubs(dom).filter(s=>satN(s)>=(S.view==='pc'?6:3)).sort((a,b)=>anN(b)-anN(a)).slice(0,8):domSubs(dom);
 const rpick=(a,k)=>a[Math.floor(rnd(k)*a.length)];   // 12-14 대표: 새로고침 · 홈 탭 다시 누름마다 다른 카테고리 — 한 번 열린 동안은 그대로(2-7 · SEED)
 const autoRank=subs=>topSubs(interest()).find(x=>subs.includes(x))||rpick(subs,'rank');
 const rankSub=()=>{const subs=rankSubs(effDom());return subs.includes(S.hrank)?S.hrank:autoRank(subs)};
