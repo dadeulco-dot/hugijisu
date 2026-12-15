@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<script>/* 12-15 대표: 아이폰(사파리 · 크롬 모두 같은 엔진)에서 두 번 눌러 커지는 것이 touch-action · 손 뗌 막기로도 안 멈춤 → 아이폰 · 아이패드에만 최대 배율 1. iOS 는 이 값이 있어도 두 손가락 확대는 됨(접근성) · 안드로이드는 그대로 둠(두 손가락 확대까지 막히므로) */
+if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){const m=document.querySelector('meta[name=viewport]');m.content+=',maximum-scale=1'}</script>
 <meta name="theme-color" content="#FFFFFF" />
 <title>후기지수 · 리뷰 서비스 프로토타입</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
