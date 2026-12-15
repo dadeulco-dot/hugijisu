@@ -3000,9 +3000,9 @@ const notiSheet=()=>`<div class="pad"><div class="t-h">알림 설정</div><div c
  <div style="margin-top:8px">${NOTI.map(([k,t])=>`<button class="srow" data-a="notipref:${k}"><span>${t}</span><span class="sw ${S.notiPref[k]?'on':''}"><i></i></span></button>`).join('')}</div>
  <div style="display:flex;gap:20px;margin-top:14px"><button class="plink" style="color:var(--sub)" data-a="logout">로그아웃</button><button class="plink" style="color:var(--sub)" data-a="sheet:leave">탈퇴하기</button></div></div>`;
 // 탈퇴 — 앱 심사(애플 5.1.1(v)) · 처리방침 4①에 맞춰 화면 안에서 바로 (대표 12-15 00:10 권장안)
-const leaveSheet=()=>{const n=Object.keys(S.joins).filter(k=>S.joins[k]).length,ch=S.user&&S.user.ch==='naver'?'네이버':'카카오';
+const leaveSheet=()=>{const n=Object.keys(S.joins).filter(k=>S.joins[k]).length,ch={kakao:'카카오',naver:'네이버'}[S.user&&(S.user.prov||S.user.ch)]||''; // 실서비스는 ch='live' · 연결 수단은 prov(서버 /api/me) — 모르면 수단 이름 없이
  return `<div class="pad"><div class="t-h">탈퇴할까요?</div>
- <div class="t-body" style="margin-top:8px;color:var(--ink2)">${ch} 연결을 끊고 후기지수 계정을 지워요.${ch==='네이버'?'<br>네이버 확인을 한 번 더 거쳐요.':''}</div>
+ <div class="t-body" style="margin-top:8px;color:var(--ink2)">${ch?ch+' 연결을 끊고 ':''}후기지수 계정을 지워요.${ch==='네이버'?'<br>네이버 확인을 한 번 더 거쳐요.':''}</div>
  <ul class="t-body" style="margin:12px 0 0;padding-left:20px;color:var(--ink2);line-height:1.6">${n?`<li>참여한 모여구매 ${n}개가 취소돼요</li>`:''}<li>알림 설정과 알림 받을 이메일이 지워져요</li><li>지운 정보는 되살릴 수 없어요</li></ul>
  <div class="t-cap" style="margin-top:10px">찜과 비교함은 이 기기에 남아요.</div>
  <button class="main" data-a="leave" style="display:block;width:100%;margin-top:18px;background:var(--accent)">탈퇴하기</button>
