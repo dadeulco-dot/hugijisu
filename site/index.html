@@ -1818,7 +1818,7 @@ const bottomBar=p=>{if(pend(p)){const f=!!S.fav[p.id];return `<div class="bottom
  const cmpN=cmpList(p).length;
  return `<div class="bottom">
  <button class="sq" data-a="fav" aria-pressed="${f}" aria-label="찜">${ic('heart',22,f?'var(--brand)':'var(--ink2)',1.8,f?'var(--brand)':'none')}<span>${f?'찜함':'찜'}</span></button>
- ${c&&cmpN>=2?`<button class="sq cmpgo" data-a="compare:${p.sub}" aria-label="비교함 보기 ${cmpN}개" style="width:auto;padding:0 12px;border-color:var(--brand);color:var(--brand);background:var(--brandBg);font-weight:700">${ic('cmpi',22,'var(--brand)')}<span class="num">${cmpN}개 비교</span></button>`
+ ${c&&cmpN>=2?`<button class="sq cmpgo" data-a="compare:${p.sub}" aria-label="비교함 보기 ${cmpN}개" style="border-color:var(--brand);color:var(--brand);background:var(--brandBg);font-weight:700">${ic('cmpi',22,'var(--brand)')}<span class="num">${cmpN}개 비교</span></button>`
  :`<button class="sq" data-a="cmp" aria-pressed="${c}" aria-label="비교함에 담기" style="${c?'border-color:var(--brand);color:var(--brand)':''}">${ic('cmpi',22,c?'var(--brand)':'var(--ink2)')}<span class="num">${c?`담음 ${cmpN}`:'비교함'}</span></button>`}
  ${thin?`<button class="main ${f?'on':''}" data-a="fav">${f?'후기 모이면 알려드릴게요':'후기 모이면 알려주세요'}</button>`
  :storeMain(p,'main')}</div>`};
