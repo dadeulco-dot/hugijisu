@@ -272,6 +272,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 .bottom{flex-shrink:0;display:flex;gap:8px;padding:10px 16px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));border-top:.5px solid var(--line);background:var(--surface)}
 .sq{width:52px;height:52px;border-radius:14px;border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;flex-shrink:0;font-size:12px;color:var(--ink2);line-height:1.2}
 .main{flex:1;min-width:0;height:52px;border-radius:14px;background:var(--brand);color:#fff;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 10px;font-weight:700;letter-spacing:-.02em;text-align:center}
+@media (max-width:374px){.bottom .main svg{display:none}}   /* 360px: 「공식 네이버스토어에서 보기」 + 화살표가 버튼보다 넓어 화살표가 반쯤 잘림 — 좁은 화면만 화살표 뺌(12-15 21:07) */
 .main.on{background:var(--surface2);color:var(--brand);border:1px solid var(--brand)}
 @media (prefers-color-scheme:dark){.main{color:#0E1512}}
 
