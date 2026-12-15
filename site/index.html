@@ -3899,7 +3899,7 @@ const veilMove=e=>{if(!e.target.closest('.sheet')){e.preventDefault();return}   
 const bindVeil=()=>{const v=document.querySelector('.veil');if(v)v.addEventListener('touchmove',veilMove,{passive:false})};   // 12-12 스크롤 멈춤: 막는(passive:false) 손가락 끌기는 창이 열렸을 때 창에만 — 문서 전체에 걸면 화면을 내릴 때마다 브라우저가 이 코드를 기다려 가끔 멈춤   // 아래로 끄는 동안은 브라우저 스크롤 · 새로고침을 막음, 위로 밀면 창 안 스크롤에 맡김
 document.addEventListener('touchend',sdEnd,{passive:true});document.addEventListener('touchcancel',sdEnd,{passive:true});
 // 12-15 대표: 아이폰에서 홈 버튼을 두 번 누르면 화면이 커짐 — Safari 는 touch-action 만으로는 다 못 막아, 0.3초 안 두 번째 손 뗌의 기본 동작(확대)을 막음. touchend 라 스크롤은 기다리지 않음 · 두 손가락 확대 · 글 입력은 그대로
-let dtLast=-1e9;document.addEventListener('touchend',e=>{const n=e.timeStamp;   /* 처리 시각이 아니라 손 뗀 시각 — 첫 탭에 화면을 다시 그리느라 늦게 와도 맞게 */if(n-dtLast<300&&!e.touches.length&&!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault();dtLast=n},{passive:false});
+let homeT=0,dtLast=-1e9;document.addEventListener('touchend',e=>{const n=e.timeStamp;   /* 처리 시각이 아니라 손 뗀 시각 — 첫 탭에 화면을 다시 그리느라 늦게 와도 맞게 */if(n-dtLast<300&&!e.touches.length&&!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault();dtLast=n},{passive:false});
 document.addEventListener('mousedown',e=>sdStart(e.clientY,e.target));document.addEventListener('mousemove',e=>sd&&e.buttons&&sdMove(e.clientY));document.addEventListener('mouseup',sdEnd);
 document.addEventListener('click',e=>{if(sdSkip){sdSkip=0;e.stopPropagation();e.preventDefault()}},true);   // 끌다 놓은 자리의 버튼이 눌리지 않게
 document.addEventListener('click',e=>{
@@ -4067,7 +4067,7 @@ document.addEventListener('click',e=>{
   case'cjump':catJump(v,true);break;
   /* 홈 */
   // 이미 홈에서 로고 · 홈 탭을 다시 누르면 맨 위로 + 새로고침(다시 섞기). 다른 화면에서 오면 보던 홈 그대로 (CLAUDE.md 2-7)
-  case'home':if(S.screen==='home'&&!el.closest('.pfp')){S.hrank=S.hcs=null;SEED=Math.floor(Math.random()*2147483647);S.heroN++;S.sheet=null;S.mega=null;S.sOpen=false;S.resetTop=1;draw();say('새로 고쳤어요');break}
+  case'home':if(S.screen==='home'&&!el.closest('.pfp')){clearTimeout(homeT);homeT=setTimeout(()=>{S.hrank=S.hcs=null;SEED=Math.floor(Math.random()*2147483647);S.heroN++;S.sheet=null;S.mega=null;S.sOpen=false;S.resetTop=1;draw();say('새로 고쳤어요')},350);break}   // 12-15 대표: 홈에서 홈 버튼을 두 번 누를 때만 아이폰이 확대 — 첫 누름에 홈 전체를 다시 그리는 동안 두 번째 누름이 와서 확대 막기가 안 먹음 → 0.35초 뒤에 한 번만 다시 그림
    if(el.closest('.pfp'))Object.assign(S,{fav:{},recent:[],recentSubs:[],cmp:{},lastSub:null,entry:null,hdomSet:false,hrank:null,pOff:false});S.screen='home';S.sheet=null;S.mega=null;S.crowXs={};S.resetTop=1;draw();break;
   case'moareq':{const x=itemOf(v),L=labOf(x);if(S.moaReq[v]){delete S.moaReq[v];S.keepTop=1;draw();say('모여구매 요청을 취소했어요');break}
    S.moaReq[v]=true;S.keepTop=1;draw();say(L==='의견 갈림'?`요청을 기록했어요. 지금은 의견이 갈려서 열지 않아요. 요청이 ${REQ_MIN}명 모이거나 ‘만족’이 되면 알려드려요.`:L==='괜찮음'?`요청을 기록했어요. 아직 ‘만족’이 아니라 바로 열지 않아요. 요청이 ${REQ_MIN}명 모이거나 ‘만족’이 되면 알려드려요.`:L==='아쉬움'?'요청을 기록했어요. 지금은 아쉽다는 후기가 많아 열지 않아요. ‘만족’이 되면 알려드려요.':'요청을 기록했어요. 후기가 더 모여 ‘만족’이 되면 알려드려요.');break}
