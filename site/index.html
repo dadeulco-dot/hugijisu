@@ -1405,7 +1405,8 @@ const rfItems=()=>RFI||(RFI=realItems().filter(m=>RF.p[m.pno]&&!liteRF(m)).map(m
   .sort((a,b)=>b.found-a.found));
 const realRest=()=>window.RF?realItems().filter(m=>!RF.p[m.pno]||liteRF(m)).map(m=>{if(!liteRF(m))return m;const x=RF.p[m.pno];return {...m,st:'lite',n:x.n,evalN:x.evalN,cats:x.cats,safety:x.safety,found:x.found}}):realItems();
 function setMode(real){S.real=real;P.splice(0,P.length,...(real?(window.RF?rfItems():P0.filter(p=>p.real)):P0));MINIS.splice(0,MINIS.length,...(real?realRest():M0));
- S.moaOn=!real;S.launch=real;S.pid=P[0].id;S.pg=1;S.pgSig=null;S.hdom=S.cdom='육아용품';realIdx(real)}
+ S.moaOn=!real;S.launch=real;S.pid=P[0].id;S.pg=1;S.pgSig=null;S.hdom=S.cdom='육아용품';realIdx(real);
+ const all=[...DEALS,...DHIDE];DEALS.splice(0,DEALS.length,...all.filter(d=>dItem(d)));DHIDE=all.filter(d=>!dItem(d))}   // 12-15 개발 09:21: 실제 제품 화면에서 가짜 모여구매(제품 없음)를 열면 오류 → 제품이 없는 모여구매는 감춰 두고 샘플로 돌아가면 다시 꺼냄
 // 제품이 바뀌면 다시 셀 것들
 function realIdx(real){MIDX=null;MALL=null;MBY=null;ITXT=new Map();BNS=null;BDN=null;SCI={};AGC={};SCNT={};REALSUBS=new Set(real?MINIS.map(m=>m.sub):[]);
  if(real){const t={};MINIS.forEach(m=>t[m.sub]=(t[m.sub]||0)+m.nv.c);REALTOP=Object.keys(t).sort((a,b)=>t[b]-t[a])}
@@ -2921,7 +2922,7 @@ function submitSearch(q){q=String(q||'').trim();if(!q)return;
 const favItems=()=>Object.keys(S.fav).filter(k=>S.fav[k]).map(itemOf).filter(Boolean);
 const NOTI=[['price','가격이 내리면'],['month','한 달 써 본 후기가 늘면'],['label','후기지수가 크게 달라지면'],['req','요청한 제품의 후기가 모이면']];
 const notiBox=pc=>S.user?`<div class="notib on">${ic('check',18,'var(--brand)',2.6)}<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">알림을 받고 있어요</div>
-  <div class="t-cap">화면 · 이메일 · ${NOTI.filter(([k])=>S.notiPref[k]).length}가지 알림</div></div><button class="tbtn" data-a="sheet:noti">설정</button></div>`
+  <div class="t-cap">후기지수 화면 · ${NOTI.filter(([k])=>S.notiPref[k]).length}가지 알림</div></div><button class="tbtn" data-a="sheet:noti">설정</button></div>`
  :`<div class="notib"><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">${S.moaOn?'찜하거나 참여한 제품이 달라지면 알려드릴까요?':'찜한 제품이 달라지면 알려드릴까요?'}</div>
   <div class="t-cap">${S.moaOn?'가격이 내리거나 모여구매가 열리면 알려드려요.':'가격이 내리거나 한 달 써 본 후기가 늘면 알려드려요.'}</div></div><button class="tbtn" style="background:var(--brand);color:#fff;border-color:var(--brand)" data-a="sheet:login">알림 받기</button></div>`;
 const favRow=x=>{const L=labOf(x);return `<div class="frow"><button class="lmain" data-a="open:${x.id}">${thumb(x,64,64)}
@@ -3161,8 +3162,8 @@ const bellIcon=(c='var(--ink)')=>`<svg width="22" height="22" viewBox="0 0 24 24
 const bellBtn=()=>{const u=unreadN();return `<button class="ib bell" data-a="noti" aria-label="알림${u?` · 안 읽은 알림 ${u}개`:''}">${bellIcon()}${u?`<span class="bdot num">${u}</span>`:''}</button>`};
 
 const notiBody=pc=>{const L=notiList(),u=L.filter(n=>!S.readNoti[n.id]).length;
- const conn=S.user?`<div class="notib on" style="margin-bottom:6px">${ic('check',18,'var(--brand)',2.6)}<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">이메일로도 받고 있어요</div></div><button class="tbtn" data-a="sheet:noti">설정</button></div>`
-  :`<div class="notib" style="margin-bottom:6px"><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">지금은 후기지수 안에서만 보여드려요</div><div class="t-cap">연결하면 이메일로도 알려드려요.</div></div><button class="tbtn" data-a="sheet:login">연결하기</button></div>`;
+ const conn=S.user?`<div class="notib on" style="margin-bottom:6px">${ic('check',18,'var(--brand)',2.6)}<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">알림을 받고 있어요</div></div><button class="tbtn" data-a="sheet:noti">설정</button></div>`
+  :`<div class="notib" style="margin-bottom:6px"><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">연결하면 알림을 받을 수 있어요</div><div class="t-cap">다른 기기에서도 찜과 알림을 이어 봐요.</div></div><button class="tbtn" data-a="sheet:login">연결하기</button></div>`;
  if(!L.length)return conn+`<div style="padding:34px 4px 10px;text-align:center"><div class="t-h">아직 알림이 없어요</div>
   <div class="t-sub" style="margin-top:6px">이럴 때 알려드려요.</div>
   <div class="nhow">${[['heart','제품을 찜하면','가격이 내리거나 한 달 써 본 후기가 늘 때'],['search','검색에서 ‘후기 모아주세요’를 누르면','후기를 모으기 시작할 때'],['check','브랜드에서 ‘새 제품 알림’을 켜면','그 브랜드의 새 제품이 모일 때']].map(([i,a,b])=>`<div class="nh">${ic(i,18,'var(--brand)',2)}<div style="text-align:left"><div style="font-size:14px;font-weight:700">${a}</div><div class="t-cap">${b}</div></div></div>`).join('')}</div>
@@ -3259,6 +3260,7 @@ const offerVerdict=(d,price)=>guardOk(d,price)?'open':'review';
 // prop = 후기지수가 브랜드에 낸 가격 · offer = 브랜드와 합의한 가격 (둘 다 기준선 이하)
 // u = 모집 마감일이 오늘에서 며칠 뒤(−면 며칠 전) — 날짜가 지난 채로 남지 않게 오늘 기준으로 셈
 // 제안 인원은 모두 규칙대로(100명 · 10만 원 이상 50명) — 운영자가 바꾸는 것은 콘솔에서만 보여 줌
+let DHIDE=[];   // setMode 가 지금 화면에 제품이 없는 모여구매를 잠시 옮겨 두는 곳
 const DEALS=[
  {id:'d1',pid:'m40',at:15,low90:36900,n:268,state:'open',u:-10,endInH:74,prop:29800,offer:30900},
  {id:'d2',pid:'m41',at:4,low90:25900,n:96,state:'gathering'},
