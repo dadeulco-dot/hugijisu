@@ -1790,7 +1790,7 @@ const footer=p=>`${moaLine(p)}<div class="foot">
  ${p.fix?`<div class="t-cap">고친 기록 · ${p.fix}</div>`:''}
  ${p.seen?`<div class="t-cap">사람이 확인한 날 · ${p.seen} · 이번 주 무작위 5건 확인 · 1건 고침</div>`:''}
  <div class="t-cap">후기 분류 기준 · 마지막으로 고친 날 ${p.tplDay||OPS_TPL_DAY}</div>
- <div class="t-cap" style="margin-top:8px">${p.real?`프로토타입 안내: 이 제품의 숫자는 공식 네이버스토어 실제 후기로 분석했어요(${p.anDay||'12.04 수집'})`:'프로토타입 안내: 프라이팬은 실제 후기로 분석했고, 다른 제품은 가상이에요'}</div></div>`;
+ <div class="t-cap" style="margin-top:8px">${p.real?`프로토타입 안내: 이 제품의 숫자는 공식 네이버스토어 실제 리뷰로 분석했어요(${p.anDay||'12.04 수집'})`:'프로토타입 안내: 프라이팬은 실제 후기로 분석했고, 다른 제품은 가상이에요'}</div></div>`;
 
 const body=p=>pend(p)?pendBody(p):`<div class="scr" id="scr">
  ${header(p)}${indexCard(p)}${carNote(p)}${highlights(p)}${safeCard(p)}${S.dv?catsCompact(p,S.dv==='b'):chipBar(p)+p.cats.filter(c=>c.m>0).map(c=>catBlock(p,c)).join('')}
@@ -2399,7 +2399,7 @@ const heroPair=()=>{const p=heroPick();if(!p)return '';
 const heroStats=st=>{const xs=ALL();return [['브랜드',new Set(xs.map(x=>x.brand)).size,'곳'],['제품',xs.length,'종'],['읽은 후기',st.found,'건']]
  .map(([t,v,u])=>`<span style="white-space:nowrap">${t} <b style="color:var(--ink)">${nf(v)}${u}</b></span>`).join('<i class="vb" aria-hidden="true"></i>')};
 const heroText=st=>`<h1 class="t-title" style="font-size:26px">별점은 거의 같은데,<br>후기는 달랐어요</h1>
- <div class="t-sub num" style="margin-top:8px">공식 네이버스토어 후기를 읽고 숫자 하나로 보여드려요.</div>
+ <div class="t-sub num" style="margin-top:8px">공식 네이버스토어 리뷰를 읽고 숫자 하나로 보여드려요.</div>
  <div class="t-sub num hstat">${heroStats(st)}</div>
  <button class="more" data-a="sheet:method">후기지수는 어떻게 만드나요 ${ic('chev',14,'var(--brand)',2.2)}</button>`;
 const domSeg=dom=>`<div class="dseg" role="tablist">${DOMS().map(d=>`<button role="tab" aria-selected="${d===dom}" class="${d===dom?'on':''}" data-a="hdom:${d}">${d}</button>`).join('')}</div>`;
