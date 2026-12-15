@@ -466,6 +466,7 @@ body.pcmode{display:block;padding:0;background:var(--surface)}
 .csum{margin-top:14px;background:var(--surface2);border-radius:14px;padding:14px 16px}
 .cgh{font-size:13px;font-weight:700;color:var(--sub);padding-top:22px;padding-bottom:4px;letter-spacing:-.01em}
 .crw{padding:10px 20px 12px;border-bottom:.5px solid var(--line2)}
+.cbig{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:10px;background:var(--brandBg);color:var(--brand);font-size:11.5px;font-weight:700;margin-left:4px;white-space:nowrap}   /* 12-15 대표: 차이가 큰 줄 — 모두 보이면서 어디가 다른지 */
 .crl{font-size:13px;color:var(--sub);display:flex;align-items:center;gap:4px;margin-bottom:6px;flex-wrap:wrap}
 .crc{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .cv{font-size:16px;font-weight:500;letter-spacing:-.02em;line-height:1.4}
@@ -1503,7 +1504,7 @@ const validateAll=()=>[...P.flatMap(p=>validate(p).map(e=>p.id+': '+e)),...MINIS
 const PCW=1024; // 이 폭 이상이면 PC 화면
 const S={pid:'f1',launch:false,pnoti:{},month:false,fav:{},cmp:{},sheet:null,toast:null,view:window.innerWidth>=PCW?'pc':'mo',mega:null,act:null,crowXs:{},spyHold:0,
  screen:'home',favSeg:'fav',bdom:null,bsub:null,bsort:'rv',bf:{good:false,pmin:null,pmax:null},opsTab:'todo',opsDone:{},opsSold:{},opsMemo:{},opsCon:{},opsDocOpen:null,opsGroup:'brand',opsEx:false,opsBig:{},opsOpen:null,opsDraft:{},opsOffer:{},opsEndDays:{},opsLink:{},moaOn:true,moaSeg:'live',moaDom:'전체',mcat:{dom:null,mid:null,sub:null},mf:{states:['gathering','talking','open'],pmin:null,pmax:null,off:0,soon:false,brands:[],mine:false},msort:'hot',   /* mf 초기값은 MF0() 와 같게 — 상태를 만들 때는 MF0 가 아직 정의 전 */
- joins:{},moaNext:{},did:null,mPrev:null,pendJoin:null,dPrev:null,readNoti:{},nPrev:null,brand:null,follow:{},bPrev:null,storyK:null,goAfter:null,user:null,notiPref:{price:true,month:true,label:true,req:true},q:'',sqDone:false,recentQ:[],sOpen:false,requested:{},sPrev:null,focusSearch:false,hdom:'뷰티',hdomSet:false,pOff:false,entry:null,hrank:null,recent:[],phI:0,moaReq:{},hmDom:'전체',heroN:Math.floor(Math.random()*12),heroN0:0,cdom:'뷰티',cq:'',recentSubs:[],prev:null,catFocus:null,crTop:null,lsub:'프라이팬',lsort:'rv',csub:'프라이팬',cpair:[],cdiff:true,lastSub:null,protoOpen:false,showSold:true,f:{good:false,pmin:null,pmax:null,brands:[]}};
+ joins:{},moaNext:{},did:null,mPrev:null,pendJoin:null,dPrev:null,readNoti:{},nPrev:null,brand:null,follow:{},bPrev:null,storyK:null,goAfter:null,user:null,notiPref:{price:true,month:true,label:true,req:true},q:'',sqDone:false,recentQ:[],sOpen:false,requested:{},sPrev:null,focusSearch:false,hdom:'뷰티',hdomSet:false,pOff:false,entry:null,hrank:null,recent:[],phI:0,moaReq:{},hmDom:'전체',heroN:Math.floor(Math.random()*12),heroN0:0,cdom:'뷰티',cq:'',recentSubs:[],prev:null,catFocus:null,crTop:null,lsub:'프라이팬',lsort:'rv',csub:'프라이팬',cpair:[],cdiff:false,lastSub:null,protoOpen:false,showSold:true,f:{good:false,pmin:null,pmax:null,brands:[]}};
 S.heroN0=S.heroN;
 let toastT=0;
 // 안내가 뜨고 사라질 때 화면 전체를 다시 그리지 않고 안내 칸만 고침
@@ -2295,7 +2296,7 @@ const cmpBody=sub=>{const all=cmpList({sub});
  <div class="pad"><div class="csum"><div class="t-body" style="font-weight:700">${sm.h}</div><div class="t-sub num" style="margin-top:2px">${sm.d}</div></div>
   <button class="mtog" style="width:100%;padding:12px 0 4px" data-a="cdiff" aria-pressed="${S.cdiff}"><span>차이가 큰 항목만 보기 <span class="t-cap">(5점 이상)</span></span><span class="sw ${S.cdiff?'on':''}"><i></i></span></button></div>
  ${rows.filter(r=>!(S.cdiff&&r.k&&r.small)).map(r=>{const gh=r.g!==g?(g=r.g,`<div class="cgh pad">${r.g}</div>`):'';
-  return gh+`<div class="crw"><div class="crl">${r.time?ic('clock',13,'var(--sub)',2.2):''}${r.label}${r.time?'<span class="t-cap" style="margin-left:4px">· 한 달 써 본 후기 중</span>':''}</div>
+  return gh+`<div class="crw"><div class="crl">${r.time?ic('clock',13,'var(--sub)',2.2):''}${r.label}${r.k&&r.two&&!r.small?'<span class="cbig">차이 큼</span>':''}${r.time?'<span class="t-cap" style="margin-left:4px">· 한 달 써 본 후기 중</span>':''}</div>
    <div class="crc">${r.cells.map(c=>`<div>${c}</div>`).join('')}</div></div>`}).join('')}
  ${S.cdiff&&hide?`<button class="more pad" data-a="cdiff" style="display:flex;padding-top:10px">접어 둔 ${hide}가지도 보기 ${ic('chev',14,'var(--brand)',2.2)}</button>`:''}
  <div class="foot"><div class="t-cap">높은 숫자만 굵게 했어요. 어느 제품이 낫다는 뜻은 아니에요.</div>
@@ -2320,7 +2321,7 @@ const pcCompare=sub=>{const all=cmpList({sub}),mid=sub?midOf(sub).mid:null;
     <button data-a="open:${x.id}" style="display:flex;gap:12px;align-items:center;text-align:left;width:100%">${thumb(x,56,56)}<div style="min-width:0"><div class="t-cap" style="color:var(--sub)">${x.brand}</div><div class="chn">${x.name}</div></div></button></div>`).join('')}
    ${all.length<4?`<div class="pcgc"><button class="cadd" data-a="list:${sub}">＋ ${sub} 더 담기</button></div>`:''}</div>
   ${rows.filter(r=>!(S.cdiff&&r.k&&r.small)).map(r=>{const gh=r.g!==g?(g=r.g,`<div class="pcgg">${r.g}</div>`):'';
-   return gh+`<div class="pcgr"><div class="pcgl">${r.time?ic('clock',14,'var(--sub)',2.2):''}${r.label}${r.time?'<div class="t-cap">한 달 써 본 후기 중</div>':''}</div>
+   return gh+`<div class="pcgr"><div class="pcgl">${r.time?ic('clock',14,'var(--sub)',2.2):''}${r.label}${r.k&&r.two&&!r.small?'<span class="cbig">차이 큼</span>':''}${r.time?'<div class="t-cap">한 달 써 본 후기 중</div>':''}</div>
     ${r.cells.map(c=>`<div class="pcgc">${c}</div>`).join('')}${all.length<4?'<div class="pcgc"></div>':''}</div>`}).join('')}
  </div>
  ${S.cdiff&&hide?`<button class="more" data-a="cdiff" style="margin-top:8px">접어 둔 ${hide}가지도 보기 ${ic('chev',14,'var(--brand)',2.2)}</button>`:''}
@@ -2374,7 +2375,7 @@ const HERO_DR=0.1,HERO_DI=15,HERO_OK=['만족','괜찮음'],HERO_YES=new Set(["k
 const heroPairOf=sub=>{const xs=allIn(sub).filter(x=>!isThin(x)&&x.nv);let best=null;
  xs.forEach((a,i)=>xs.slice(i+1).forEach(b=>{const d=Math.abs(idxR(rateX(a))-idxR(rateX(b)));
   const lo=idxR(rateX(a))>=idxR(rateX(b))?b:a;
-  if(Math.abs(a.nv.r-b.nv.r)<=HERO_DR+1e-9&&d>=HERO_DI&&(!(a.real&&b.real)||HERO_OK.includes(labOf(lo))&&HERO_YES.has([a.id,b.id].sort().join('|')))&&(!best||d>best.d))best={sub,d,a:idxR(rateX(a))>=idxR(rateX(b))?a:b,b:idxR(rateX(a))>=idxR(rateX(b))?b:a}}));
+  if(Math.abs(a.nv.r-b.nv.r)<=HERO_DR+1e-9&&d>=HERO_DI&&(!(a.real&&b.real)||HERO_OK.includes(labOf(lo))&&HERO_YES.has([a.id,b.id].sort().join('|'))&&cmpRows([a,b],sub).some(r=>r.k&&!r.small))&&(!best||d>best.d))best={sub,d,a:idxR(rateX(a))>=idxR(rateX(b))?a:b,b:idxR(rateX(a))>=idxR(rateX(b))?b:a}}));
  return best};
 const heroPairs=()=>{const all=lsubs().map(heroPairOf).filter(Boolean),like=S.pOff?[]:[S.lastSub,...S.recentSubs,...Object.keys(S.fav).filter(k=>S.fav[k]).map(k=>(itemOf(k)||{}).sub)].filter(Boolean);
  const like0=all.filter(p=>like.includes(p.sub)).sort((x,y)=>like.indexOf(x.sub)-like.indexOf(y.sub)),d0=effDom();
