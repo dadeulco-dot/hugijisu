@@ -1144,7 +1144,7 @@ const scr=(g,m)=>m?Math.floor(g*100/m):0;   // 카테고리 점수 — 후기지
 const unitPrice=p=>p.vol?`${p.vol.u==='ml'?'10ml':'100g'}당 ${won(Math.round(p.price/p.vol.v*(p.vol.u==='ml'?10:100)/10)*10)}`:'';
 
 /* ── 샘플 데이터 (가상) ────────────────────────────────
-   found = n + excl      찾은 후기 = 네이버에서 읽은 리뷰 전체
+   found = n + excl      읽은 후기 = 네이버에서 읽은 리뷰(최근 2년 · 최신 2,000건까지)
    n                     모은 후기 (진짜 후기만)
    evalN                 모은 후기 중 제품 이야기를 한 후기 — 라벨의 분모
    probN                 그중 문제를 말한 후기 — 라벨의 분자
@@ -1470,7 +1470,7 @@ const tierOf=(x,k)=>{const peers=allIn(x.sub).filter(y=>labOf(y)!=='표본 부�
 function validate(p){const E=[];
  if(p.found!==p.n+p.excl)E.push('찾은 ≠ 모은 + 제외한');
  if(p.exclWhy.reduce((a,x)=>a+x[1],0)!==p.excl)E.push('제외 이유 합 ≠ 제외한 후기');
- if(p.nv.c<p.found)E.push('찾은 후기가 네이버 리뷰 수보다 많음');
+ if(p.nv.c<p.found)E.push('읽은 후기가 네이버 리뷰 수보다 많음');
  if(!(p.evalN<=p.n&&p.probN<=p.evalN&&p.month<=p.n))E.push('분모 관계 오류');
  p.cats.forEach(c=>{
   if(c.g+c.b>c.m)E.push(c.name+': 좋다+아쉽다 > 언급');
@@ -1676,15 +1676,19 @@ const expBlock=p=>`<section class="sect" id="c-exp" style="scroll-margin-top:96p
 
 const consAll=p=>p.cats.flatMap(c=>c.pts.filter(x=>x[0]==='-'&&x[2]>0).map(x=>({c,x}))).sort((a,b)=>b.x[2]-a.x[2]);
 
+// 12-15 대표: 읽는 범위(최근 2년 · 최신 2,000건까지)를 알려 「리뷰는 몇만 건인데 왜 2,000건만?」이 생기지 않게
+const nvRow=p=>p.nv&&p.nv.c>p.found?`<div class="ln t-body"><span style="color:var(--sub)">네이버 리뷰</span><span class="num">${nf(p.nv.c)}건</span></div>`:'';
+// shortcut: 12-04 프라이팬처럼 2,000건 넘게 읽은 옛 분석은 범위 문장을 빼고 보여 줌 — 개발이 새 기준으로 다시 세면 모두 2,000건 이하가 됨
+const readNote=p=>p.found>2000?'':`<div class="t-cap" style="margin-top:8px;text-wrap:pretty">${p.nv&&p.nv.c>p.found?'최근 2년 안의 리뷰를 최신순으로 <span class="nw">2,000건까지</span> 읽어요.<br>지금 파는 제품의 모습을 보려고요.':'리뷰를 모두 읽었어요.'}</div>`;
 const howBlock=p=>{const L=LAB(p),r=rateOf(p),max=Math.max(...p.exclWhy.map(x=>x[1]));
  return `<section class="sect">
  <div class="t-h">어떻게 모았나</div>
  <div class="howbox" style="margin-top:14px;border-radius:14px;padding:14px 16px">
-  <div class="ln t-body"><span style="color:var(--sub)">찾은 후기</span><span class="num">${nf(p.found)}건</span></div>
+  ${nvRow(p)}<div class="ln t-body"><span style="color:var(--sub)">읽은 후기</span><span class="num">${nf(p.found)}건</span></div>
   <div class="ln t-body"><span style="color:var(--sub)">제외한 후기</span><span class="num">-${nf(p.excl)}건</span></div>
   <div class="ln" style="border-top:1px solid var(--line);margin-top:6px;padding-top:10px">
    <span class="t-body" style="font-weight:700">모은 후기</span><span class="num" style="font-size:20px;font-weight:700;color:var(--brand)">${nf(p.n)}건</span></div>
- </div>
+ </div>${readNote(p)}
  <details class="fold fold-in"><summary><span class="t-body" style="font-weight:700;color:var(--brand)">제외한 이유 · 지수 계산 보기</span>${ic('chev',16,'var(--brand)',2.2)}</summary>
  <div style="margin-top:4px">${p.exclWhy.map(([t,c])=>`<div class="why"><div style="flex:1;min-width:0;padding-right:14px"><div>${t}</div>
    <div class="w" style="width:${Math.max(4,c/max*100)}%"></div></div><span class="num" style="color:var(--sub)">${nf(c)}건</span></div>`).join('')}</div>
@@ -1832,7 +1836,8 @@ const methodSheet=()=>`<div class="pad"><div class="t-h">후기지수는 이렇�
    '브랜드 크기는 상관없어요. 리뷰 수만 봐요.',
    '<span class="nw">리뷰 200건 이상</span> · <span class="nw">모은 후기 50건 이상이면</span> 후기지수를 보여 드려요.','<span class="nw">리뷰 100건 이상</span> · <span class="nw">모은 후기 30건 이상이면</span> <span class="nw">‘간단 분석’을</span> 보여 드려요.','이보다 하나라도 모자라면 ‘표본 부족’이에요.'])}
  ${hwkSec(2,'어떤 후기를 읽나요',hwkLead('별점은 보지 않고, 제품 이야기가 담긴 글만 읽어요.'),
-  ['내용 없는 글, 다른 옵션 이야기, 복사해 올린 글은 빼요.',
+  ['최근 2년 안의 리뷰를 최신순으로 2,000건까지 읽어요. 그만큼이면 자주 나오는 이야기는 충분히 보이고, 지금 파는 제품의 모습에 가까워요.',
+   '내용 없는 글, 다른 옵션 이야기, 복사해 올린 글은 빼요.',
    '<span style="white-space:nowrap">배송·가격·응대</span> 이야기는 후기지수에 넣지 않아요.',
    '별점 5점에도 ‘한 달 만에 코팅이 벗겨졌어요’ 같은 글이 흔해요.'])}
  ${hwkSec(3,'이야기는 한 줄로 모아요',hwkLead('뜻이 같은 후기를 한 줄로 묶고, 몇 건인지 보여 드려요.')+mergeEx(),
@@ -1945,9 +1950,9 @@ const pcHow=p=>{const L=LAB(p),r=rateOf(p),max=Math.max(...p.exclWhy.map(x=>x[1]
  return `<section class="sect"><div class="t-h">어떻게 모았나</div>
  <div class="howgrid"><div>
   <div style="background:var(--surface2);border-radius:16px;padding:16px 18px">
-   <div class="ln t-body"><span style="color:var(--sub)">찾은 후기</span><span class="num">${nf(p.found)}건</span></div>
+   ${nvRow(p)}<div class="ln t-body"><span style="color:var(--sub)">읽은 후기</span><span class="num">${nf(p.found)}건</span></div>
    <div class="ln t-body"><span style="color:var(--sub)">제외한 후기</span><span class="num">-${nf(p.excl)}건</span></div>
-   <div class="ln" style="border-top:1px solid var(--line);margin-top:6px;padding-top:10px"><span class="t-body" style="font-weight:700">모은 후기</span><span class="num" style="font-size:22px;font-weight:700;color:var(--brand)">${nf(p.n)}건</span></div></div>
+   <div class="ln" style="border-top:1px solid var(--line);margin-top:6px;padding-top:10px"><span class="t-body" style="font-weight:700">모은 후기</span><span class="num" style="font-size:22px;font-weight:700;color:var(--brand)">${nf(p.n)}건</span></div></div>${readNote(p)}
   <div style="margin-top:20px;font-size:16px;font-weight:700">${L==='표본 부족'?'아직 후기지수를 매기지 않았어요':`이렇게 ${LB(L)}${J(L,'이','가')} 됐어요`}</div>
   <div class="t-body" style="margin-top:6px;color:var(--ink2)">${L==='표본 부족'?'제품 이야기가 50건이 안 돼서 아직 매기지 않았어요. 몇 건만 더 들어와도 숫자가 크게 달라져서요.'
    :bySent(`${p.ph?`제품 이야기를 한 후기 ${nf(p.evalN)}건 중 문제만 말한 후기가 ${nf(p.probN-p.ph)}건, 좋은 점과 함께 아쉬움을 말한 후기가 ${nf(p.ph)}건이에요. 함께 말한 후기를 반만 세면 <b class="num">${(r*100).toFixed(1)}%</b>예요.`:`제품 이야기를 한 후기 ${nf(p.evalN)}건 중 문제를 말한 후기가 ${nf(p.probN)}건, <b class="num">${(r*100).toFixed(1)}%</b>예요.`} 그래서 후기지수는 <b class="num">${idxR(r)}</b>이고, ${idxR(r)>=85?'85 이상':idxR(r)>=75?'75 이상 85 미만':idxR(r)>=65?'65 이상 75 미만':'65 미만'}이라 ${Q(L)}${J(L,'이에요','예요')}.`)}</div>
