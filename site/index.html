@@ -2160,7 +2160,7 @@ const pcList=sub=>{const all=allIn(sub),key=lkey(sub),items=sortItems(filt(all),
    갈래마다 후기지수 높은 순 10개(분석 전 갈래는 리뷰 많은 순) → 「모두 보기」는 그 갈래 전체를 쪽으로 넘겨 봄 */
 const AGRPS=[['만족','후기지수 85 이상'],['괜찮음','후기지수 75 ~ 84'],['의견 갈림','후기지수 65 ~ 74'],
  ['아쉬움','후기지수 65 미만'],['간단 분석','리뷰 100건 · 모은 후기 30건 이상 · 후기지수 기준 미만'],
- ['후기 분석 중','리뷰가 많은 순'],['표본 부족','리뷰 100건 미만 · 또는 모은 후기 30건 미만']];
+ ['후기 분석 중','리뷰가 많은 순'],['분석 준비 중','리뷰가 많은 순'],['표본 부족','리뷰 100건 미만 · 또는 모은 후기 30건 미만']];
 const ATOP=10;
 const allGroups=sc=>{const k=sc+S.launch+S.showSold+JSON.stringify(S.f);return AGC[k]||(AGC[k]=allGroups0(sc))};
 const allGroups0=sc=>{const g={};filt(scopeItems(sc)).forEach(x=>{const l=labOf(x);(g[l]||(g[l]=[])).push(x)});
@@ -2184,7 +2184,7 @@ const allBody=()=>{const sc=S.ascope,dom=aDom(sc),gs=allGroups(sc),n=gs.reduce((
   <div class="carr r"><button data-a="cscroll:1" aria-label="뒤로">${ic('chev',18,'var(--ink2)',2.2)}</button></div></div>
  <div class="pad" style="padding-top:12px">
   ${g?`<h1 class="t-title">${sc} ${g.l}<br><span class="num">${nf(g.xs.length)}</span>종</h1><div class="t-sub" style="margin-top:6px">${bySent(g.c)}</div>`
-  :`<h1 class="t-title">${sc} 전체 <span class="num">${nf(n)}</span>종,<br>후기지수로 나눠 봤어요</h1><div class="t-sub" style="margin-top:6px">${`후기지수가 높은 순으로 ${ATOP}종씩 보여드려요.`}</div>`}
+  :`<h1 class="t-title">${sc} 전체 <span class="num">${nf(n)}</span>종,<br>${prepD(sc)?'리뷰 수로 나눠 봤어요':'후기지수로 나눠 봤어요'}</h1><div class="t-sub" style="margin-top:6px">${prepD(sc)?`리뷰가 많은 순으로 ${ATOP}종씩 보여드려요.`:`후기지수가 높은 순으로 ${ATOP}종씩 보여드려요.`}</div>`}
   ${aGrpChips(gs)}${howLink}</div>
  <div class="ltool pad" style="align-items:center"><span class="t-cap num" style="flex:1;min-width:0">${nf(n)}종${filtN()?` · 전체 ${nf(scopeItems(sc).length)}종 중`:''}</span>${soldTog(soldN(scopeItems(sc)))}
   <button class="tbtn" data-a="sheet:filter" style="flex-shrink:0;${filtN()?'color:var(--brand);border-color:var(--brand)':''}">필터${filtN()?` <b class="num">${filtN()}</b>`:''}</button></div>
@@ -2212,7 +2212,7 @@ const pcAll=()=>{const sc=S.ascope,dom=aDom(sc),gs=allGroups(sc),n=gs.reduce((a,
  </aside>
  <main style="min-width:0">
   ${g?`<h1 class="t-title">${sc} ${g.l} <span class="num">${nf(g.xs.length)}</span>종</h1><div class="t-sub" style="margin-top:6px">${bySent(g.c)}</div>`
-  :`<h1 class="t-title">${sc} 전체 <span class="num">${nf(n)}</span>종, 후기지수로 나눠 봤어요</h1><div class="t-sub" style="margin-top:6px">${`후기지수가 높은 순으로 ${ATOP}종씩 보여드려요.`}</div>`}
+  :`<h1 class="t-title">${sc} 전체 <span class="num">${nf(n)}</span>종, ${prepD(sc)?'리뷰 수로 나눠 봤어요':'후기지수로 나눠 봤어요'}</h1><div class="t-sub" style="margin-top:6px">${prepD(sc)?`리뷰가 많은 순으로 ${ATOP}종씩 보여드려요.`:`후기지수가 높은 순으로 ${ATOP}종씩 보여드려요.`}</div>`}
   ${aGrpChips(gs,1)}<div style="display:flex;align-items:center;justify-content:space-between;gap:16px">${howLink}<span class="t-sub num">${nf(n)}종${filtN()?` · 전체 ${nf(scopeItems(sc).length)}종 중`:''}${soldNote(soldN(scopeItems(sc)))}</span></div>
   ${g?`<div class="sortrow" id="c-lstart" style="scroll-margin-top:90px"><span class="t-sub">${g.l==='후기 분석 중'||g.l==='분석 준비 중'||g.l==='표본 부족'?'리뷰 많은 순':g.l==='간단 분석'?'모은 후기 많은 순':'후기지수 높은 순'}</span></div>
    ${aTable(pgSlice(g.xs),10)}${pager(g.xs.length,true)}`
