@@ -2239,7 +2239,7 @@ function cmpRows(items,sub){const rows=[];
   // 굵게 · ‘차이 큰 것만’은 화면에 보이는 반올림 숫자로 판단 (CLAUDE.md 5장) — 같은 96%인데 한쪽만 굵어지지 않게
   dv=items.map((x,i)=>vals[i]==null?null:scr(x.cs[c.k][1],x.cs[c.k][0])),real=dv.filter(v=>v!=null);
   const hi=real.length>1?Math.max(...real):null,spread=real.length>1?(Math.max(...real)-Math.min(...real))/100:0;
-  rows.push({g:'후기 카테고리별 점수',label:c.name,time:c.time,k:c.k,spread,small:real.length<2||spread<DIFF_MIN,
+  rows.push({g:'후기 카테고리별 점수',label:c.name,time:c.time,k:c.k,spread,two:real.length>1,small:real.length<2||spread<DIFF_MIN,
    cells:items.map((x,i)=>{const v=x.cs[c.k];if(vals[i]==null)return cell('<span class="t-sub">아직 적어요</span>',`${v?v[0]:0}건`);
     const top=hi!=null&&dv[i]===hi&&real.filter(r=>r===hi).length===1;   // 맨 위가 같으면 아무도 굵게 하지 않음
     return `<div class="cv num" style="${top?'font-weight:800':''}">${scr(v[1],v[0])}점</div>
@@ -2249,8 +2249,9 @@ function cmpRows(items,sub){const rows=[];
  rows.push({g:'한 달 써 본 뒤',label:'한 달 써 본 후기',cells:items.map(x=>cell(`<span class="num">${nf(x.month)}건</span>`))});
  return rows}
 // 요약 — 차이가 가장 큰 후기 카테고리 하나 (같은 데이터면 늘 같은 문장)
-function cmpSummary(items,sub){const rows=cmpRows(items,sub).filter(r=>r.k&&!r.small).sort((a,b)=>b.spread-a.spread);
- if(!rows.length)return {h:'후기가 적어 아직 비교할 수 없어요',d:'후기가 30건 넘게 모인 카테고리가 두 제품 이상 있어야 비교할 수 있어요.'};
+function cmpSummary(items,sub){const all=cmpRows(items,sub).filter(r=>r.k),rows=all.filter(r=>!r.small).sort((a,b)=>b.spread-a.spread);
+ if(!rows.length)return all.some(r=>r.two)?{h:'후기 카테고리별 점수가 비슷해요',d:'5점 이상 차이 나는 카테고리가 없어요.'}   // 12-15: 차이가 작은데 「후기가 적어」라고 잘못 말하던 것
+  :{h:'후기가 적어 아직 비교할 수 없어요',d:'두 제품 모두 후기가 30건 넘게 모인 카테고리가 있어야 비교할 수 있어요.'};
  const r=rows[0],c=tplOf(sub).find(c=>c.k===r.k),two=items.length===2;
  const vs=items.map(x=>okK(x,c.k)?`${x.brand} ${scr(x.cs[c.k][1],x.cs[c.k][0])}점`:null).filter(Boolean).join(' · ');
  return {h:`${two?'두 제품이 가장 다른 곳은':'가장 차이가 큰 곳은'} ${qtag(c.name)}${J(c.name,'이에요','예요')}`,d:vs}}
