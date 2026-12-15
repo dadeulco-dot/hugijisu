@@ -525,7 +525,8 @@ body.pcmode{display:block;padding:0;background:var(--surface)}
 .hpr b{font-size:16px;color:var(--ink)}
 .hpl{display:flex;align-items:center;justify-content:flex-end;gap:5px;margin-top:5px;font-size:12px;font-weight:700;white-space:nowrap}
 .hpf{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;min-height:36px}
-.hpf .tbtn{flex-shrink:0}
+.hpf .tbtn{flex:1;justify-content:center}
+.hpcmp{border-color:var(--brand);color:var(--brand);background:var(--brandBg)}
 .pcroot .hpc{padding:16px}
 .pcroot .phero .t-title{font-size:clamp(32px,3vw,42px)!important;line-height:1.3;margin-top:10px!important}   /* !important: 제목에 모바일용 크기가 직접 적혀 있음 */
 .pcroot .phero .t-title+.t-sub{font-size:17px;margin-top:14px}
@@ -2387,8 +2388,8 @@ const heroCard=x=>{const L=labOf(x);return `<button class="hpc" data-a="open:${x
   <span class="hpl" style="color:${LCOL(L)}"><span class="dot" style="background:${LDOT(L)}"></span>${L}</span></span></div></button>`};
 const heroPair=()=>{const p=heroPick();if(!p)return '';
  return `<div class="hpair">${heroCard(p.a)}${heroCard(p.b)}</div>
- <div class="hpf"><span class="t-cap">${p.a.real&&p.b.real?`같은 ${p.sub}의 실제 두 제품이에요.`:`${p.sub} 두 제품이에요. 프로토타입 예시라 가상이에요.`}</span>
- ${heroPairs().list.length>1?`<button class="tbtn" data-a="heronext">다른 비교 보기</button>`:''}</div>`};
+ <div class="hpf"><button class="tbtn hpcmp" data-a="cmpwith:${p.a.id},${p.b.id}">${ic('cmpi',18,'var(--brand)')}비교함에서 보기</button>
+ ${heroPairs().list.length>1?`<button class="tbtn" data-a="heronext">다른 비교 보기</button>`:''}</div>`};   // 12-15 대표: 아래 글 대신 비교함을 써 보게
 // 첫 화면 근거 숫자 (2026-12-05 대표 확정) — 손으로 적지 않고 데이터에서 셈: 브랜드 · 후기지수를 매긴 제품 · 읽은 후기
 const heroStats=st=>{const xs=ALL();return [['브랜드',new Set(xs.map(x=>x.brand)).size,'곳'],['제품',xs.length,'종'],['읽은 후기',st.found,'건']]
  .map(([t,v,u])=>`<span style="white-space:nowrap">${t} <b style="color:var(--ink)">${nf(v)}${u}</b></span>`).join('<i class="vb" aria-hidden="true"></i>')};
@@ -3931,7 +3932,7 @@ document.addEventListener('click',e=>{
   case'cmp':{const x=itemOf(v||S.pid);if(pend(x)&&!S.cmp[x.id]){say('후기 분석이 끝나면 비교할 수 있어요');break}if(S.cmp[x.id])delete S.cmp[x.id];else{const same=cmpList(x);
     if(same.length>=4){say(`${x.sub} 비교함은 4개까지 담을 수 있어요`);break}S.cmp[x.id]=1}
    S.keepTop=1;draw();say(S.cmp[x.id]?(cmpList(x).length<2?`${x.sub} 비교함에 담았어요. 하나 더 담으면 비교할 수 있어요`:`${x.sub} 비교함에 담았어요`):'비교함에서 뺐어요');break}
-  case'cmpwith':{const p=pOf(S.pid),x=itemOf(v);if(!p||!x)break;const others=cmpList(p).filter(y=>y.id!==p.id&&y.id!==x.id).length;
+  case'cmpwith':{const [v1,v2]=v.split(','),p=v2?itemOf(v1):pOf(S.pid),x=itemOf(v2||v1);/* 첫 화면 비교 카드는 두 제품 번호를 함께 넘김 */if(!p||!x)break;const others=cmpList(p).filter(y=>y.id!==p.id&&y.id!==x.id).length;
    if(others+2>4){say(`${p.sub} 비교함은 4개까지 담을 수 있어요`);break}S.cmp[p.id]=1;S.cmp[x.id]=1;
    if(S.screen!=='compare')S.cmpPrev={screen:S.screen,pid:S.pid,lsub:S.lsub,lsort:S.lsort};S.screen='compare';S.csub=pickCsub(p.sub);S.sheet=null;S.mega=null;S.crowXs={};S.resetTop=1;draw();break}
   case'copen':S.copen={...(S.copen||{}),[v]:!(S.copen||{})[v]};S.keepTop=1;draw();break;
