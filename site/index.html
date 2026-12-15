@@ -518,16 +518,15 @@ body.pcmode{display:block;padding:0;background:var(--surface)}
 .hpair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .hpc{display:block;width:100%;border:1px solid var(--line);border-radius:16px;padding:12px;background:var(--surface)}
 .hpi{aspect-ratio:1.3;border-radius:8px;overflow:hidden;background:var(--surface2)}
-.hpi img,.hpg{width:100%;height:100%;object-fit:cover;filter:blur(14px) saturate(.6);transform:scale(1.2)}
+.hpi img,.hpg{width:100%;height:100%;object-fit:cover}
 .hpg{display:flex;align-items:center;justify-content:center}
-.hpb{margin-top:12px;filter:blur(5px);user-select:none}
-.hpn{font-size:15px;font-weight:600;letter-spacing:-.02em}
+.hpb{margin-top:12px;color:var(--sub)}
 .hpr{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--sub)}
 .hpr b{font-size:16px;color:var(--ink)}
 .hpl{display:flex;align-items:center;justify-content:flex-end;gap:5px;margin-top:5px;font-size:12px;font-weight:700;white-space:nowrap}
 .hpf{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;min-height:36px}
 .hpf .tbtn{flex-shrink:0}
-.pcroot .hpc{padding:16px}.pcroot .hpn{font-size:16px}
+.pcroot .hpc{padding:16px}
 .pcroot .phero .t-title{font-size:clamp(32px,3vw,42px)!important;line-height:1.3;margin-top:10px!important}   /* !important: 제목에 모바일용 크기가 직접 적혀 있음 */
 .pcroot .phero .t-title+.t-sub{font-size:17px;margin-top:14px}
 .pcroot .mids{grid-template-columns:repeat(10,minmax(0,1fr));margin-top:14px}
@@ -2358,13 +2357,16 @@ const homeParts=()=>{const dom=effDom(),I=interest(),st=readStats(),favs=Object.
 
 /* 홈 첫 화면 (2026-12-04 대표 확정) — 별점은 거의 같은데 후기지수는 다른 두 제품을 보여 줌
    · 짝은 사람이 고르지 않음: 같은 소분류 · 둘 다 표본 충분 · 네이버 별점 차이 0.1 이하 · 후기지수 차이 15 이상, 소분류마다 차이가 가장 큰 짝 하나
+   · 실제 제품 짝은 낮은 쪽도 ‘괜찮음’ 이상(샘플은 가상이라 이 조건 없음)
+   · 12-15 대표: 실제 사진 · 브랜드 · 제품 이름을 그대로 보여 줌(흐리게 하면 준비 중 화면처럼 보인다는 이용자 의견). 누르면 그 제품 상세
+   · 실제 제품 짝은 기획이 같은 종류 물건끼리인지 본 것(HERO_YES)만 씀 — 같은 소분류라도 신발장 벤치 · 책상처럼 다른 물건이 묶였음
    · 순서: 관심 있는 소분류(검색 · 본 목록 · 찜) 먼저, 나머지는 대분류가 번갈아 나오게. 새로고침하면 다른 짝부터(S.heroN)
-   · 사진과 브랜드 이름은 흐리게(첫 화면에서 특정 브랜드를 내세우지 않음). 브랜드 자리에는 진짜 이름을 넣지 않음. 누르면 그 소분류 목록
-   shortcut: 프로토타입은 사진을 화면에서만 흐리게 함, 실제 서비스는 미리 흐리게 만든 사진 파일을 씀 */
-const HERO_DR=0.1,HERO_DI=15;
+   shortcut: 짝 검수는 사람이 봄(12-15 32짝 중 18짝 통과) — 다시 계산 뒤 새 짝은 기획이 보고 더함 */
+const HERO_DR=0.1,HERO_DI=15,HERO_OK=['만족','괜찮음'],HERO_YES=new Set(["k10244774931|k5333747488", "k10353663272|k6770938336", "k10408545968|k8436626803", "k10571367962|k12925088768", "k10709233458|k9465238740", "k10968458496|k12595464680", "k11048117906|k5569763340", "k11288543834|k6974021880", "k11716805545|k4988393853", "k12012272118|k6007058975", "k12313835446|k8888408148", "k12390046257|k12391042875", "k4764001503|k4780678405", "k4810413385|k6550360093", "k5195454465|k8681496893", "k5242951489|k7587830609", "k5255708024|k8231836037", "k6780748738|k8626559391"]);
 const heroPairOf=sub=>{const xs=allIn(sub).filter(x=>!isThin(x)&&x.nv);let best=null;
  xs.forEach((a,i)=>xs.slice(i+1).forEach(b=>{const d=Math.abs(idxR(rateX(a))-idxR(rateX(b)));
-  if(Math.abs(a.nv.r-b.nv.r)<=HERO_DR+1e-9&&d>=HERO_DI&&(!best||d>best.d))best={sub,d,a:idxR(rateX(a))>=idxR(rateX(b))?a:b,b:idxR(rateX(a))>=idxR(rateX(b))?b:a}}));
+  const lo=idxR(rateX(a))>=idxR(rateX(b))?b:a;
+  if(Math.abs(a.nv.r-b.nv.r)<=HERO_DR+1e-9&&d>=HERO_DI&&(!(a.real&&b.real)||HERO_OK.includes(labOf(lo))&&HERO_YES.has([a.id,b.id].sort().join('|')))&&(!best||d>best.d))best={sub,d,a:idxR(rateX(a))>=idxR(rateX(b))?a:b,b:idxR(rateX(a))>=idxR(rateX(b))?b:a}}));
  return best};
 const heroPairs=()=>{const all=lsubs().map(heroPairOf).filter(Boolean),like=S.pOff?[]:[S.lastSub,...S.recentSubs,...Object.keys(S.fav).filter(k=>S.fav[k]).map(k=>(itemOf(k)||{}).sub)].filter(Boolean);
  const like0=all.filter(p=>like.includes(p.sub)).sort((x,y)=>like.indexOf(x.sub)-like.indexOf(y.sub)),d0=effDom();
@@ -2377,14 +2379,14 @@ const heroPairs=()=>{const all=lsubs().map(heroPairOf).filter(Boolean),like=S.pO
 const heroPick=()=>{const {mine,list}=heroPairs();if(!list.length)return null;
  return list[(mine.length?S.heroN-S.heroN0:S.heroN)%list.length]};   // 관심사가 있으면 그 짝부터, 없으면 새로고침마다 다른 짝부터
 const heroShot=x=>`<div class="hpi">${x.img?`<img src="${x.img}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:`<div class="hpg" style="background:${TINT[x.tint]}"><svg width="60%" viewBox="0 0 100 86">${GLY[x.gly]}</svg></div>`}</div>`;
-const heroCard=(x,n,sub)=>{const L=labOf(x);return `<button class="hpc" data-a="list:${sub}" aria-label="${sub} ${n} — 네이버 별점 ${fr(x.nv.r)}, 후기지수 ${idxR(rateX(x))}, ${L}. ${sub} 목록 보기">
- ${heroShot(x)}<div class="t-cap hpb" aria-hidden="true">브랜드명</div><div class="hpn">${sub} ${n}</div>
+const heroCard=x=>{const L=labOf(x);return `<button class="hpc" data-a="open:${x.id}" aria-label="${x.brand} ${x.name} — 네이버 별점 ${fr(x.nv.r)}, 후기지수 ${idxR(rateX(x))}, ${L}">
+ ${heroShot(x)}<div class="t-cap hpb" aria-hidden="true">${x.brand}</div><div class="hnm" aria-hidden="true">${x.name}</div>
  <div class="hpr"><span>네이버 별점</span><b class="num">${fr(x.nv.r)}</b></div>
  <div class="hpr"><span>후기지수</span><span style="text-align:right"><span class="hidx" style="font-size:32px">${idxR(rateX(x))}</span>
   <span class="hpl" style="color:${LCOL(L)}"><span class="dot" style="background:${LDOT(L)}"></span>${L}</span></span></div></button>`};
 const heroPair=()=>{const p=heroPick();if(!p)return '';
- return `<div class="hpair">${heroCard(p.a,'A',p.sub)}${heroCard(p.b,'B',p.sub)}</div>
- <div class="hpf"><span class="t-cap">${p.a.real&&p.b.real?`실제 ${p.sub} 두 개의 숫자예요. 브랜드는 가렸어요.`:`${p.sub} 두 개의 숫자예요. 프로토타입 예시라 가상이에요.`}</span>
+ return `<div class="hpair">${heroCard(p.a)}${heroCard(p.b)}</div>
+ <div class="hpf"><span class="t-cap">${p.a.real&&p.b.real?`같은 ${p.sub}의 실제 두 제품이에요.`:`${p.sub} 두 제품이에요. 프로토타입 예시라 가상이에요.`}</span>
  ${heroPairs().list.length>1?`<button class="tbtn" data-a="heronext">다른 비교 보기</button>`:''}</div>`};
 // 첫 화면 근거 숫자 (2026-12-05 대표 확정) — 손으로 적지 않고 데이터에서 셈: 브랜드 · 후기지수를 매긴 제품 · 읽은 후기
 const heroStats=st=>{const xs=ALL();return [['브랜드',new Set(xs.map(x=>x.brand)).size,'곳'],['제품',xs.length,'종'],['읽은 후기',st.found,'건']]
