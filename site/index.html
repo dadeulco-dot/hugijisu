@@ -1397,7 +1397,10 @@ const MINIS=[
    가짜 제품은 「샘플」의 설계 예시로만(주소에 ?sample · 화면 검사도 이 모드) ── */
 const P0=[...P],M0=[...MINIS],MID_GLY={'조리팬':'pan','냄비·솥':'pot'};
 let REAL=null,REALSUBS=new Set(),REALTOP=[];   // REALTOP: 리뷰가 많은 소분류 8개 — 실제 모드 검색의 바로 가기
-const realItems=()=>REAL||(REAL=[window.RK,window.RK2,window.RK3].filter(Boolean).flatMap(D=>D.r.map(([pno,s,b,name,price,rate,cnt,st,img,f])=>{const sub=D.subs[s],{dom,mid}=midOf(sub);return {id:'k'+pno,full:0,real:1,dom,mid,sub,brand:D.brands[b],name,price,pno,
+// 12-15 대표: 유통사(공식 유통 스토어)는 화면에 내지 않고 제품 이름으로 브랜드를 나눔 — 「(공식 유통 …)」 「(다시 보기)」는 우리 수집 표시
+const DIST={'엔픽스(공식 유통 7개 브랜드)':[['줄즈',/줄즈|JOOLZ/i],['레카로',/레카로|RECARO/i],['카오스',/카오스|KAOS/i],['원더폴드',/원더폴드|WONDERFOLD/i],['ABC디자인',/ABC ?디자인|ABC ?DESIGN/i],['타프토이즈',/타프토이즈|TAF ?TOYS/i],['큐블',/큐블/],['엔픽스',/./]]};
+const dispBrand=(lab,name)=>DIST[lab]?DIST[lab].find(([,re])=>re.test(name))[0]:lab.replace(/\s*\((공식 유통[^)]*|다시 보기)\)$/,'');
+const realItems=()=>REAL||(REAL=[window.RK,window.RK2,window.RK3].filter(Boolean).flatMap(D=>D.r.map(([pno,s,b,name,price,rate,cnt,st,img,f])=>{const sub=D.subs[s],{dom,mid}=midOf(sub);return {id:'k'+pno,full:0,real:1,dom,mid,sub,brand:dispBrand(D.brands[b],name),name,price,pno,
   url:`https://brand.naver.com/${D.stores[st]}/products/${pno}`,img:img?D.img+img:'',gly:MID_GLY[mid]||'jar',tint:'gray',
   n:0,evalN:0,probN:0,month:0,nv:{r:rate/100,c:cnt,chk:D.day.slice(5)},cs:{},pro:'',con:'',st:f&1||cnt>=100?'pend':'few',soldout:!!(f&2)}})).filter(x=>x.dom!=='뷰티'));   // 12-13 뷰티 제외
 // 실제로 분석한 제품(12-13: 주방 661 · 육아 96) — 목록의 그 제품(id 'k'+상품번호)을 숫자가 있는 상세 제품으로 바꿈. 후기 많은 순. real-frypan.js 가 없으면 예전 파일럿 10개
