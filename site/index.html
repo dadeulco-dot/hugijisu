@@ -1679,7 +1679,7 @@ const consAll=p=>p.cats.flatMap(c=>c.pts.filter(x=>x[0]==='-'&&x[2]>0).map(x=>({
 // 12-15 대표: 읽는 범위(최근 2년 · 최신 2,000건까지)를 알려 「리뷰는 몇만 건인데 왜 2,000건만?」이 생기지 않게
 const nvRow=p=>p.nv&&p.nv.c>p.found?`<div class="ln t-body"><span style="color:var(--sub)">네이버 리뷰</span><span class="num">${nf(p.nv.c)}건</span></div>`:'';
 // shortcut: 12-04 프라이팬처럼 2,000건 넘게 읽은 옛 분석은 범위 문장을 빼고 보여 줌 — 개발이 새 기준으로 다시 세면 모두 2,000건 이하가 됨
-const readNote=p=>p.found>2000?'':`<div class="t-cap" style="margin-top:8px;text-wrap:pretty">${p.nv&&p.nv.c>p.found?'최근 2년 안의 리뷰를 최신순으로 <span class="nw">2,000건까지</span> 읽어요.<br>지금 파는 제품의 모습을 보려고요.':'리뷰를 모두 읽었어요.'}</div>`;
+const readNote=p=>p.found>2000?'':`<div class="t-cap" style="margin-top:8px;text-wrap:pretty">${p.nv&&p.nv.c>p.found?'최근 2년 안의 리뷰를 최신순으로 <span class="nw">2,000건까지</span> 읽어요.<br>지금 파는 제품의 리뷰를 분석해요.':'리뷰를 모두 읽었어요.'}</div>`;
 const howBlock=p=>{const L=LAB(p),r=rateOf(p),max=Math.max(...p.exclWhy.map(x=>x[1]));
  return `<section class="sect">
  <div class="t-h">어떻게 모았나</div>
@@ -1694,8 +1694,8 @@ const howBlock=p=>{const L=LAB(p),r=rateOf(p),max=Math.max(...p.exclWhy.map(x=>x
    <div class="w" style="width:${Math.max(4,c/max*100)}%"></div></div><span class="num" style="color:var(--sub)">${nf(c)}건</span></div>`).join('')}</div>
  <div style="margin-top:18px;font-size:15px;font-weight:700">${L==='표본 부족'?'아직 후기지수를 매기지 않았어요':`이렇게 ${LB(L)}${J(L,'이','가')} 됐어요`}</div>
  <div class="t-body" style="margin-top:6px;color:var(--ink2)">${L==='표본 부족'
-   ?`제품 이야기가 50건이 안 돼서 아직 매기지 않았어요. 몇 건만 더 들어와도 숫자가 크게 달라져서요.`
-   :bySent(`${p.ph?`제품 이야기를 한 후기 ${nf(p.evalN)}건 중 문제만 말한 후기가 ${nf(p.probN-p.ph)}건, 좋은 점과 함께 아쉬움을 말한 후기가 ${nf(p.ph)}건이에요. 함께 말한 후기를 반만 세면 <b class="num">${(r*100).toFixed(1)}%</b>예요.`:`제품 이야기를 한 후기 ${nf(p.evalN)}건 중 문제를 말한 후기가 ${nf(p.probN)}건, <b class="num">${(r*100).toFixed(1)}%</b>예요.`} 그래서 후기지수는 <b class="num">${idxR(r)}</b>이고, ${idxR(r)>=85?'85 이상':idxR(r)>=75?'75 이상 85 미만':idxR(r)>=65?'65 이상 75 미만':'65 미만'}이라 ${Q(L)}${J(L,'이에요','예요')}.`)}</div>
+   ?`제품 이야기가 50건이 안 돼서 아직 매기지 않았어요. 후기가 적으면 몇 건만 더 들어와도 숫자가 크게 달라져요.`
+   :bySent(`${p.ph?`제품 이야기를 한 후기 ${nf(p.evalN)}건 중 문제만 말한 후기가 ${nf(p.probN-p.ph)}건, 좋은 점과 함께 아쉬움을 말한 후기가 ${nf(p.ph)}건이에요. 함께 말한 후기를 반만 문제로 보면 <b class="num">${(r*100).toFixed(1)}%</b>예요.`:`제품 이야기를 한 후기 ${nf(p.evalN)}건 중 문제를 말한 후기가 ${nf(p.probN)}건, <b class="num">${(r*100).toFixed(1)}%</b>예요.`} 그래서 후기지수는 <b class="num">${idxR(r)}</b>이고, ${idxR(r)>=85?'85 이상':idxR(r)>=75?'75 이상 85 미만':idxR(r)>=65?'65 이상 75 미만':'65 미만'}이라 ${Q(L)}${J(L,'이에요','예요')}.`)}</div>
  <div class="t-cap" style="margin-top:4px">코팅처럼 오래 써야 아는 이야기는 한 달 써 본 후기만 봤어요.</div>
  </details>
  <button class="more" data-a="sheet:method">기준표 전체 보기 ${ic('chev',14,'var(--brand)',2.2)}</button>
@@ -1836,7 +1836,8 @@ const methodSheet=()=>`<div class="pad"><div class="t-h">후기지수는 이렇�
    '브랜드 크기는 상관없어요. 리뷰 수만 봐요.',
    '<span class="nw">리뷰 200건 이상</span> · <span class="nw">모은 후기 50건 이상이면</span> 후기지수를 보여 드려요.','<span class="nw">리뷰 100건 이상</span> · <span class="nw">모은 후기 30건 이상이면</span> <span class="nw">‘간단 분석’을</span> 보여 드려요.','이보다 하나라도 모자라면 ‘표본 부족’이에요.'])}
  ${hwkSec(2,'어떤 후기를 읽나요',hwkLead('별점은 보지 않고, 제품 이야기가 담긴 글만 읽어요.'),
-  ['최근 2년 안의 리뷰를 최신순으로 2,000건까지 읽어요. 그만큼이면 자주 나오는 이야기는 충분히 보이고, 지금 파는 제품의 모습에 가까워요.',
+  ['최근 2년 안의 리뷰를 최신순으로 2,000건까지 읽어요. 지금 파는 제품의 리뷰를 분석해요.',
+   '리뷰가 수만 건인 제품도 2,000건이면 자주 나오는 이야기를 찾을 수 있어요.',
    '내용 없는 글, 다른 옵션 이야기, 복사해 올린 글은 빼요.',
    '<span style="white-space:nowrap">배송·가격·응대</span> 이야기는 후기지수에 넣지 않아요.',
    '별점 5점에도 ‘한 달 만에 코팅이 벗겨졌어요’ 같은 글이 흔해요.'])}
@@ -1954,8 +1955,8 @@ const pcHow=p=>{const L=LAB(p),r=rateOf(p),max=Math.max(...p.exclWhy.map(x=>x[1]
    <div class="ln t-body"><span style="color:var(--sub)">제외한 후기</span><span class="num">-${nf(p.excl)}건</span></div>
    <div class="ln" style="border-top:1px solid var(--line);margin-top:6px;padding-top:10px"><span class="t-body" style="font-weight:700">모은 후기</span><span class="num" style="font-size:22px;font-weight:700;color:var(--brand)">${nf(p.n)}건</span></div></div>${readNote(p)}
   <div style="margin-top:20px;font-size:16px;font-weight:700">${L==='표본 부족'?'아직 후기지수를 매기지 않았어요':`이렇게 ${LB(L)}${J(L,'이','가')} 됐어요`}</div>
-  <div class="t-body" style="margin-top:6px;color:var(--ink2)">${L==='표본 부족'?'제품 이야기가 50건이 안 돼서 아직 매기지 않았어요. 몇 건만 더 들어와도 숫자가 크게 달라져서요.'
-   :bySent(`${p.ph?`제품 이야기를 한 후기 ${nf(p.evalN)}건 중 문제만 말한 후기가 ${nf(p.probN-p.ph)}건, 좋은 점과 함께 아쉬움을 말한 후기가 ${nf(p.ph)}건이에요. 함께 말한 후기를 반만 세면 <b class="num">${(r*100).toFixed(1)}%</b>예요.`:`제품 이야기를 한 후기 ${nf(p.evalN)}건 중 문제를 말한 후기가 ${nf(p.probN)}건, <b class="num">${(r*100).toFixed(1)}%</b>예요.`} 그래서 후기지수는 <b class="num">${idxR(r)}</b>이고, ${idxR(r)>=85?'85 이상':idxR(r)>=75?'75 이상 85 미만':idxR(r)>=65?'65 이상 75 미만':'65 미만'}이라 ${Q(L)}${J(L,'이에요','예요')}.`)}</div>
+  <div class="t-body" style="margin-top:6px;color:var(--ink2)">${L==='표본 부족'?'제품 이야기가 50건이 안 돼서 아직 매기지 않았어요. 후기가 적으면 몇 건만 더 들어와도 숫자가 크게 달라져요.'
+   :bySent(`${p.ph?`제품 이야기를 한 후기 ${nf(p.evalN)}건 중 문제만 말한 후기가 ${nf(p.probN-p.ph)}건, 좋은 점과 함께 아쉬움을 말한 후기가 ${nf(p.ph)}건이에요. 함께 말한 후기를 반만 문제로 보면 <b class="num">${(r*100).toFixed(1)}%</b>예요.`:`제품 이야기를 한 후기 ${nf(p.evalN)}건 중 문제를 말한 후기가 ${nf(p.probN)}건, <b class="num">${(r*100).toFixed(1)}%</b>예요.`} 그래서 후기지수는 <b class="num">${idxR(r)}</b>이고, ${idxR(r)>=85?'85 이상':idxR(r)>=75?'75 이상 85 미만':idxR(r)>=65?'65 이상 75 미만':'65 미만'}이라 ${Q(L)}${J(L,'이에요','예요')}.`)}</div>
   <div class="t-cap" style="margin-top:4px">코팅처럼 오래 써야 아는 이야기는 한 달 써 본 후기만 봤어요.</div>
   <button class="more" data-a="sheet:method">기준표 전체 보기 ${ic('chev',14,'var(--brand)',2.2)}</button></div>
  <div><div style="font-size:16px;font-weight:700">제외한 이유</div>
@@ -2243,7 +2244,7 @@ function cmpRows(items,sub){const rows=[];
  return rows}
 // 요약 — 차이가 가장 큰 후기 카테고리 하나 (같은 데이터면 늘 같은 문장)
 function cmpSummary(items,sub){const rows=cmpRows(items,sub).filter(r=>r.k&&!r.small).sort((a,b)=>b.spread-a.spread);
- if(!rows.length)return {h:'아직 후기가 적어, 어디가 다른지 말하기 일러요',d:'후기가 30건 넘게 모인 카테고리가 두 제품 이상 있어야 비교할 수 있어요.'};
+ if(!rows.length)return {h:'후기가 적어 아직 비교할 수 없어요',d:'후기가 30건 넘게 모인 카테고리가 두 제품 이상 있어야 비교할 수 있어요.'};
  const r=rows[0],c=tplOf(sub).find(c=>c.k===r.k),two=items.length===2;
  const vs=items.map(x=>okK(x,c.k)?`${x.brand} ${scr(x.cs[c.k][1],x.cs[c.k][0])}점`:null).filter(Boolean).join(' · ');
  return {h:`${two?'두 제품이 가장 다른 곳은':'가장 차이가 큰 곳은'} ${qtag(c.name)}${J(c.name,'이에요','예요')}`,d:vs}}
@@ -2629,7 +2630,7 @@ const aboutBody=()=>{const fp=allIn('프라이팬').filter(x=>x.real&&!isThin(x)
  const use=[['종류부터 골라 보세요','같은 종류를 리뷰 많은 순으로 모아 봐요. 후기지수 높은 순으로도 볼 수 있어요.'],
   ['걱정되는 이야기만 모아 보세요','코팅이 오래가는지, 손잡이가 뜨거워지는지처럼 내게 중요한 이야기만 골라 볼 수 있어요.'],
   ['두세 개를 비교해 보세요','같은 기준으로 견주면 어디가 다른지 바로 보여요.'],
-  ['마지막 결정은 직접 하세요','숫자는 출발점이에요. 쓰는 사람과 쓰는 방법에 따라 잘 맞는 제품이 달라요.']];
+  ['마지막 결정은 직접 하세요','후기지수는 고를 때 참고하는 숫자예요. 쓰는 사람과 쓰는 방법에 따라 잘 맞는 제품이 달라요.']];
  const promise=[['리뷰를 직접 받지 않아요','공식 네이버스토어에 쌓인, 산 사람의 리뷰만 읽어요.'],
   ['브랜드를 평가하지 않아요','같은 브랜드라도 제품마다 따로 매겨요.'],
   ['돈을 받고 숫자나 순서를 바꾸지 않아요','공식 네이버스토어로 가는 링크에도 제휴 수수료를 붙이지 않아요.'],
@@ -2657,7 +2658,7 @@ const aboutBody=()=>{const fp=allIn('프라이팬').filter(x=>x.real&&!isThin(x)
    <div class="abt-cr"><span class="abt-cl">네이버 별점</span>${bar(rmin,rmax,5)}<b class="num">${rmin}~${rmax}</b></div>
    <div class="abt-cr"><span class="abt-cl">후기지수</span>${bar(imin,imax,100)}<b class="num">${imin}~${imax}</b></div>
    <div class="t-cap" style="margin-top:8px">막대 끝은 별점 5점, 후기지수 100이에요. 실제 후기로 계산했어요.</div></div>
-  <p class="t-body abt-p"><b>후기지수는 이 수고를 대신하려고 만들었어요.</b><br>공식 네이버스토어 제품을 종류별로 한곳에 모아요. 실제 구매자가 쓴 리뷰만 읽고, 문제를 말하지 않은 후기가 얼마나 되는지 숫자 하나로 알려 드려요.</p></section>
+  <p class="t-body abt-p"><b>후기지수가 이 일을 대신해요.</b><br>공식 네이버스토어 제품을 종류별로 한곳에 모아요. 실제 구매자가 쓴 리뷰만 읽고, 문제를 말하지 않은 후기가 얼마나 되는지 숫자 하나로 알려 드려요.</p></section>
 
  <section class="abt-sec"><h2 class="abt-h2">수천 개의 리뷰를 몇 줄로</h2>
   <p class="t-body abt-p">말은 달라도 뜻이 같은 후기를 한 줄로 묶고, 몇 건인지 보여 드려요.</p>
@@ -3002,7 +3003,7 @@ const storyData=(p,c)=>{const all={m:c.m,g:c.g,b:c.b},mon=c.time?{m:c.m,g:c.g,b:
 // 한 달 뒤 달라지는지 — 전체와 한 달 써 본 후기의 좋다 비율 차이
 const monthShift=(p,c)=>{if(c.time)return {txt:'오래 써야 아는 이야기라, 한 달 써 본 후기만 봤어요.',kind:'time'};
  const d=storyData(p,c);if(!d.mon.m)return {txt:'한 달 써 본 분의 이야기는 아직 없어요.',kind:'few'};
- if(d.mon.m<10)return {txt:`한 달 써 본 분의 이야기가 아직 ${d.mon.m}건뿐이라 비교하기 일러요.`,kind:'few'};
+ if(d.mon.m<10)return {txt:`한 달 써 본 분의 이야기가 아직 ${d.mon.m}건이에요. 10건이 모이면 비교해요.`,kind:'few'};
  // 차이는 화면에 보이는 반올림 숫자로 계산 — ‘40% → 35%’인데 ‘비슷해요’가 나오지 않게
  const a=d.all.g/d.all.m,b=d.mon.g/d.mon.m,diff=scr(d.mon.g,d.mon.m)-scr(d.all.g,d.all.m),note=d.mon.m<30?`한 달 써 본 후기는 아직 ${d.mon.m}건이라 참고로만 봐 주세요.`:'';
  return {a,b,diff,kind:'cmp',note,txt:Math.abs(diff)<5?'한 달 써 본 뒤에도 점수가 비슷해요.':diff<0?`한 달 써 본 뒤에는 ${-diff}점 낮아져요.`:`한 달 써 본 뒤에는 ${diff}점 높아져요.`}};
@@ -3309,7 +3310,7 @@ const endText=d=>{const t=new Date(d.saleEnd),h=t.getHours();return `${t.getMont
 const activeDealFor=pid=>S.moaOn?DEALS.find(d=>d.pid===pid&&(['gathering','proposing'].includes(d.state)||canBuy(d))):null;
 // 상태 문구 — ① 지금 무슨 일이 · ② 내가 하면 어떻게
 function dStatus(d){const p=dDealPrice(d),c=dCount(d),j=myJoin(d);
- if(dPaused(d))return {one:'새 모집을 잠시 멈췄어요',two:'진짜 후기의 결과가 바뀌어서예요. 다시 ‘만족’이 되면 알려드려요.'};
+ if(dPaused(d))return {one:'새 모집을 잠시 멈췄어요',two:'후기지수가 ‘만족’ 아래로 내려갔어요. 다시 ‘만족’이 되면 알려드려요.'};
  if(d.state==='gathering')return {one:'사람을 모으는 중이에요',two:(d.byReq?`‘의견 갈림’ 제품이지만 ${nf(d.byReq)}명이 요청해서 열었어요. `:'')+(j?`참여 중이에요. ${dWhen(d)} 후기지수가 브랜드와 가격을 협상해요. 성사되지 않을 수도 있어요. 좋은 가격으로 열리면 먼저 알려드려요.`:`${dWhen(d)} 후기지수가 브랜드와 가격을 협상해요. 성사되지 않을 수도 있어요. 참여해도 꼭 사야 하는 건 아니에요.`)};
  if(d.state==='proposing')return {one:`${nf(c)}명이 모여 브랜드와 가격을 협상하고 있어요`,two:j?'좋은 가격으로 열리면 먼저 알려드려요.':'열리면 누구나 살 수 있어요. 열림 알림은 참여하신 분께 먼저 가요.'};
  if(d.state==='open')return canBuy(d)?{one:`${won(p)}에 열렸어요 (${offOf(d,p)}% 할인)`,two:`${dProof(d).join('. ')}. ${endText(d)}까지 누구나 살 수 있어요. 수량이 다 팔리면 일찍 끝날 수 있어요.`}
@@ -3502,7 +3503,7 @@ const dealBottom=d=>{const j=myJoin(d);
 function dStatusBox(d){const c=dCount(d),j=myJoin(d),p=dDealPrice(d),N=needOf(d),r=dReached(d);
  const row=(k,v,cls)=>`<div class="srw"><span class="sk">${k}</span><span class="sv ${cls||''}">${v}</span></div>`;
  let title,tag='',rows=[],note='',tone='';
- if(dPaused(d)){title='새 모집을 잠시 멈췄어요';tone='mute';note=`진짜 후기의 결과가 바뀌어서예요. 다시 ${LB('만족')}이 되면 알려드려요.`}
+ if(dPaused(d)){title='새 모집을 잠시 멈췄어요';tone='mute';note=`후기지수가 ‘만족’ 아래로 내려갔어요. 다시 ${LB('만족')}이 되면 알려드려요.`}
  else if(d.state==='gathering'){title='사람을 모으는 중이에요';tag=j?'참여 중':'';
   rows=[row('모집 마감',dU(d)?`${d.until}까지`:`${nf(N)}명이 모이면 14일 뒤`),row('지금 인원',c?`<span><b class="num">${nf(c)}명</b>${r?` · ${nf(N)}명 넘음`:''}</span>`:'<span>아직 없어요. 첫 참여자가 되어 보세요</span>'),
    ...(j?[row('함께 모으기',`<button class="tbtn" data-a="say:링크를 복사했어요. 함께 살 분께 보내 보세요">${r?'많이 모일수록 더 싸게 · 링크 보내기':`${nf(N-c)}명만 더 모이면 제안 · 링크 보내기`}</button>`)]:[]),
