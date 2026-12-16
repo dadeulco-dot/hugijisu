@@ -1430,9 +1430,9 @@ function realIdx(real){MIDX=null;MALL=null;MBY=null;ITXT=new Map();BNS=null;BDN=
  if(real){const t={};MINIS.forEach(m=>t[m.sub]=(t[m.sub]||0)+m.nv.c);REALTOP=Object.keys(t).sort((a,b)=>t[b]-t[a])}
  (window.requestIdleCallback||setTimeout)(()=>{mAll().forEach(itemText);allBrands();bN('')})}
 // 12-13: 육아는 real-baby.js(육아만 · 1.6MB)로 처음부터 함께 받음 — 육아가 첫 화면(1차 타깃). 아래는 그 파일이 없을 때만
-let lifeHold=null,LIFEK=null;const lifeK=()=>LIFEK||(LIFEK=new Set(['생활용품',...TAX['생활용품'].flatMap(([m,ss])=>[m,...ss])]));
+let lifeHold=null,lifeFail=0,LIFEK=null;const lifeK=()=>LIFEK||(LIFEK=new Set(['생활용품',...TAX['생활용품'].flatMap(([m,ss])=>[m,...ss])]));
 function realMore(){[['RK2','real-baby.js'],['RK3','real-life.js']].forEach(([k,f])=>{if(window[k])return;const sc=document.createElement('script');sc.src=f;   // 12-15 생활용품 목록(real-life.js · 2.1MB)은 첫 화면 뒤에 받음
- sc.onload=()=>{REAL=null;RFI=null;if(S.real){if(window.RF)P.splice(0,P.length,...rfItems());MINIS.splice(0,MINIS.length,...realRest());realIdx(true);S.keepTop=1;draw();if(k==='RK3'&&lifeHold){const b=document.createElement('button'),w=lifeHold;b.dataset.a=w;b.hidden=true;document.body.appendChild(b);lifeHold=null;b.click();b.remove()}}};document.head.appendChild(sc)})}
+ sc.onload=()=>{REAL=null;RFI=null;if(S.real){if(window.RF)P.splice(0,P.length,...rfItems());MINIS.splice(0,MINIS.length,...realRest());realIdx(true);S.keepTop=1;draw();if(k==='RK3'&&lifeHold){const b=document.createElement('button'),w=lifeHold;b.dataset.a=w;b.hidden=true;document.body.appendChild(b);lifeHold=null;b.click();b.remove()}}};sc.onerror=()=>{if(k==='RK3'){lifeFail=1;draw()}};document.head.appendChild(sc)})}
 const PG=30;   // 목록 한 쪽에 30개 — 아래로 끝없이 늘리지 않고 쪽으로 넘김(돌아가 찾기 쉽게)
 const pgOf=n=>Math.max(1,Math.ceil(n/PG));
 // 목록이 바뀌면(소분류 · 정렬 · 필터 · 갈래) 1쪽부터
@@ -2422,7 +2422,7 @@ const heroStats=st=>{const xs=ALL();return [['브랜드',new Set(xs.map(x=>x.bra
  .map(([t,v,u])=>`<span style="white-space:nowrap">${t} <b style="color:var(--ink)">${nf(v)}${u}</b></span>`).join('<i class="vb" aria-hidden="true"></i>')};
 const heroText=st=>`<h1 class="t-title" style="font-size:26px">별점은 거의 같은데,<br>후기는 달랐어요</h1>
  <div class="t-sub num" style="margin-top:8px">공식 네이버스토어 리뷰를 읽고 숫자 하나로 보여드려요.</div>
- <div class="t-sub num hstat">${heroStats(st)}</div>
+ <div class="t-sub num hstat"${S.real&&!window.RK3&&!lifeFail?' style="visibility:hidden"':''}>${heroStats(st)}</div>
  <button class="more" data-a="sheet:method">후기지수는 어떻게 만드나요 ${ic('chev',14,'var(--brand)',2.2)}</button>`;
 const domSeg=dom=>`<div class="dseg" role="tablist">${DOMS().map(d=>`<button role="tab" aria-selected="${d===dom}" class="${d===dom?'on':''}" data-a="hdom:${d}">${d}</button>`).join('')}</div>`;
 // 중분류 이름의 줄바꿈 자리 — ‘베이스 / 메이크업’ ‘색조 / 메이크업’, ‘·’ 뒤 (앞에서는 안 끊음)
