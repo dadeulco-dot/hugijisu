@@ -352,7 +352,7 @@ body.pcmode{display:block;padding:0;background:var(--surface)}
 .ptable tbody tr{cursor:pointer}.ptable tbody tr:not(.me):hover td{background:var(--surface2)}
 .howgrid{display:grid;grid-template-columns:1fr 1fr;gap:36px;margin-top:14px}
 .pcroot .rowbtn{padding:0;border-bottom:1px solid var(--line)}
-.pcroot .hs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;overflow:visible;padding:14px 0 0}
+.pcroot .hs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;overflow:visible;padding:14px 0 0}.pcroot .hs.most{grid-template-columns:repeat(6,minmax(0,1fr))}.pcroot .hs.most .mini{width:auto}
 .pcroot .mini{flex:none}
 .pcroot .foot{padding:30px 0 0}
 .pcroot .veil{position:fixed;align-items:center;justify-content:center}
@@ -1787,11 +1787,11 @@ const pcPend=p=>pcProto()+pcGnb(p)+`<div class="wrap">
    ${siblings(p).replace('<button class="pad" data-a','<button data-a')}
    ${pendFoot(p)}</main></div></div>`+pcTray(p);
 // 리뷰가 많은 ○○ 제품 — 모든 대분류 홈에(대표 12-16 10:35 · 분석된 대분류는 「모아보니 만족인 제품」 아래)
-const mostXs=dom=>ALL().filter(x=>midOf(x.sub).dom===dom).sort((a,b)=>b.nv.c-a.nv.c).slice(0,8);
-const mostBody=(dom,xs,pad,big)=>`<div class="${pad}" style="margin-top:22px"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div ${big?'class="t-h"':'style="font-size:15px;font-weight:700"'}>리뷰가 많은 ${dom} 제품</div>${scopeN(dom)?`<button data-a="all:${dom}" style="display:flex;align-items:center;gap:2px;font-size:14px;font-weight:700;color:var(--brand);white-space:nowrap">더 보기${ic('chev',15,'var(--brand)',2.2)}</button>`:''}</div><div class="${big?'t-sub':'t-cap'}" style="margin-top:2px">${big?'네이버 리뷰 수가 많은 순이에요.':'네이버 별점과 리뷰 수로 먼저 보여드려요.'}</div></div>
- <div class="hs">${xs.map(x=>miniCard(x,`별점 ${fr(x.nv.r)} · 리뷰 ${nf(x.nv.c)}건`)).join('')}</div>`;
-const mostSec=(dom,pc)=>{const xs=mostXs(dom);return xs.length?`<section class="${pc?'':'hsec'}" style="${pc?'margin-top:44px':''}">${mostBody(dom,xs,pc?'':'pad',true).replace('style="margin-top:22px"','')}</section>`:''};
-const pendHome=(dom,pc)=>{const od=pendOrder(dom),xs=ALL().filter(x=>midOf(x.sub).dom===dom).sort((a,b)=>b.nv.c-a.nv.c).slice(0,8),pad=pc?'':'pad';
+const mostXs=(dom,pc)=>ALL().filter(x=>midOf(x.sub).dom===dom).sort((a,b)=>b.nv.c-a.nv.c).slice(0,pc?12:8);   // PC 는 6칸 두 줄을 꽉 채움(대표 12-16 10:42)
+const mostBody=(dom,xs,pad,big)=>`<div class="${pad}" style="margin-top:22px"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div ${big?'class="t-h"':'style="font-size:15px;font-weight:700"'}>리뷰가 많은 ${dom} 제품</div>${scopeN(dom)?`<button data-a="allr:${dom}" style="display:flex;align-items:center;gap:2px;font-size:14px;font-weight:700;color:var(--brand);white-space:nowrap">더 보기${ic('chev',15,'var(--brand)',2.2)}</button>`:''}</div><div class="${big?'t-sub':'t-cap'}" style="margin-top:2px">${big?'네이버 리뷰 수가 많은 순이에요.':'네이버 별점과 리뷰 수로 먼저 보여드려요.'}</div></div>
+ <div class="hs most">${xs.map(x=>miniCard(x,`별점 ${fr(x.nv.r)} · 리뷰 ${nf(x.nv.c)}건`)).join('')}</div>`;
+const mostSec=(dom,pc)=>{const xs=mostXs(dom,pc);return xs.length?`<section class="${pc?'':'hsec'}" style="${pc?'margin-top:44px':''}">${mostBody(dom,xs,pc?'':'pad',true).replace('style="margin-top:22px"','')}</section>`:''};
+const pendHome=(dom,pc)=>{const od=pendOrder(dom),xs=mostXs(dom,pc),pad=pc?'':'pad';
  return `<section class="${pc?'':'hsec'}" style="${pc?'margin-top:44px':''}"><div class="${pad}">
  <div class="t-h">${dom}${J(dom,'은','는')} ${prepD(dom)?'후기 분석을 준비하고 있어요':'후기를 분석하고 있어요'}</div>
  <div class="t-sub" style="margin-top:2px">${prepD(dom)?'육아 · 주방 후기를 다 모으면 리뷰가 많은 종류부터 분석해요.':'리뷰가 많은 종류부터 차례로 열어요.'}</div>
@@ -2188,11 +2188,12 @@ const allGroups0=sc=>{const g={};filt(scopeItems(sc)).forEach(x=>{const l=labOf(
 const aDom=sc=>TAX[sc]?sc:Object.keys(TAX).find(d=>TAX[d].some(([m])=>m===sc));
 // 위쪽 이동 칩: 대분류면 중분류들, 중분류면 그 소분류들
 const aNav=sc=>TAX[sc]?TAX[sc].filter(([m])=>scopeN(m)).map(([m])=>[m,'all:'+m]):TAX[aDom(sc)].find(([m])=>m===sc)[1].map(s=>[s,hasSub(s)?'list:'+s:'say:'+noSub(s)]);
-const aGrpChips=(gs,pc)=>`<div class="fchips" style="margin-top:${pc?16:14}px">${gs.map(g=>`<button class="chip ${S.agrp===g.l?'on':''}" data-a="agrp:${S.agrp===g.l?'':g.l}" aria-pressed="${S.agrp===g.l}"><span class="dot" style="background:${S.agrp===g.l?'#fff':LDOT(g.l)}"></span>${g.l} <b class="num">${nf(g.xs.length)}</b></button>`).join('')}</div>`;
+const aGrpChips=(gs,pc)=>`<div class="fchips" style="margin-top:${pc?16:14}px"><button class="chip ${S.agrp===AREV?'on':''}" data-a="agrp:${S.agrp===AREV?'':AREV}" aria-pressed="${S.agrp===AREV}">${AREV}</button>${gs.map(g=>`<button class="chip ${S.agrp===g.l?'on':''}" data-a="agrp:${S.agrp===g.l?'':g.l}" aria-pressed="${S.agrp===g.l}"><span class="dot" style="background:${S.agrp===g.l?'#fff':LDOT(g.l)}"></span>${g.l} <b class="num">${nf(g.xs.length)}</b></button>`).join('')}</div>`;
 const aHead=(g,pc)=>`<div class="${pc?'':'pad'} ahead"><div style="display:flex;align-items:baseline;gap:8px"><span class="dot" style="background:${LDOT(g.l)};align-self:center"></span>
  <span style="font-size:${pc?19:17}px;font-weight:700;letter-spacing:-.02em">${g.l}</span><span class="t-sub num">${nf(g.xs.length)}종</span></div><div class="t-cap" style="margin-top:2px">${bySent(g.c)}</div></div>`;
 const aMore=(g,pc)=>g.xs.length>ATOP?`<div class="${pc?'':'pad'}" style="padding-top:12px"><button class="tbtn" data-a="agrp:${g.l}" style="display:flex;width:100%;justify-content:center">${g.l} ${nf(g.xs.length)}종 모두 보기 ${ic('chev',14,'var(--ink2)',2.2)}</button></div>`:'';
-const aCur=gs=>gs.find(g=>g.l===S.agrp);
+const AREV='리뷰 많은 순';   // 전체보기 「리뷰 많은 순」(대표 12-16 10:42) — 등급 칩 맨 앞의 한 갈래: 전체를 네이버 리뷰 수로 줄 세움 · 홈 「더 보기」가 이걸 켠 채 엶
+const aCur=gs=>S.agrp===AREV?{l:AREV,c:'네이버 리뷰 수가 많은 순이에요',xs:gs.flatMap(g=>g.xs).sort((a,b)=>b.nv.c-a.nv.c)}:gs.find(g=>g.l===S.agrp);
 const allTop=()=>`<div class="top"><button class="ib" data-a="${S.agrp?'agrp:':'cats:'+S.ascope}" aria-label="${S.agrp?S.ascope+' 전체보기로':S.ascope+' 카테고리로'}">${ic('back',22,'var(--ink)')}</button>
  <button class="sbox" data-a="search">${ic('search',18,'var(--meta)')}<span>제품·브랜드 검색</span></button>
  <button class="ib" data-a="say:링크를 복사했어요" aria-label="공유">${ic('share',21,'var(--ink)')}</button></div>`;
@@ -2208,7 +2209,7 @@ const allBody=()=>{const sc=S.ascope,dom=aDom(sc),gs=allGroups(sc),n=gs.reduce((
   ${aGrpChips(gs)}${howLink}</div>
  <div class="ltool pad" style="align-items:center"><span class="t-cap num" style="flex:1;min-width:0">${nf(n)}종${filtN()?` · 전체 ${nf(scopeItems(sc).length)}종 중`:''}</span>${soldTog(soldN(scopeItems(sc)))}
   <button class="tbtn" data-a="sheet:filter" style="flex-shrink:0;${filtN()?'color:var(--brand);border-color:var(--brand)':''}">필터${filtN()?` <b class="num">${filtN()}</b>`:''}</button></div>
- ${g?`<div class="t-cap pad" id="c-lstart" style="padding-top:14px;padding-bottom:4px;scroll-margin-top:8px">${g.l==='후기 분석 중'||g.l==='분석 준비 중'||g.l==='표본 부족'?'리뷰 많은 순':g.l==='간단 분석'?'모은 후기 많은 순':'후기지수 높은 순'}</div>
+ ${g?`<div class="t-cap pad" id="c-lstart" style="padding-top:14px;padding-bottom:4px;scroll-margin-top:8px">${g.l===AREV||g.l==='후기 분석 중'||g.l==='분석 준비 중'||g.l==='표본 부족'?'리뷰 많은 순':g.l==='간단 분석'?'모은 후기 많은 순':'후기지수 높은 순'}</div>
   ${pgSlice(g.xs,1).map(x=>lcard(x,'default',1)).join('')}${pager(g.xs.length)}`
  :gs.map(g=>`<section class="asec">${aHead(g)}${g.xs.slice(0,ATOP).map(x=>lcard(x,'default',1)).join('')}${aMore(g)}</section>`).join('')}
  <div class="foot"><div class="t-cap">별점과 리뷰 수는 공식 네이버스토어에서 가져오며, <span style="white-space:nowrap">매주 갱신합니다.</span></div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div>
@@ -2234,7 +2235,7 @@ const pcAll=()=>{const sc=S.ascope,dom=aDom(sc),gs=allGroups(sc),n=gs.reduce((a,
   ${g?`<h1 class="t-title">${sc} ${g.l} <span class="num">${nf(g.xs.length)}</span>종</h1><div class="t-sub" style="margin-top:6px">${bySent(g.c)}</div>`
   :`<h1 class="t-title">${sc} 전체 <span class="num">${nf(n)}</span>종, ${prepD(sc)?'리뷰 수로 나눠 봤어요':'후기지수로 나눠 봤어요'}</h1><div class="t-sub" style="margin-top:6px">${prepD(sc)?`리뷰가 많은 순으로 ${ATOP}종씩 보여드려요.`:`후기지수가 높은 순으로 ${ATOP}종씩 보여드려요.`}</div>`}
   ${aGrpChips(gs,1)}<div style="display:flex;align-items:center;justify-content:space-between;gap:16px">${howLink}<span class="t-sub num">${nf(n)}종${filtN()?` · 전체 ${nf(scopeItems(sc).length)}종 중`:''}${soldNote(soldN(scopeItems(sc)))}</span></div>
-  ${g?`<div class="sortrow" id="c-lstart" style="scroll-margin-top:90px"><span class="t-sub">${g.l==='후기 분석 중'||g.l==='분석 준비 중'||g.l==='표본 부족'?'리뷰 많은 순':g.l==='간단 분석'?'모은 후기 많은 순':'후기지수 높은 순'}</span></div>
+  ${g?`<div class="sortrow" id="c-lstart" style="scroll-margin-top:90px"><span class="t-sub">${g.l===AREV||g.l==='후기 분석 중'||g.l==='분석 준비 중'||g.l==='표본 부족'?'리뷰 많은 순':g.l==='간단 분석'?'모은 후기 많은 순':'후기지수 높은 순'}</span></div>
    ${aTable(pgSlice(g.xs),10)}${pager(g.xs.length,true)}`
   :gs.map(g=>`<section class="asec pc">${aHead(g,1)}${aTable(g.xs.slice(0,ATOP),12)}${aMore(g,1)}</section>`).join('')}
   <div class="foot"><div class="t-cap">별점과 리뷰 수는 공식 네이버스토어에서 가져오며, <span style="white-space:nowrap">매주 갱신합니다.</span></div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div>
@@ -3965,6 +3966,7 @@ document.addEventListener('click',e=>{
    else say(`프로토타입에서는 상세가 샘플 ${P.length}개에만 있어요`);break}
   case'list':goList(v);break;
   case'all':goAll(v);break;
+  case'allr':goAll(v);S.agrp=AREV;draw();break;
   case'agrp':S.agrp=v||null;S.crowXs={};S.resetTop=1;draw();break;
   case'pg':{const n=Number(v);if(n>=1){S.pg=n;S.goAfter='lstart';S.keepTop=1;draw()}break}
   case'pgm':{const n=Number(v);if(n>=1){S.pg=n;S.keepTop=1;draw()}break}   // 모바일 더 보기 — 보던 자리 그대로
