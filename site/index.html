@@ -953,10 +953,8 @@ div.lrow{grid-template-columns:116px minmax(0,1fr) auto}
 .dpn{font-size:24px;font-weight:800;letter-spacing:-.02em}
 .dpw .dday{align-self:center}
 /* 이렇게 진행돼요 — 하단 항목 줄 */
-.mrules{margin-top:14px;background:var(--surface2);border-radius:14px;padding:6px 14px}
-.mrules .srw{grid-template-columns:80px minmax(0,1fr)}
-.mrules .srw+.srw{border-top:1px dashed var(--line)}
-.mrules .sv{font-size:14px}
+.mrules{display:grid;gap:16px;margin-top:16px;padding:18px;border:1px solid var(--line);border-radius:16px}
+.pcroot .mrules{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.pcroot .mrules .mjg{grid-template-columns:1fr;gap:10px;align-content:start}.mrules .mjg p{text-wrap:balance}
 /* 찜 탭 — 찜 | 모여구매 전환 · 내 참여 줄 */
 .fseg{display:flex;margin-top:14px}
 .fseg button{flex:1;position:relative}
@@ -3399,7 +3397,7 @@ function dStatus(d){const p=dDealPrice(d),c=dCount(d),j=myJoin(d);
  return {one:'이번엔 성사되지 않았어요',two:`${d.why}. 사람이 다시 모이면 다시 제안해요.`}}
 const dSt=d=>['done','failed'].includes(d.state)||(d.state==='open'&&!canBuy(d))?'past':d.state==='proposing'?'talking':d.state;
 const MSTATES=[['gathering','사람을 모으는 중'],['talking','브랜드와 협상 중'],['open','지금 살 수 있어요'],['past','지난 모여구매']];
-const MSORTS=[['hot','참여 많은 순'],['near','제안에 가까운 순'],['end','곧 끝나는 순'],['off','할인율 높은 순 (열린 것)'],['price','소비자가 낮은 순'],['priceD','소비자가 높은 순'],['new','새로 열린 순']];
+const MSORTS=[['hot','참여 많은 순'],['idx','후기지수 높은 순'],['rv','리뷰 많은 순'],['near','제안에 가까운 순'],['end','곧 끝나는 순'],['off','할인율 높은 순 (열린 것)'],['price','소비자가 낮은 순'],['priceD','소비자가 높은 순'],['new','새로 열린 순']];
 const dSoon=d=>d.state==='gathering'&&!dReached(d)&&dLeft(d)<=needOf(d)*.2;   // 제안 인원까지 20% 안쪽
 const nearKey=d=>d.state!=='gathering'?1e9:dReached(d)?0:dLeft(d)/needOf(d);
 const mfOk=d=>{const f=S.mf,x=dItem(d);if(pend(x))return false;return f.states.includes(dSt(d))&&(f.pmin==null||x.price>=f.pmin)&&(f.pmax==null||x.price<=f.pmax)&&(!f.off||dOff(d)>=f.off)
@@ -3407,7 +3405,9 @@ const mfOk=d=>{const f=S.mf,x=dItem(d);if(pend(x))return false;return f.states.i
 const endKey=d=>canBuy(d)?leftMs(d):1e15;
 // 참여 많은 순 — 같으면 최근 7일 → 리뷰 많은 제품 먼저(대표 12-19 16:54 A: 참여를 몇 제품에 모음. 런칭 때 모두 0명이어도 인기 제품이 앞)
 const hotKey=(a,b)=>(dCount(b)-dCount(a))||(dWeek(b)-dWeek(a))||(dItem(b).nv.c-dItem(a).nv.c);
-const msortF={end:(a,b)=>endKey(a)-endKey(b),hot:hotKey,near:(a,b)=>nearKey(a)-nearKey(b),off:(a,b)=>dOff(b)-dOff(a),price:(a,b)=>dPrice(a)-dPrice(b),priceD:(a,b)=>dPrice(b)-dPrice(a),new:(a,b)=>a.at-b.at};
+// 후기지수 높은 순 — 동점은 모은 후기 많은 순(12-12 목록 규칙과 같음)
+const dIdx=d=>{const x=dItem(d);return x.n?idxR(rateX(x)):-1};
+const msortF={idx:(a,b)=>(dIdx(b)-dIdx(a))||((dItem(b).n||0)-(dItem(a).n||0)),rv:(a,b)=>(dItem(b).nv.c-dItem(a).nv.c)||hotKey(a,b),end:(a,b)=>endKey(a)-endKey(b),hot:hotKey,near:(a,b)=>nearKey(a)-nearKey(b),off:(a,b)=>dOff(b)-dOff(a),price:(a,b)=>dPrice(a)-dPrice(b),priceD:(a,b)=>dPrice(b)-dPrice(a),new:(a,b)=>a.at-b.at};
 
 /* ── 그대로 쓰는 부분 (카테고리 메뉴 · 리뷰 요약 · 화면 틀) ── */
 const FEE='<span style="display:block;text-wrap:balance">후기지수는 모여구매 판매에 대해 브랜드로부터 수수료를 받습니다.</span><span style="display:block;text-wrap:balance">후기지수는 통신판매중개자로서 거래 당사자가 아니며, <span style="white-space:nowrap">결제 · 배송 · 환불 등의</span> 책임은 해당 브랜드에 있습니다.</span>';   // 12-15 대표: 고지 문구는 공식 문서 말투(합니다체)   // 12-14 18:33 통신판매중개자 고지
@@ -3449,7 +3449,7 @@ const reviewMini=x=>{const L=labOf(x),pros=x.full?topPts(byId(x.id),'+').slice(0
   <span class="t-sub num">네이버 ★${fr(x.nv.r)}<i class="vb" aria-hidden="true"></i>리뷰 ${nf(x.nv.c)}건</span></div>
   <div style="margin-top:6px">${[...pros.map(p2=>['+',...p2]),...cons.map(p2=>['-',...p2])].map(([sg,t,n])=>`<div class="pt">${mk(sg)}<div class="tx" style="font-size:14px;line-height:1.45">${t}</div>${n?`<div class="ct num">${n}건</div>`:''}</div>`).join('')}</div>
   <div class="t-cap num" style="margin-top:6px">진짜 후기 ${nf(x.n)}건 기준</div>
-  <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="tbtn" data-a="open:${x.id}">진짜 후기 전체 보기</button><button class="tbtn" data-a="say:새 창에서 공식 네이버스토어가 열려요">${ic('ext',16,'var(--ink2)')}공식 네이버스토어</button></div></div>`};
+  <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="tbtn" data-a="open:${x.id}">진짜 후기 전체 보기</button>${storeBtn(x,'tbtn','',`${ic('ext',16,'var(--ink2)')}공식 네이버스토어에서 보기`)}</div></div>`};
 // A 「지금 많이 모이는 제품」 — 전체 · 조건 없음일 때만 목록 위에. 참여가 아직 없으면 「먼저 모여 볼 제품」(리뷰 많은 「만족」)이라고 그대로 밝힘
 const moaHot=pc=>{if(S.moaSeg==='mine'||S.mcat.dom||mfN())return '';const xs=DEALS.filter(d=>d.state==='gathering'&&!dPaused(d)&&!pend(dItem(d))).sort(hotKey).slice(0,pc?6:5);if(xs.length<3)return '';const any=dCount(xs[0])>0;
  return `<section class="mhot ${pc?'pc':''}"><div class="mhoth"><div class="t-h">${any?'지금 많이 모이는 제품':'먼저 모여 볼 제품'}</div><div class="t-cap">${any?'참여 많은 순':`리뷰 많은 ${LB('만족')} 제품`}</div></div>
@@ -3627,8 +3627,8 @@ const dealParts=(d,pc)=>{const x=dItem(d),L=labOf(x),gath=d.state==='gathering'&
  const chart=priceChart(x,{cls:'dsec',win90:true,mark:['open','done'].includes(d.state)?{p:dDealPrice(d),label:`모여구매 ${won(dDealPrice(d))}`}:null});
  const rev=`<section class="dsec"><div class="t-h">이 제품, 살 만할까요?</div>${MOA_AUTO(L)?`<div class="mdwhy">진짜 후기에서 ${LB('만족')}인 제품은 바로 모여구매에 올려요.</div>`:''}<div style="margin-top:10px">${reviewMini(x)}</div></section>`;
  const how=`<section class="dsec"><div class="t-h">이렇게 진행돼요</div>${mSteps(d)}
-  <div class="mrules">${[['가격 공개','열린 가격과 할인 폭을 그대로 밝혀요'],['구매','열리면 누구나 살 수 있어요'],['결제','브랜드 페이지에서 해요'],['수수료','후기지수는 브랜드에서 수수료를 받아요']]
-   .map(([k,v])=>`<div class="srw"><span class="sk">${k}</span><span class="sv">${v}</span></div>`).join('')}</div></section>`;
+  <div class="mrules">${[['tag','가격은 그대로 공개','열린 가격과 할인\u00a0폭을 숨기지 않아요'],['moa','열리면 누구나 구매','참여하지 않았어도 살 수 있어요'],['shield','결제 · 배송은 브랜드가','후기지수는 결제\u00a0정보를 받지 않아요']]
+   .map(([i,t,v])=>`<div class="mjg"><span class="mji">${ic(i,18,'var(--brand)',2)}</span><div><b>${t}</b><p>${v}</p></div></div>`).join('')}</div></section>`;
  const mid=midOf(x.sub).mid,rel=DEALS.filter(o=>o.id!==d.id&&midOf(dItem(o).sub).mid===mid&&(['gathering','proposing'].includes(o.state)||canBuy(o))).sort(msortF.hot).slice(0,4);
  const related=rel.length?`<section class="dsec"><div class="t-h">${mid}의 다른 모여구매</div><div class="mgrid2 ${pc?'four':''}" style="margin-top:6px">${rel.map(mcard).join('')}</div></section>`:'';
  if(d.state==='failed')return {img,title,status:status+related,proof,chart,rev,how,related:'',x};   // 대표 12-19: 성사 안 됨이면 같은 종류의 다른 모여구매를 바로 보여 줌
