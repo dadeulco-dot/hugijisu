@@ -1060,7 +1060,6 @@ button.opstile:hover{border-color:var(--ink2)}
 </head>
 <body>
 <div class="phone" id="app"></div>
-<link rel="preload" href="real-life.js" as="script">   <!-- 12-15 대표: PC 에서 생활 탭이 늦게 보임 — 다른 파일과 함께 미리 받음 -->
 <script src="real-baby.js"></script>
 <script src="real-rf-baby.js"></script>   <!-- 12-19 ㉢: 첫 화면(육아)에 쓰는 것만 처음에 받음 — 주방 · 생활은 realMore 가 첫 화면 뒤에 받음 -->
 <script>
@@ -1436,8 +1435,10 @@ let lifeHold=null,lifeFail=0,DOMK={};const domK=d=>DOMK[d]||(DOMK[d]=new Set([d,
 // 아직 목록이 안 온 대분류(주방 real-kitchen.js · 생활 real-life.js)의 이름 · 중분류 · 소분류면 그 대분류 이름
 const notYet=v=>lifeFail?null:[[['RK','RFP_kitchen'],'주방용품'],[['RK3','RFP_life'],'생활용품']].map(([g,d])=>[g,d]).find(([g,d])=>g.some(x=>!window[x])&&v.split(',').some(k=>domK(d).has(k)));
 const allIn5=()=>['RK','RK2','RK3','RFP_kitchen','RFP_life'].every(k=>window[k]);   // 숫자 줄(읽은 후기 · 제품 수)은 다 받은 뒤에만 — 받는 동안 숫자가 바뀌어 보이지 않게
-function realMore(){[['RK','real-kitchen.js'],['RFP_kitchen','real-rf-kitchen.js'],['RK2','real-baby.js'],['RK3','real-life.js'],['RFP_life','real-rf-life.js']].forEach(([k,f])=>{if(window[k])return;const sc=document.createElement('script');sc.src=f;   // 12-15 생활용품 목록(real-life.js · 2.1MB)은 첫 화면 뒤에 받음
- sc.onload=()=>{REAL=null;RFI=null;if(S.real){if(window.RF)P.splice(0,P.length,...rfItems());MINIS.splice(0,MINIS.length,...realRest());realIdx(true);S.keepTop=1;draw();if(lifeHold&&!notYet(lifeHold.split(':').slice(1).join(':'))){const b=document.createElement('button'),w=lifeHold;b.dataset.a=w;b.hidden=true;document.body.appendChild(b);lifeHold=null;b.click();b.remove()}}};sc.onerror=()=>{lifeFail=1;lifeHold=null;draw()}/* 못 받으면 기다리게 하지 않음 */;document.head.appendChild(sc)})}
+// 12-19 대표 「권장안」: 생활 미리 받기(preload)를 빼 약한 회선 첫 화면과 회선을 나눠 쓰지 않게 — 대신 첫 화면 직후 생활부터, 생활이 오면 주방(묶음 g 차례로)
+const MORE=[[['RK2','real-baby.js'],['RK3','real-life.js'],['RFP_life','real-rf-life.js']],[['RK','real-kitchen.js'],['RFP_kitchen','real-rf-kitchen.js']]];
+function realMore(g=0){const fs=(MORE[g]||[]).filter(([k])=>!window[k]);let left=fs.length;const next=()=>{if(--left<=0)realMore(g+1)};if(!fs.length){if(g<MORE.length)realMore(g+1);return}fs.forEach(([k,f])=>{const sc=document.createElement('script');sc.src=f;
+ sc.onload=()=>{REAL=null;RFI=null;if(S.real){if(window.RF)P.splice(0,P.length,...rfItems());MINIS.splice(0,MINIS.length,...realRest());realIdx(true);S.keepTop=1;draw();if(lifeHold&&!notYet(lifeHold.split(':').slice(1).join(':'))){const b=document.createElement('button'),w=lifeHold;b.dataset.a=w;b.hidden=true;document.body.appendChild(b);lifeHold=null;b.click();b.remove()}}};sc.addEventListener('load',next);sc.onerror=()=>{lifeFail=1;lifeHold=null;draw();next()}/* 못 받으면 기다리게 하지 않음 */;document.head.appendChild(sc)})}
 const PG=30;   // 목록 한 쪽에 30개 — 아래로 끝없이 늘리지 않고 쪽으로 넘김(돌아가 찾기 쉽게)
 const pgOf=n=>Math.max(1,Math.ceil(n/PG));
 // 목록이 바뀌면(소분류 · 정렬 · 필터 · 갈래) 1쪽부터
