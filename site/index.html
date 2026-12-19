@@ -759,7 +759,7 @@ div.lrow{grid-template-columns:116px minmax(0,1fr) auto}
 .hsteps{display:grid;gap:6px;margin-top:10px}.hsteps>div{display:flex;align-items:center;gap:10px;font-size:14px}
 .hsteps .sn,.hrow .sn{background:var(--surface2);color:var(--ink2)}
 .hrow{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:.5px solid var(--line2)}
-.affnote{flex-basis:100%;font-size:11.5px;color:var(--meta);margin-top:6px;text-wrap:balance}.rowbtn+.affnote{padding:0 20px 10px;margin-top:8px}.pcroot .rowbtn+.affnote{padding:0 0 10px}
+.affnote .nw{display:inline-block}.affnote{flex-basis:100%;font-size:11.5px;color:var(--meta);margin-top:6px;text-wrap:balance}.rowbtn+.affnote{padding:0 20px 10px;margin-top:8px}.pcroot .rowbtn+.affnote{padding:0 0 10px}
 .jbuy{flex:1;min-width:0}.jaff{font-size:11.5px;color:var(--meta);text-align:center;margin-top:6px;text-wrap:balance}
 .jbar{flex:1;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px}
 .main[aria-disabled="true"]{background:var(--surface2);color:var(--sub);border:1px solid var(--line)}
@@ -3935,7 +3935,7 @@ function goAfterDraw(){if(!S.goAfter)return;const t=document.getElementById('c-'
 function focusQ(){if(!S.focusSearch)return;S.focusSearch=false;const i=document.querySelector('[data-sq]');if(i){i.focus();const n=i.value.length;try{i.setSelectionRange(n,n)}catch(e){}}}
 // 실제 제품은 브랜드스토어 상품 페이지를 새 창으로 엶 (재고 · 품절은 그 페이지에서 확인). 가상 제품은 안내만
 // 쇼핑 커넥트(대표 12-19 21:06): 제휴 링크가 있으면 주소만 바꾸고 버튼 바로 아래 고지 한 줄 — 화면 · 내용은 그대로
-const AFFN='이 링크로 사면 후기지수가 판매 수수료를 받아요 · 점수와는 상관없어요';
+const AFFN='<span class="nw">이 링크로 사면 후기지수가 판매 수수료를 받아요</span> <span class="nw">점수와는 상관없어요</span>';
 const storeBtn=(p,cls,sty,inner)=>{const a=p.url&&(window.AFFL||{})[p.url];return a?`<a class="${cls}" href="${escA(a)}" target="_blank" rel="noopener sponsored" style="text-decoration:none;color:inherit;${sty}">${inner}</a><div class="affnote">${AFFN}</div>`:storeBtn0(p,cls,sty,inner)};
 const storeBtn0=(p,cls,sty,inner)=>p.url?`<a class="${cls}" href="${p.url}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit;${sty}">${inner}</a>`:`<button class="${cls}" data-a="say:새 창에서 공식 네이버스토어가 열려요" style="${sty}">${inner}</button>`;
 // 브라우저 뒤로 가기 — 화면이 바뀌면 주소 기록에 한 칸 쌓고, 같은 화면에서 정렬 · 필터만 바뀌면 지금 칸을 고침
