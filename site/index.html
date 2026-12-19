@@ -831,6 +831,13 @@ div.lrow{grid-template-columns:116px minmax(0,1fr) auto}
 .mtabs button[role=tab]{height:44px;padding:0 10px;font-size:15px;font-weight:600;color:var(--sub);border-bottom:2px solid transparent;white-space:nowrap;flex-shrink:0}
 .mtabs button[role=tab].on{color:var(--ink);border-bottom-color:var(--ink);font-weight:700}
 .mall{margin-left:auto;width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.mhot{margin-top:16px;padding:14px 16px 6px;border:1px solid var(--line);border-radius:16px}.mhot.pc{margin-top:18px;padding:16px 20px 8px}
+.mhoth{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.mrks{list-style:none;margin:6px 0 0;padding:0}.mhot.pc .mrks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:28px}
+.mrk{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:8px 0;text-align:left;border-top:1px solid var(--line2);transition-property:opacity;transition-duration:150ms}.mrks li:first-child .mrk{border-top:0}.mhot.pc .mrks li:nth-child(-n+3) .mrk{border-top:0}.mrk:active{opacity:.6}
+.mrkn{flex:0 0 18px;font-size:16px;font-weight:800;color:var(--brand);text-align:center}
+.mrki{flex:0 0 48px;width:48px;height:48px;border-radius:10px;object-fit:cover;outline:1px solid rgba(0,0,0,.08);outline-offset:-1px}
+.mrkx{display:flex;flex-direction:column;min-width:0;flex:1}.mrkb{font-size:12px;color:var(--sub)}.mrkt{font-size:14px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mrkp{font-size:12px;color:var(--ink2);margin-top:1px}.mrkp b{color:var(--brand)}
 .mgrid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px;margin-top:6px}
 .mgrid4,.mgrid2.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 18px;margin-top:14px}
 .pcroot .dsec .mgrid2{grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 18px}
@@ -1424,8 +1431,8 @@ const rfItems=()=>RFI||(RFI=realItems().filter(m=>RF.p[m.pno]&&!liteRF(m)).map(m
   .sort((a,b)=>b.found-a.found));
 const realRest=()=>window.RF?realItems().filter(m=>!RF.p[m.pno]||liteRF(m)).map(m=>{if(!liteRF(m))return m;const x=RF.p[m.pno];return {...m,st:'lite',n:x.n,evalN:x.evalN,cats:x.cats,safety:x.safety,found:x.found}}):realItems();
 function setMode(real){S.real=real;P.splice(0,P.length,...(real?(window.RF?rfItems():P0.filter(p=>p.real)):P0));MINIS.splice(0,MINIS.length,...(real?realRest():M0));
- S.moaOn=!real;S.launch=real;S.pid=P[0].id;S.pg=1;S.pgSig=null;S.hdom=S.cdom='육아용품';realIdx(real);
- const all=[...DEALS,...DHIDE];DEALS.splice(0,DEALS.length,...all.filter(d=>dItem(d)));DHIDE=all.filter(d=>!dItem(d))}   // 12-15 개발 09:21: 실제 제품 화면에서 가짜 모여구매(제품 없음)를 열면 오류 → 제품이 없는 모여구매는 감춰 두고 샘플로 돌아가면 다시 꺼냄
+ S.moaOn=true;S.launch=real;S.pid=P[0].id;S.pg=1;S.pgSig=null;S.hdom=S.cdom='육아용품';realIdx(real);
+ const all=[...DEALS,...DHIDE];DEALS.splice(0,DEALS.length,...all.filter(d=>dItem(d)));DHIDE=all.filter(d=>!dItem(d));if(real&&typeof autoMoa==='function')autoMoa()}   // 12-19 대표 16:54: 실제 「만족」 제품도 0명부터 모으는 중 · 12-15 개발 09:21: 실제 제품 화면에서 가짜 모여구매(제품 없음)를 열면 오류 → 제품이 없는 모여구매는 감춰 두고 샘플로 돌아가면 다시 꺼냄
 // 제품이 바뀌면 다시 셀 것들
 function realIdx(real){MIDX=null;MALL=null;MBY=null;ITXT=new Map();BNS=null;BDN=null;SCI={};AGC={};SCNT={};REALSUBS=new Set(real?MINIS.map(m=>m.sub):[]);
  if(real){const t={};MINIS.forEach(m=>t[m.sub]=(t[m.sub]||0)+m.nv.c);REALTOP=Object.keys(t).sort((a,b)=>t[b]-t[a])}
@@ -1438,7 +1445,7 @@ const allIn5=()=>['RK','RK2','RK3','RFP_kitchen','RFP_life'].every(k=>window[k])
 // 12-19 대표 「권장안」: 생활 미리 받기(preload)를 빼 약한 회선 첫 화면과 회선을 나눠 쓰지 않게 — 대신 첫 화면 직후 생활부터, 생활이 오면 주방(묶음 g 차례로)
 const MORE=[[['RK2','real-baby.js'],['RK3','real-life.js'],['RFP_life','real-rf-life.js']],[['RK','real-kitchen.js'],['RFP_kitchen','real-rf-kitchen.js']]];
 function realMore(g=0){const fs=(MORE[g]||[]).filter(([k])=>!window[k]);let left=fs.length;const next=()=>{if(--left<=0)realMore(g+1)};if(!fs.length){if(g<MORE.length)realMore(g+1);return}fs.forEach(([k,f])=>{const sc=document.createElement('script');sc.src=f;
- sc.onload=()=>{REAL=null;RFI=null;if(S.real){if(window.RF)P.splice(0,P.length,...rfItems());MINIS.splice(0,MINIS.length,...realRest());realIdx(true);S.keepTop=1;draw();if(lifeHold&&!notYet(lifeHold.split(':').slice(1).join(':'))){const b=document.createElement('button'),w=lifeHold;b.dataset.a=w;b.hidden=true;document.body.appendChild(b);lifeHold=null;b.click();b.remove()}}};sc.addEventListener('load',next);sc.onerror=()=>{lifeFail=1;lifeHold=null;draw();next()}/* 못 받으면 기다리게 하지 않음 */;document.head.appendChild(sc)})}
+ sc.onload=()=>{REAL=null;RFI=null;if(S.real){if(window.RF)P.splice(0,P.length,...rfItems());MINIS.splice(0,MINIS.length,...realRest());realIdx(true);autoMoa();if(window.onRealMore)onRealMore();S.keepTop=1;draw();if(lifeHold&&!notYet(lifeHold.split(':').slice(1).join(':'))){const b=document.createElement('button'),w=lifeHold;b.dataset.a=w;b.hidden=true;document.body.appendChild(b);lifeHold=null;b.click();b.remove()}}};sc.addEventListener('load',next);sc.onerror=()=>{lifeFail=1;lifeHold=null;draw();next()}/* 못 받으면 기다리게 하지 않음 */;document.head.appendChild(sc)})}
 const PG=30;   // 목록 한 쪽에 30개 — 아래로 끝없이 늘리지 않고 쪽으로 넘김(돌아가 찾기 쉽게)
 const pgOf=n=>Math.max(1,Math.ceil(n/PG));
 // 목록이 바뀌면(소분류 · 정렬 · 필터 · 갈래) 1쪽부터
@@ -3398,7 +3405,9 @@ const nearKey=d=>d.state!=='gathering'?1e9:dReached(d)?0:dLeft(d)/needOf(d);
 const mfOk=d=>{const f=S.mf,x=dItem(d);if(pend(x))return false;return f.states.includes(dSt(d))&&(f.pmin==null||x.price>=f.pmin)&&(f.pmax==null||x.price<=f.pmax)&&(!f.off||dOff(d)>=f.off)
  &&(!f.soon||dSoon(d))&&(!f.brands.length||f.brands.includes(x.brand))&&(!f.mine||myJoin(d))};
 const endKey=d=>canBuy(d)?leftMs(d):1e15;
-const msortF={end:(a,b)=>endKey(a)-endKey(b),hot:(a,b)=>dCount(b)-dCount(a),near:(a,b)=>nearKey(a)-nearKey(b),off:(a,b)=>dOff(b)-dOff(a),price:(a,b)=>dPrice(a)-dPrice(b),priceD:(a,b)=>dPrice(b)-dPrice(a),new:(a,b)=>a.at-b.at};
+// 참여 많은 순 — 같으면 최근 7일 → 리뷰 많은 제품 먼저(대표 12-19 16:54 A: 참여를 몇 제품에 모음. 런칭 때 모두 0명이어도 인기 제품이 앞)
+const hotKey=(a,b)=>(dCount(b)-dCount(a))||(dWeek(b)-dWeek(a))||(dItem(b).nv.c-dItem(a).nv.c);
+const msortF={end:(a,b)=>endKey(a)-endKey(b),hot:hotKey,near:(a,b)=>nearKey(a)-nearKey(b),off:(a,b)=>dOff(b)-dOff(a),price:(a,b)=>dPrice(a)-dPrice(b),priceD:(a,b)=>dPrice(b)-dPrice(a),new:(a,b)=>a.at-b.at};
 
 /* ── 그대로 쓰는 부분 (카테고리 메뉴 · 리뷰 요약 · 화면 틀) ── */
 const FEE='<span style="display:block;text-wrap:balance">후기지수는 모여구매 판매에 대해 브랜드로부터 수수료를 받습니다.</span><span style="display:block;text-wrap:balance">후기지수는 통신판매중개자로서 거래 당사자가 아니며, <span style="white-space:nowrap">결제 · 배송 · 환불 등의</span> 책임은 해당 브랜드에 있습니다.</span>';   // 12-15 대표: 고지 문구는 공식 문서 말투(합니다체)   // 12-14 18:33 통신판매중개자 고지
@@ -3441,22 +3450,32 @@ const reviewMini=x=>{const L=labOf(x),pros=x.full?topPts(byId(x.id),'+').slice(0
   <div style="margin-top:6px">${[...pros.map(p2=>['+',...p2]),...cons.map(p2=>['-',...p2])].map(([sg,t,n])=>`<div class="pt">${mk(sg)}<div class="tx" style="font-size:14px;line-height:1.45">${t}</div>${n?`<div class="ct num">${n}건</div>`:''}</div>`).join('')}</div>
   <div class="t-cap num" style="margin-top:6px">진짜 후기 ${nf(x.n)}건 기준</div>
   <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="tbtn" data-a="open:${x.id}">진짜 후기 전체 보기</button><button class="tbtn" data-a="say:새 창에서 공식 네이버스토어가 열려요">${ic('ext',16,'var(--ink2)')}공식 네이버스토어</button></div></div>`};
+// A 「지금 많이 모이는 제품」 — 전체 · 조건 없음일 때만 목록 위에. 참여가 아직 없으면 「먼저 모여 볼 제품」(리뷰 많은 「만족」)이라고 그대로 밝힘
+const moaHot=pc=>{if(S.moaSeg==='mine'||S.mcat.dom||mfN())return '';const xs=DEALS.filter(d=>d.state==='gathering'&&!dPaused(d)&&!pend(dItem(d))).sort(hotKey).slice(0,pc?6:5);if(xs.length<3)return '';const any=dCount(xs[0])>0;
+ return `<section class="mhot ${pc?'pc':''}"><div class="mhoth"><div class="t-h">${any?'지금 많이 모이는 제품':'먼저 모여 볼 제품'}</div><div class="t-cap">${any?'참여 많은 순':`리뷰 많은 ${LB('만족')} 제품`}</div></div>
+ <ol class="mrks">${xs.map((d,i)=>{const x=dItem(d),c=dCount(d),N=needOf(d);return `<li><button class="mrk" data-a="deal:${d.id}"><span class="mrkn num">${i+1}</span>${thumb(x,48,48,'thumb mrki')}
+  <span class="mrkx"><span class="mrkb">${x.brand}</span><span class="mrkt">${x.name}</span><span class="mrkp num">${c?`<b>${nf(c)}명</b> 참여 · ${nf(N)}명이면 제안`:`${nf(N)}명이 모이면 제안해요`}</span></span></button></li>`}).join('')}</ol></section>`};
+// B 브랜드 제휴 문의(대표 12-19 16:54) — 메일 앱으로
+const BRAND_ASK=`<div class="t-cap" style="margin-top:6px">브랜드 담당자이신가요? <a class="plink" href="mailto:help@hugijisu.com?subject=${encodeURIComponent('[후기지수] 모여구매 브랜드 제휴 문의')}">브랜드 제휴 문의</a></div>`;
+// 목록은 60개씩 — 2,270종을 한 번에 그리면 느린 폰에서 3초 넘게 멈춤(12-19 측정). 카테고리 · 정렬 · 필터가 바뀌면 처음부터
+const mShow=xs=>{const sig=JSON.stringify([S.mcat,S.msort,S.mf]);if(S.mSig!==sig){S.mSig=sig;S.mN=60}return xs.slice(0,S.mN)};
+const mMore=xs=>xs.length>S.mN?`<button class="more" data-a="mmore" style="width:100%;margin-top:20px">더 보기 <span class="num" style="color:var(--sub)">${nf(S.mN)} / ${nf(xs.length)}</span></button>`:'';
 const moaTop=()=>S.moaSeg==='mine'?rootTop('내 참여',{back:`<button class="ib" data-a="moaseg:live" aria-label="모여구매로">${ic('back',22,'var(--ink)')}</button>`}):rootTop('모여구매');
 const moaBody=()=>{if(S.moaSeg==='mine')return `<div class="scr" id="scr"><div class="pad" style="padding-top:8px">${moaMine()}</div>
  <div class="foot"><div class="t-cap">${FEE}</div></div></div>`;
  const xs=mList();
  return `<div class="scr" id="scr"><div class="pad" style="padding-top:10px"><div class="mintro"><span>사려는 사람이 모이면, 후기지수가 브랜드와 가격을 협상해요</span>
-  <span style="display:flex;gap:14px"><button class="plink" data-a="sheet:moahow">어떻게 진행되나요</button><button class="plink" data-a="moaseg:mine">내 참여${joinedDeals().length?` ${joinedDeals().length}`:''}</button></span></div>${buyBanner()}</div>
+  <span style="display:flex;gap:14px"><button class="plink" data-a="sheet:moahow">어떻게 진행되나요</button><button class="plink" data-a="moaseg:mine">내 참여${joinedDeals().length?` ${joinedDeals().length}`:''}</button></span></div>${buyBanner()}${moaHot(false)}</div>
  <div class="msticky">${mcatRows()}<div class="ltool pad" style="border-top:0;padding-top:10px">
   <button class="tbtn" data-a="sheet:msort" style="flex:1;min-width:0">${ic('list',17,'var(--ink2)',2)}<span>${MSORTS.find(m=>m[0]===S.msort)[1]}</span></button>
   <button class="tbtn" data-a="sheet:mfilter" style="flex-shrink:0;${mfN()?'color:var(--brand);border-color:var(--brand)':''}">필터${mfN()?` <b class="num">${mfN()}</b>`:''}</button></div></div>
- <div class="pad"><div class="t-cap num" style="display:flex;align-items:center;gap:8px;min-height:32px">${mcatName()} ${xs.length}개${mfN()?` <button class="plink" data-a="mreset">조건 풀기</button>`:''}</div>
-  ${xs.length?`<div class="mgrid2">${xs.map(mcard).join('')}</div>`:mEmpty()}</div>
- <div class="foot"><div class="t-cap">찾는 제품이 없으면 그 제품의 후기 화면 <span style="white-space:nowrap">맨 아래에서</span> 모여구매를 요청할 수 있어요. <button class="plink" data-a="search">제품 찾기</button></div><div class="t-cap" style="margin-top:6px">${FEE}</div><div class="t-cap" style="margin-top:6px">안내: 실제 프라이팬을 뺀 제품과 참여 인원은 가상이에요</div></div></div>`};
+ <div class="pad"><div class="t-cap num" style="display:flex;align-items:center;gap:8px;min-height:32px">${mcatName()} ${nf(xs.length)}종${mfN()?` <button class="plink" data-a="mreset">조건 풀기</button>`:''}</div>
+  ${xs.length?`<div class="mgrid2">${mShow(xs).map(mcard).join('')}</div>${mMore(xs)}`:mEmpty()}</div>
+ <div class="foot"><div class="t-cap">찾는 제품이 없으면 그 제품의 후기 화면 <span style="white-space:nowrap">맨 아래에서</span> 모여구매를 요청할 수 있어요. <button class="plink" data-a="search">제품 찾기</button></div><div class="t-cap" style="margin-top:6px">${FEE}</div>${BRAND_ASK}${S.real?'':'<div class="t-cap" style="margin-top:6px">안내: 실제 프라이팬을 뺀 제품과 참여 인원은 가상이에요</div>'}</div></div>`};
 const dealTop=()=>`<div class="top"><button class="ib" data-a="dealback" aria-label="뒤로">${ic('back',22,'var(--ink)')}</button>
  <div style="flex:1;font-size:17px;font-weight:700;letter-spacing:-.02em">모여구매</div><button class="ib" data-a="say:링크를 복사했어요" aria-label="공유">${ic('share',21,'var(--ink)')}</button></div>`;
 const dealBody=()=>{const d=dealOf(S.did),q=dealParts(d,false);return `<div class="scr" id="scr"><div class="pad" style="padding-top:12px">${q.img}${q.title}${q.status}${q.proof}${q.rev}${q.chart}${q.how}${q.related}</div>
- <div class="foot"><div class="t-cap">안내: 모여구매 제품과 숫자는 모두 가상이에요</div></div></div><div class="bottom">${mDealBar(d)}</div>`};
+ <div class="foot"><div class="t-cap">${FEE}</div>${BRAND_ASK}${S.real?'':'<div class="t-cap" style="margin-top:6px">안내: 모여구매 제품과 숫자는 모두 가상이에요</div>'}</div></div><div class="bottom">${mDealBar(d)}</div>`};
 // 모바일 아래 막대 — 모으는 중이면 참여 인원을 버튼 옆에 (내리며 읽는 동안에도 보이게)
 const mDealBar=d=>{if(d.state!=='gathering'||dPaused(d)||myJoin(d))return dealBottom(d);const c=dCount(d),N=needOf(d),r=dReached(d);
  return `<div class="mjbar"><div class="mjbl"><div>${c?`<b class="num">${nf(c)}명</b> 참여 중`:'<b>첫 참여자</b>를 기다려요'}</div><div class="t-cap num" style="white-space:nowrap">${r?`${dU(d)}까지 더 모아요`:`${nf(N-c)}명 더 모이면 제안해요`}</div></div>${dealBottom(d)}</div>`};
@@ -3469,20 +3488,20 @@ const pcMoa=()=>{const xs=mList();return pcProto()+pcGnb({sub:null,mid:null})+`<
  ${S.moaSeg==='mine'?`<div style="max-width:720px;margin-top:14px">${moaMine()}</div>`:`<div style="margin-top:14px">${buyBanner()}</div>
  <div class="lgrid" style="margin-top:14px"><aside class="lside mside"><div class="sh">카테고리</div><div class="mtree">${mcatTree()}</div>
   <div class="sh" style="margin-top:22px">필터</div>${mfilters()}${mfN()?`<button class="more" data-a="mreset" style="margin-top:10px">조건 풀기</button>`:''}</aside>
-  <main style="min-width:0"><div class="sortrow" style="margin-top:0"><span class="t-sub num">${mcatName()} ${xs.length}개</span>
+  <main style="min-width:0">${moaHot(true)}<div class="sortrow" style="margin-top:${moaHot(true)?18:0}px"><span class="t-sub num">${mcatName()} ${nf(xs.length)}종</span>
    <select class="lsel" data-change="msort" style="margin-left:auto" aria-label="정렬">${MSORTS.map(([k,t])=>`<option value="${k}" ${S.msort===k?'selected':''}>${t}</option>`).join('')}</select></div>
-   ${xs.length?`<div class="mgrid4">${xs.map(mcard).join('')}</div>`:mEmpty()}</main></div>`}
- <div class="foot"><div class="t-cap">찾는 제품이 없으면 그 제품의 후기 화면 <span style="white-space:nowrap">맨 아래에서</span> 모여구매를 요청할 수 있어요. <button class="plink" data-a="search">제품 찾기</button></div><div class="t-cap" style="margin-top:6px">${FEE}</div><div class="t-cap" style="margin-top:6px">안내: 실제 프라이팬을 뺀 제품과 참여 인원은 가상이에요</div></div></div>`};
+   ${xs.length?`<div class="mgrid4">${mShow(xs).map(mcard).join('')}</div>${mMore(xs)}`:mEmpty()}</main></div>`}
+ <div class="foot"><div class="t-cap">찾는 제품이 없으면 그 제품의 후기 화면 <span style="white-space:nowrap">맨 아래에서</span> 모여구매를 요청할 수 있어요. <button class="plink" data-a="search">제품 찾기</button></div><div class="t-cap" style="margin-top:6px">${FEE}</div>${BRAND_ASK}${S.real?'':'<div class="t-cap" style="margin-top:6px">안내: 실제 프라이팬을 뺀 제품과 참여 인원은 가상이에요</div>'}</div></div>`};
 const pcDeal=()=>{const d=dealOf(S.did),q=dealParts(d,true);return pcProto()+pcGnb({sub:null,mid:null})+`<div class="wrap" style="padding-bottom:100px">
  <div class="pcrumb"><button data-a="moa" style="color:var(--meta)">모여구매</button><span aria-hidden="true">›</span><span>${midOf(q.x.sub).mid}</span><span aria-hidden="true">›</span><b>${q.x.brand} ${q.x.name}</b></div>
  <div class="mdp"><div>${q.img}${q.proof}${q.rev}${q.chart}${q.how}</div><aside><div class="mdps">${q.title}${q.status}<div class="mdpcta">${dealBottom(d)}</div></div></aside></div>
- ${q.related}<div class="foot"><div class="t-cap">안내: 모여구매 제품과 숫자는 모두 가상이에요</div></div></div>`};
+ ${q.related}<div class="foot"><div class="t-cap">${FEE}</div>${BRAND_ASK}${S.real?'':'<div class="t-cap" style="margin-top:6px">안내: 모여구매 제품과 숫자는 모두 가상이에요</div>'}</div></div>`};
 /* 홈의 모여구매 소개 — 첫 화면 아래 별도 칸. 리뷰 섹션에 영향 없음 · 탭을 숨기면 함께 사라짐 */
 
 /* 상품 카드 */
 const mBadge=d=>d.state==='open'?(canBuy(d)?'':'<span class="mbg mute">끝났어요</span>')   /* 열린 제품은 D-day 배지가 ‘지금 살 수 있어요’를 대신함 */
  :d.state==='proposing'?'<span class="mbg">제안 중</span>':d.state==='done'?'<span class="mbg mute">지난</span>':d.state==='failed'?'<span class="mbg mute">지난</span>'
- :dPaused(d)?'<span class="mbg mute">잠시 멈춤</span>':dSoon(d)?'<span class="mbg on">곧 제안</span>':d.at<=2?'<span class="mbg">새로 열림</span>':'';
+ :dPaused(d)?'<span class="mbg mute">잠시 멈춤</span>':dSoon(d)?'<span class="mbg on">곧 제안</span>':d.at<=2&&!(d.auto&&dItem(d).real)?'<span class="mbg">새로 열림</span>':'';
 // 카드 가격 한 줄 — 이름표 · 할인율 · 가격 (소비자가 줄과 열을 맞춤)
 const mpRow=(lab,off,p)=>`<span class="mpk">${lab}</span><span class="mpw"><span class="moff num">${off}%</span><span class="mpv num">${won(p)}</span></span>`;
 const mcard=d=>{const x=dItem(d),L=labOf(x);let price,prog='';
@@ -3545,7 +3564,7 @@ const priceHowUI=d=>{const c=dCount(d),N=needOf(d);   // 모으는 중은 참여
  return rule};
 /* 참여 카드 — 모으는 중일 때 이름 바로 아래. ① 몇 명 · 몇 명 남았나 ② 무엇을 해 주나(협상 목표 · 모일수록 낮게) ③ 부담 없음 */
 // 최근 7일 참여 — 가상 샘플만 해시로 꾸밈(실제 서비스는 참여 시각에서 셈) · 실제 제품은 꾸며 내지 않음
-const dWeek=d=>{const x=dItem(d),c=dCount(d);return x.real||c<10?0:Math.min(c,3+hashS('wk'+d.id)%Math.max(2,Math.round(c*.25)))};
+const dWeek=d=>{const x=dItem(d),c=dCount(d);if(x.real)return c<10?0:Math.min(c,d.week||0);return c<10?0:Math.min(c,3+hashS('wk'+d.id)%Math.max(2,Math.round(c*.25)))};
 const joinCard=d=>{const c=dCount(d),N=needOf(d),r=dReached(d),j=myJoin(d),wk=dWeek(d);
  return `<div class="mjoin"><div class="mneed">
   <div class="mneedh"><span class="mjn"><b class="num">${nf(c)}명</b>참여${j?'<span class="mjtag">참여 중</span>':''}</span><span class="t-sub num">${r?`${nf(N)}명을 넘었어요`:`${nf(N)}명이 모이면 제안해요`}</span></div>
@@ -3612,6 +3631,7 @@ const dealParts=(d,pc)=>{const x=dItem(d),L=labOf(x),gath=d.state==='gathering'&
    .map(([k,v])=>`<div class="srw"><span class="sk">${k}</span><span class="sv">${v}</span></div>`).join('')}</div></section>`;
  const mid=midOf(x.sub).mid,rel=DEALS.filter(o=>o.id!==d.id&&midOf(dItem(o).sub).mid===mid&&(['gathering','proposing'].includes(o.state)||canBuy(o))).sort(msortF.hot).slice(0,4);
  const related=rel.length?`<section class="dsec"><div class="t-h">${mid}의 다른 모여구매</div><div class="mgrid2 ${pc?'four':''}" style="margin-top:6px">${rel.map(mcard).join('')}</div></section>`:'';
+ if(d.state==='failed')return {img,title,status:status+related,proof,chart,rev,how,related:'',x};   // 대표 12-19: 성사 안 됨이면 같은 종류의 다른 모여구매를 바로 보여 줌
  return {img,title,status,proof,chart,rev,how,related,x}};
 
 /* 홈의 모여구매 소개 — 첫 화면 아래 별도 칸 */
@@ -3621,10 +3641,10 @@ const dealParts=(d,pc)=>{const x=dItem(d),L=labOf(x),gath=d.state==='gathering'&
 const hmLive=()=>DEALS.filter(d=>!pend(dItem(d))&&(canBuy(d)||(d.state==='gathering'&&!dPaused(d))));
 const homeMoa=pc=>{if(!S.moaOn)return '';const all=hmLive(),doms=DOMS().filter(d=>all.some(x=>dItem(x).dom===d));
  const dom=doms.includes(S.hmDom)?S.hmDom:'전체',inDom=all.filter(d=>dom==='전체'||dItem(d).dom===dom);
- const xs=inDom.slice().sort((a,b)=>(canBuy(b)-canBuy(a))||(nearKey(a)+rnd('hm:'+a.id)*.5)-(nearKey(b)+rnd('hm:'+b.id)*.5)).slice(0,pc?4:4),buy=all.filter(canBuy).length;
+ const xs=inDom.slice().sort((a,b)=>(canBuy(b)-canBuy(a))||(S.real?hotKey(a,b):(nearKey(a)+rnd('hm:'+a.id)*.5)-(nearKey(b)+rnd('hm:'+b.id)*.5))).slice(0,pc?4:4),buy=all.filter(canBuy).length;
  return `<section class="${pc?'':'hsec'} hmoa ${pc?'pc':''}"><div class="${pc?'':'pad'}"><div class="hmh"><div><div class="t-cap" style="color:var(--brand);font-weight:700">모여구매</div>
   <div class="t-h" style="margin-top:2px">좋은 후기를 받은 제품, 모여서 더 싸게</div>
-  <div class="t-sub" style="margin-top:4px">진짜 후기에서 ${LB('만족')}인 제품에 사람을 모아요. 많이 모일수록 더 낮은 가격으로 협상해요. 지금 <b class="num" style="color:var(--ink)">${all.length-buy}개</b>를 모으는 중이고${buy?`, <b class="num" style="color:var(--ink)">${buy}개</b>는 바로 살 수 있어요`:''}.</div></div>
+  <div class="t-sub" style="margin-top:4px">진짜 후기에서 ${LB('만족')}인 제품에 사람을 모아요. 많이 모일수록 더 낮은 가격으로 협상해요. 지금 <b class="num" style="color:var(--ink)">${nf(all.length-buy)}종</b>을 모으고 있어요${buy?`. <b class="num" style="color:var(--ink)">${nf(buy)}종</b>은 바로 살 수 있어요`:''}.</div></div>
   ${pc?`<button class="tbtn" style="background:var(--brand);color:#fff;border-color:var(--brand);flex-shrink:0" data-a="moa">모여구매 전체 보기</button>`:''}</div>
   <div class="fchips" style="margin-top:12px">${['전체',...doms].map(d=>`<button class="chip ${d===dom?'on':''}" data-a="hmdom:${d}">${d}</button>`).join('')}</div>
   <div class="mgrid2 ${pc?'four':''}" style="margin-top:10px">${xs.map(mcard).join('')}</div>
@@ -3661,8 +3681,8 @@ const opsShort=x=>recWeeks(x)<SHORT_W?`<span class="opsshort">기록 ${recWeeks(
 const opsDays=dayText;
 // 자동 등록 (2026-12-04 대표 결정): 「만족」 + 표본 충분한 제품은 사람이 고르지 않고 모두 「모으는 중」에 — 대기업 포함
 // 미리 내거는 가격이 없어 가격 기록 길이와 상관없이 모으기 시작 (2026-12-06). 실제 제품(프라이팬)은 참여 인원을 꾸며 내지 않고 0명에서 시작
-ALL().filter(x=>MOA_AUTO(labOf(x))&&!DEALS.some(d=>d.pid===x.id)).forEach(x=>{
- DEALS.push({id:'a-'+x.id,pid:x.id,at:0,low90:opsLow90(x),n:x.real?0:hashS('au'+x.id)%90,state:'gathering',auto:1})});
+function autoMoa(){const has=new Set(DEALS.map(d=>d.pid));ALL().forEach(x=>{if(!has.has(x.id)&&MOA_AUTO(labOf(x)))DEALS.push({id:'a-'+x.id,pid:x.id,at:0,low90:opsLow90(x),n:x.real?0:hashS('au'+x.id)%90,state:'gathering',auto:1})})}
+autoMoa();
 
 /* ① 후보 */
 function opsCand(){const xs=opsCands(),key=S.opsGroup==='brand'?(x=>x.brand):(x=>x.sub);
@@ -3689,7 +3709,7 @@ function opsPrep(x,c){const dr=S.opsDraft[x.id]||(S.opsDraft[x.id]={need:needOf0
 function opsGather(){const ds=DEALS.filter(d=>d.state==='gathering');if(!ds.length)return '<div class="t-sub" style="padding:30px 0">지금 모으는 중인 모여구매가 없어요</div>';
  return `<div class="opsw"><table class="opst"><thead><tr><th>제품</th><th class="r">참여</th><th>제안 인원</th><th>남은 인원</th><th>모집 마감</th><th class="r">기준선</th><th></th></tr></thead><tbody>
  ${ds.map(d=>{const x=dItem(d),c=dCount(d),r=dReached(d),N=needOf(d),L=lineOf(d);return `<tr><td>${opsProd(x)}</td><td class="r num"><b>${nf(c)}</b>명</td>
-  <td><span class="opsin"><input type="number" min="10" step="10" value="${N}" data-ops="dneed:${d.id}" aria-label="제안 인원">명</span></td><td class="num">${r?'모였어요':`${nf(N-c)}명`}</td><td style="white-space:nowrap">${dU(d)||'<span class="t-cap">아직 없음</span>'}</td>
+  <td><span class="opsin"><input type="number" min="10" step="10" value="${N}" data-ops="dneed:${d.id}" aria-label="제안 인원">명</span></td><td class="num">${r?'모였어요':`${nf(N-c)}명`}${!r&&c*2>=N?' <span class="opsv opsrev">브랜드에 미리 연락</span>':''}</td><td style="white-space:nowrap">${dU(d)||'<span class="t-cap">아직 없음</span>'}</td>
   <td class="r num" style="white-space:nowrap">${won(L)} <span class="t-cap">${offOf(d,L)}%</span>${opsShort(x)}</td>
   <td class="r"><div style="display:flex;gap:6px;justify-content:flex-end">${r?`<button class="tbtn opsgo" data-a="opsclose:${d.id}">마감하고 제안</button>`:''}<button class="tbtn" data-a="deal:${d.id}">고객 화면</button></div></td></tr>`}).join('')}</tbody></table></div>`}
 
@@ -3798,7 +3818,7 @@ function opsTodo(){const soon=DEALS.filter(dSoon).length;
   ${opsTile('check','확인 대기',opsRevCount('check'),'새 포인트 · 지수 변동 등')}${opsTile('prods','수집 이상',opsWarns().length,'리뷰 수 급감 · 배지 안 잡힘')}
   ${opsTile('reqs','새 요청',opsReqs().length,'‘후기 모아주세요’')}${opsTile('prods','후기 분석 중',OPS_PENDING.length,'등록했지만 분석 전인 제품')}</div>
  ${opsSecH('모여구매')}<div class="opstiles">
-  ${opsTile('propose','브랜드 답변 대기',opsCount('propose'),'답을 받으면 가격을 넣어요')}${opsTile('gather','곧 제안 인원',soon,'제안 인원까지 20% 안쪽')}
+  ${opsTile('propose','브랜드 답변 대기',opsCount('propose'),'답을 받으면 가격을 넣어요')}${opsTile('gather','곧 제안 인원',soon,'제안 인원까지 20% 안쪽')}${opsTile('gather','브랜드에 미리 연락',DEALS.filter(d=>d.state==='gathering'&&!dReached(d)&&dCount(d)*2>=needOf(d)).length,'제안 인원의 절반이 모임')}
   ${opsTile('open','열려 있음',opsCount('open'),'구매 기간 중')}${opsTile('cand','후보',opsCount('cand'),'자동 기준을 통과한 제품')}</div>`}
 
 /* 제품 · 수집 */
@@ -4084,6 +4104,7 @@ document.addEventListener('click',e=>{
    S.joins[v]=true;S.keepTop=1;draw();say(`참여했어요. ${dWhen(d)} 브랜드에 제안해요`);break}
   case'moaleave':delete S.joins[v];S.keepTop=1;draw();say('참여를 취소했어요');break;
   case'moanext':S.moaNext[v]=!S.moaNext[v];S.keepTop=1;draw();say(S.moaNext[v]?'다음 모여구매가 열리면 알려드릴게요':'알림을 껐어요');break;
+  case'mmore':S.mN+=60;S.keepTop=1;draw();break;
   case'moaon':S.moaOn=!S.moaOn;if(!S.moaOn&&['moa','deal'].includes(S.screen))S.screen='home';S.resetTop=1;draw();say(S.moaOn?'모여구매 탭을 보여줘요 (런칭 후 모습)':'모여구매 탭을 숨겼어요 (런칭 전 모습)');break;
   case'demoMoa':Object.assign(S,{moaOn:true,user:{ch:'kakao'},joins:{d1:true,d10:true,d2:true,d3:true,d5:true},screen:'moa',moaSeg:'live',moaDom:'전체',resetTop:1});draw();break;
   /* 알림 */
