@@ -3745,14 +3745,20 @@ const opsContact=d=>{const c=S.opsCon[d.id]||{},n=(c.sent||[]).length,ch=c.ch||'
  return `<div class="opsrow" style="margin-top:14px;align-items:center;flex-wrap:wrap"><span class="opsk" style="margin:0">연락</span>
   <div class="dseg">${['톡톡','메일'].map(k=>`<button class="${ch===k?'on':''}" data-a="opsch:${d.id}:${k}">${k==='톡톡'?'공식 네이버스토어 문의':'판매자 메일'}</button>`).join('')}</div>
   <span class="t-sub num">${n?c.sent.map((t,i)=>`${i+1}차 ${t} 보냄`).join(', ')+` → 답변 기한 ${opsDays(ANS_DAYS)}`:'아직 보내지 않았어요'}</span>
-  <span style="margin-left:auto;display:flex;gap:8px"><button class="tbtn" data-a="opsdoc:${d.id}">${S.opsDocOpen===d.id?'메일 초안 접기':'제안 메일 초안'}</button>
+  <span style="margin-left:auto;display:flex;gap:8px"><button class="tbtn" data-a="opsrep:${d.id}">${S.opsDocOpen==='rep:'+d.id?'리포트 접기':'리포트 만들기'}</button><button class="tbtn" data-a="opsdoc:${d.id}">${S.opsDocOpen===d.id?'메일 초안 접기':'제안 메일 초안'}</button>
    ${n<2?`<button class="tbtn opsgo" data-a="opssent:${d.id}">${n?'한 번 더 보냈어요':'보냈어요'}</button>`:`<button class="tbtn" data-a="opsnoans:${d.id}">답 없음으로 닫기</button>`}</span></div>
-  ${S.opsDocOpen===d.id?opsProposal(d):''}`};
+  ${S.opsDocOpen===d.id?opsProposal(d):S.opsDocOpen==='rep:'+d.id?opsRep(d):''}`};
+/* 브랜드 리포트(PPT 9장 · 엑셀 8시트) — 운영팀이 리포트 도구로 만듦(기획방 리포트도구 · 12-19) */
+const opsRep=d=>{const x=dItem(d),no=x.real&&String(x.id).replace(/^k/,''),ok=no&&rateX(x)!=null&&!isThin(x);
+ return `<div class="opsdoc"><b>브랜드 리포트 — PPT 9장 · 엑셀 8시트</b>${!no?'<p>샘플 제품은 리포트를 만들 수 없어요. 실제 제품에서 눌러 주세요.</p>':!ok?'<p>후기지수가 없는 제품(리뷰가 적거나 분석 전)이라 리포트를 만들 수 없어요.</p>':`
+ <p>운영 소통판에 아래 한 줄을 남기면 운영팀이 만들어 맥 운영방 폴더에 둬요.</p>
+ <p class="num" style="font-weight:700">리포트 요청: 상품번호 ${no} · 참여 ${dCount(d)}명</p>
+ <p class="t-cap">만드는 순서(운영팀)<br>① 맥에서 <span class="nw">python3 리포트_재료_모으기.py ${no}</span><br>② 작업 공간에서 <span class="nw">bash make_report.sh ${no} 재료폴더 ${dCount(d)}</span></p>`}</div>`};
 function opsPropose(){const ds=DEALS.filter(d=>d.state==='proposing');if(!ds.length)return '<div class="t-sub" style="padding:30px 0">브랜드 답변을 기다리는 모여구매가 없어요</div>';
  return ds.map(d=>{const x=dItem(d),pin=S.opsOffer[d.id]||'',lk=S.opsLink[d.id]||'',ok=pin>0&&pin<dPrice(d)&&NAVER_LINK.test(lk);return `<div class="opsbox" style="margin-top:14px">
   <div style="display:flex;align-items:center;gap:12px">${opsProd(x)}<span class="t-sub num" style="margin-left:auto">${nf(dCount(d))}명 · 모집 ${dU(d)?d.until+'에 마감':'마감 전'}</span></div>
   <div class="opsgrid">
-   <div><div class="opsk">공동구매가</div><span class="opsin big"><input type="number" step="10" value="${pin}" placeholder="브랜드가 정한 가격" data-offer="${d.id}" aria-label="공동구매가">원</span><div class="t-cap num">판매가 ${won(dPrice(d))}${pin>0?` · ${offOf(d,pin)}% 할인`:''}</div></div>
+   <div><div class="opsk">공동구매가</div><span class="opsin big"><input type="number" step="10" value="${pin}" placeholder="예: 25900" data-offer="${d.id}" aria-label="공동구매가">원</span><div class="t-cap num">판매가 ${won(dPrice(d))}${pin>0?` · ${offOf(d,pin)}% 할인`:''}</div></div>
    <div><div class="opsk">구매 기간</div><span class="opsin"><input type="number" min="1" max="30" value="${S.opsEndDays[d.id]??5}" data-ops="end:${d.id}">일</span><div class="t-cap">브랜드 커넥트에 적힌 기간 · 열면 그날부터</div></div>
    <div><div class="opsk">네이버 공동구매 링크</div><input class="opslink" style="width:100%" type="url" placeholder="https://…naver.com/… 또는 naver.me/…" value="${escA(lk)}" data-ops="link:${d.id}" aria-label="네이버 공동구매 링크"><div class="t-cap">브랜드 커넥트에서 받은 링크 · 네이버 주소만</div></div></div>
   <div class="opsrow" style="margin-top:14px"><label class="opsf" style="flex:1">메모 <input class="opslink" style="flex:1;width:auto" type="text" placeholder="연락한 날 · 담당자 · 주고받은 이야기" value="${escA(S.opsMemo[x.brand]||'')}" data-ops="memo:${escA(x.brand)}" aria-label="${escA(x.brand)} 메모"></label></div>
@@ -4077,6 +4083,7 @@ document.addEventListener('click',e=>{
   case'opsreject':{const d=dealOf(v);d.state='failed';d.why='브랜드가 이번엔 어렵다고 했어요';S.keepTop=1;draw();say('성사 안 됨으로 기록했어요. 참여자에게 알림이 가요');break}
   case'opsgoopen':{const d=dealOf(v),pin=S.opsOffer[v],lk=S.opsLink[v]||'';if(!(pin>0&&pin<dPrice(d))){say('판매가보다 싼 공동구매가를 넣어 주세요');break}if(!NAVER_LINK.test(lk)){say('네이버 공동구매 링크(https://…naver.com 또는 naver.me)를 넣어 주세요');break}
    d.offer=pin;d.link=lk;d.state='open';d.saleEnd=Date.now()+(S.opsEndDays[v]??5)*864e5;S.keepTop=1;draw();say(`${won(pin)}으로 열었어요. 참여자에게 먼저 알림이 가요`);break}
+  case'opsrep':S.opsDocOpen=S.opsDocOpen==='rep:'+v?null:'rep:'+v;S.keepTop=1;draw();break;
   case'opsig':S.opsDocOpen=S.opsDocOpen==='ig:'+v?null:'ig:'+v;S.keepTop=1;draw();break;
   case'opsend':{const d=dealOf(v);d.state='done';d.saleEnd=Date.now()-1;S.keepTop=1;draw();say('구매 기간을 끝냈어요');break}
   case'cmpback':Object.assign(S,S.cmpPrev||{screen:'home'});S.cmpPrev=null;S.resetTop=1;navBack=1;draw();break;
