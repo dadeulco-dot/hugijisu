@@ -2121,9 +2121,9 @@ const listBody=sub=>{const all=allIn(sub),key=lkey(sub),items=sortItems(filt(all
  <div class="t-cap pad" id="c-lstart" style="padding-top:2px;padding-bottom:4px;display:flex;align-items:center;gap:8px;min-height:32px;scroll-margin-top:8px">${nf(items.length)}종${filtN()?` · 전체 ${nf(all.length)}종 중 <button data-a="freset" style="color:var(--brand);font-weight:700;font-size:13px;min-height:32px">필터 풀기</button>`:''}<span style="margin-left:auto">${soldTog(soldN(all))}</span></div>
  ${items.length?pageCards(vis,x=>lcard(x,key),ap)+pager(vis.length)+thinMore(ord.length-vis.length,vis.length)
  :`<div class="pad" style="padding-top:30px;padding-bottom:30px;text-align:center"><div class="t-body">조건에 맞는 제품이 없어요</div><button class="more" data-a="freset" style="margin:6px auto 0">필터 풀기</button></div>`}
- <div class="pad" style="padding-top:26px;padding-bottom:10px"><div style="background:var(--surface2);border-radius:16px;padding:18px">
+ ${LIVE?'':`<div class="pad" style="padding-top:26px;padding-bottom:10px"><div style="background:var(--surface2);border-radius:16px;padding:18px">
   <div style="font-size:15px;font-weight:700">찾는 제품이 없나요?</div><div class="t-sub" style="margin-top:3px">알려주시면 후기를 모아 둘게요.</div>
-  <button class="tbtn" style="margin-top:12px;background:var(--surface)" data-a="search">이 제품 후기 모아주세요</button></div></div>
+  <button class="tbtn" style="margin-top:12px;background:var(--surface)" data-a="search">이 제품 후기 모아주세요</button></div></div>`}
  <div class="foot"><div class="t-cap">별점과 리뷰 수는 공식 네이버스토어에 표시된 숫자입니다.</div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div>
  </div>`};
 
@@ -2175,9 +2175,9 @@ const pcList=sub=>{const all=allIn(sub),key=lkey(sub),items=sortItems(filt(all),
    ${pgSlice(vis).map(x=>pcRow(x,catCol,0,key)).join('')}
    </tbody></table></div>${pager(vis.length,true)}${thinMore(items.length-vis.length,vis.length)}`
   :`<div style="padding:40px 0;text-align:center"><div class="t-body">조건에 맞는 제품이 없어요</div><button class="more" data-a="freset" style="margin:6px auto 0">필터 풀기</button></div>`}
-  <div style="margin-top:28px;background:var(--surface2);border-radius:16px;padding:20px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px">
+  ${LIVE?'':`<div style="margin-top:28px;background:var(--surface2);border-radius:16px;padding:20px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px">
    <div><div style="font-size:16px;font-weight:700">찾는 제품이 없나요?</div><div class="t-sub" style="margin-top:2px">알려주시면 후기를 모아 둘게요.</div></div>
-   <button class="tbtn" style="background:var(--surface)" data-a="search">이 제품 후기 모아주세요</button></div>
+   <button class="tbtn" style="background:var(--surface)" data-a="search">이 제품 후기 모아주세요</button></div>`}
   <div class="foot"><div class="t-cap">별점과 리뷰 수는 공식 네이버스토어에 표시된 숫자입니다.</div><div class="t-cap" style="margin-top:6px">${protoNote()}</div></div>
  </main></div></div>`+pcTray({sub})};
 
@@ -2644,7 +2644,7 @@ const HJ={"後": "M239 39C200 115 117 226 37 299L48 310C149 255 247 172 304 108C
 const hjChar=(c,cls)=>`<svg class="abt-hj ${cls||''}" viewBox="0 0 1000 1000" aria-hidden="true" fill="currentColor"><path d="${HJ[c]}"/></svg>`;
 const BIZ=[['상호','다들컴퍼니'],['대표','성두진'],['사업자등록번호','224-17-75347'],['주소','서울특별시 노원구 공릉로34길 62, 1003동 101호'],['이메일','help@hugijisu.com']];   // 상호: 대표 12-15 00:34 개인사업자 · 다들컴퍼니(DADUL COMPANY) · 12-14 18:33 통신판매중개자 고지로 대응 — 통신판매업 신고 칸 뺌(법률 검토 5번에서 확인)
 // 홈 맨 아래 — 없는 제품 · 브랜드를 알려 달라는 칸(맘가이드 「제품 등록 요청」 참고 12-08). 브랜드 누락을 사용자가 알려 주는 길
-const homeAsk=()=>`<div style="margin-top:28px;background:var(--surface2);border-radius:16px;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">
+const homeAsk=()=>LIVE?'':`<div style="margin-top:28px;background:var(--surface2);border-radius:16px;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">
  <div><div style="font-size:15px;font-weight:700">찾는 제품이나 브랜드가 없나요?</div><div class="t-sub" style="margin-top:3px">알려주시면 후기를 모아 둘게요.</div></div>
  <button class="tbtn" style="background:var(--surface)" data-a="search">후기 모아주세요</button></div>`;
 // 12-13 대표: 개인정보처리방침도 다른 바닥 링크와 같은 모양(굵게 · 도형 뺌)
@@ -2915,7 +2915,9 @@ const sugHTML=q=>{const r=searchAll(q),items=r.loose?[]:r.items.slice(0,5);
  ${!r.subs.length&&!r.brands.length&&!r.items.length?`<div class="t-sub" style="padding:14px 0">맞는 카테고리, 브랜드, 제품이 없어요. 검색하면 후기를 모아 달라고 요청할 수 있어요.</div>`:''}
  <button class="sall" data-a="sgo:${escA(q)}">${ic('search',16,'var(--brand)',2.2)}<span style="text-wrap:balance"><span style="white-space:nowrap">‘${escA(q)}’</span> 검색 결과 <span style="white-space:nowrap">${r.items.length?`<b class="num">${r.items.length}종</b> `:''}모두 보기</span></span></button></div>`};
 
-const reqBlock=(q,big)=>{const done=!!S.requested[q],n=reqCount(q)+(done?1:0);
+const reqBlock=(q,big)=>{if(LIVE&&!big)return '';   // 12-19 개발 813: 요청이 서버에 안 쌓여 운영에서는 요청 버튼 · 약속을 숨김(서버에 쌓기는 런칭 뒤)
+ const done=!!S.requested[q],n=reqCount(q)+(done?1:0);
+ if(LIVE)return `<div class="reqb big"><div style="font-size:17px;font-weight:700;letter-spacing:-.02em">${q?`‘${escA(q)}’${J(q,'은','는')} 아직 후기를 모은 제품이 아니에요`:'찾는 제품이 없어요'}</div></div>`;
  return `<div class="reqb ${big?'big':''}"><div style="font-size:${big?17:15}px;font-weight:700;letter-spacing:-.02em">${big&&q?`‘${escA(q)}’${J(q,'은','는')} 아직 후기를 모은 제품이 아니에요`:'찾는 제품이 없나요?'}</div>
  <div class="t-sub" style="margin-top:4px">${big?'알려주시면 브랜드 공식 스토어의 후기를 모아 둘게요.':'알려주시면 후기를 모아 둘게요.'} ${LIVE?'':`<span class="num">지금까지 ${n}명이 찾으셨어요.</span>`}</div>
  ${done?`<div class="t-body" style="margin-top:12px;color:var(--brand);font-weight:700;display:flex;align-items:center;gap:6px">${ic('check',18,'var(--brand)',2.6)}${LIVE?'요청했어요':'요청했어요. 후기가 모이면 찜 탭에서 알려드릴게요'}</div>`
@@ -2970,7 +2972,7 @@ const notiBox=pc=>LIVE?'':S.user?`<div class="notib on">${ic('check',18,'var(--b
 const favRow=x=>{const L=labOf(x);return `<div class="frow"><button class="lmain" data-a="open:${x.id}">${thumb(x,64,64)}
  <div style="min-width:0;flex:1"><div class="t-cap" style="color:var(--sub)">${x.brand}</div><div class="lname">${x.name}</div>
   <div style="display:flex;align-items:center;gap:6px;margin-top:3px;font-size:13px"><span class="dot" style="background:${LDOT(L)}"></span><span style="font-weight:700;color:${LCOL(L)}">${L}</span><span class="num" style="color:var(--sub)">· 모은 후기 ${nf(x.n)}건</span></div>
-  ${NEWS[x.id]?`<div class="fnews">${NEWS[x.id]}</div>`:LIVE&&!pend(x)?'':`<div class="t-cap" style="margin-top:3px">${LIVE?'후기 분석 중이에요':pend(x)?'후기 분석이 끝나면 알려드릴게요':isThin(x)?`제품 이야기가 30건 모이면 알려드릴게요 (지금 ${x.evalN}건)`:'지난주와 달라진 게 없어요'}</div>`}</div></button>
+  ${NEWS[x.id]?`<div class="fnews">${NEWS[x.id]}</div>`:LIVE&&!pend(x)?'':`<div class="t-cap" style="margin-top:3px">${few(x)?'리뷰 100건 미만이라 아직 분석하지 않아요':LIVE?'후기 분석 중이에요':pend(x)?'후기 분석이 끝나면 알려드릴게요':isThin(x)?`제품 이야기가 30건 모이면 알려드릴게요 (지금 ${x.evalN}건)`:'지난주와 달라진 게 없어요'}</div>`}</div></button>
  <div class="lfoot" style="padding-left:78px"><div><span class="num" style="font-size:15px;font-weight:700">${won(x.price)}</span>${x.vol?` <span class="t-cap num">${unitPrice(x)}</span>`:''}</div>
   <div style="display:flex;gap:6px;align-items:center">${favBtn(x)}${cmpBtn(x)}</div></div></div>`};
 const favGroups=()=>{const xs=favItems();return [...new Set([...lsubs(),...xs.map(x=>x.sub)])].map(sub=>[sub,sortItems(xs.filter(x=>x.sub===sub),'default')]).filter(g=>g[1].length)};
