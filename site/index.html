@@ -997,7 +997,7 @@ button.opstile:hover{border-color:var(--ink2)}
 .opst{width:100%;border-collapse:collapse;font-size:14px}
 @media (max-width:1180px){.opsp b{max-width:160px}}
 .opst th{text-align:left;font-size:12px;color:var(--sub);font-weight:700;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
-.opst td{padding:10px;border-bottom:1px solid var(--line2);vertical-align:middle}
+.opst td{padding:10px 8px;border-bottom:1px solid var(--line2);vertical-align:middle}.opst .tbtn{padding:0 10px;font-size:13px;min-height:36px}
 .opst .r{text-align:right}
 .opst tr.opsdim td{opacity:.55}
 .opsp{display:flex;align-items:center;gap:10px;text-align:left;min-width:0}
@@ -1028,7 +1028,7 @@ button.opstile:hover{border-color:var(--ink2)}
 .opsgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;margin-top:12px}
 .opsk{font-size:12px;font-weight:700;color:var(--sub);margin-bottom:4px}
 .opsvd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
-.opsv{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:12px;font-size:12px;font-weight:800}
+.opsv{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:12px;font-size:12px;font-weight:800;white-space:nowrap}
 .opsv.ok{background:var(--brandBg);color:var(--brand)}.opsv.opsrev{background:var(--accentBg);color:var(--accent)}.opsv.no{background:var(--surface2);color:var(--ink2)}
 /* 로고 SVG */
 .dlogo{display:block;color:var(--ink)}
@@ -3683,11 +3683,10 @@ function opsCheck(x){const low90=opsLow90(x),r=[];
  r.push(['1.5만~30만 원',x.price>=15000&&x.price<=300000]);
  return {checks:r,ok:r.every(c=>c[1]),low90,line:Math.min(offPrice(x.price,LINE_OFF),low90)}}
 const opsCands=()=>ALL().filter(x=>!DEALS.some(d=>d.pid===x.id));   // 「만족」은 자동 등록되므로 여기 남는 건 요청으로만 열 수 있는 제품
-const OPS_TABS=[['cand','요청'],['gather','모으는 중'],['propose','브랜드 답변'],['open','열림'],['past','지난'],['contract','계약서 초안']];
-const opsCount=k=>k==='contract'?0:k==='cand'?opsCands().filter(x=>opsCheck(x).ok).length:k==='gather'?DEALS.filter(d=>d.state==='gathering').length:k==='propose'?DEALS.filter(d=>d.state==='proposing').length:k==='open'?DEALS.filter(canBuy).length:DEALS.filter(d=>dSt(d)==='past').length;
+const OPS_TABS=[['cand','요청'],['gather','모으는 중'],['propose','브랜드 답변'],['open','열림'],['past','지난']];
+const opsCount=k=>k==='cand'?opsCands().filter(x=>opsCheck(x).ok).length:k==='gather'?DEALS.filter(d=>d.state==='gathering').length:k==='propose'?DEALS.filter(d=>d.state==='proposing').length:k==='open'?DEALS.filter(canBuy).length:DEALS.filter(d=>dSt(d)==='past').length;
 const opsProd=x=>`<button class="opsp" data-a="${x.full?'pick:'+x.id:'say:프로토타입에서는 샘플 '+P.length+'개만 상세가 있어요'}">${thumb(x,40,40)}<span><span class="t-cap" style="color:var(--sub)">${x.brand}</span><b>${x.name}</b></span></button>`;
 const opsLab=x=>{const L=labOf(x);return `<span class="opsl" style="color:${LCOL(L)}"><span class="dot" style="background:${LDOT(L)}"></span>${L}</span>`};
-const opsVd={open:['열어도 됨','ok'],review:['다시 협상','opsrev']};
 const opsShort=x=>recWeeks(x)<SHORT_W?`<span class="opsshort">기록 ${recWeeks(x)}주</span>`:'';   // 우리 기록 전에 있었던 세일을 놓칠 수 있음   // 'mid' 는 홈 중분류 버튼(.mid)과 겹쳐 쓰지 않음
 const opsDays=dayText;
 // 자동 등록 (2026-12-04 대표 결정): 「만족」 + 표본 충분한 제품은 사람이 고르지 않고 모두 「모으는 중」에 — 대기업 포함
@@ -3718,74 +3717,57 @@ function opsPrep(x,c){const dr=S.opsDraft[x.id]||(S.opsDraft[x.id]={need:needOf0
 
 /* ② 모으는 중 */
 function opsGather(){const ds=DEALS.filter(d=>d.state==='gathering');if(!ds.length)return '<div class="t-sub" style="padding:30px 0">지금 모으는 중인 모여구매가 없어요</div>';
- return `<div class="opsw"><table class="opst"><thead><tr><th>제품</th><th class="r">참여</th><th>제안 인원</th><th>남은 인원</th><th>모집 마감</th><th class="r">기준선</th><th></th></tr></thead><tbody>
- ${ds.map(d=>{const x=dItem(d),c=dCount(d),r=dReached(d),N=needOf(d),L=lineOf(d);return `<tr><td>${opsProd(x)}</td><td class="r num"><b>${nf(c)}</b>명</td>
-  <td><span class="opsin"><input type="number" min="10" step="10" value="${N}" data-ops="dneed:${d.id}" aria-label="제안 인원">명</span></td><td class="num">${r?'모였어요':`${nf(N-c)}명`}${!r&&c*2>=N?' <span class="opsv opsrev">브랜드에 미리 연락</span>':''}</td><td style="white-space:nowrap">${dU(d)||'<span class="t-cap">아직 없음</span>'}</td>
-  <td class="r num" style="white-space:nowrap">${won(L)} <span class="t-cap">${offOf(d,L)}%</span>${opsShort(x)}</td>
-  <td class="r"><div style="display:flex;gap:6px;justify-content:flex-end">${r?`<button class="tbtn opsgo" data-a="opsclose:${d.id}">마감하고 제안</button>`:''}<button class="tbtn" data-a="deal:${d.id}">고객 화면</button></div></td></tr>`}).join('')}</tbody></table></div>`}
+ return `<div class="opsw"><table class="opst"><thead><tr><th>제품</th><th class="r">참여</th><th>제안 인원</th><th>남은 인원</th><th>모집 마감</th><th></th></tr></thead><tbody>
+ ${ds.map(d=>{const x=dItem(d),c=dCount(d),r=dReached(d),N=needOf(d);return `<tr><td>${opsProd(x)}</td><td class="r num"><b>${nf(c)}</b>명</td>
+  <td><span class="opsin"><input type="number" min="10" step="10" value="${N}" data-ops="dneed:${d.id}" aria-label="제안 인원">명</span></td><td class="num" style="white-space:nowrap">${r?'모였어요':`${nf(N-c)}명`}${!r&&c*2>=N?'<br><span class="opsv opsrev" style="margin-top:4px;display:inline-block">브랜드에 미리 연락</span>':''}</td><td style="white-space:nowrap">${dU(d)||'<span class="t-cap">아직 없음</span>'}</td>
+  <td class="r"><div style="display:flex;gap:6px;justify-content:flex-end">${r?`<button class="tbtn opsgo" data-a="opsclose:${d.id}">브랜드에 제안</button>`:''}<button class="tbtn" data-a="opsig:${d.id}">인스타 글</button><button class="tbtn" data-a="deal:${d.id}">고객 화면</button></div></td></tr>${S.opsDocOpen==='ig:'+d.id?`<tr><td colspan="6">${opsIg(d)}</td></tr>`:''}`}).join('')}</tbody></table></div>`}
 
 /* ③ 브랜드 답변 */
-function opsVerdictHtml(d,price){const v=offerVerdict(d,price),L=lineOf(d),[t,c]=opsVd[v];
- const why=v==='review'?(price>0?`기준선보다 ${won(price-L)} 비싸요`:'가격을 넣어 주세요'):`${price===dAsk(d)?'낸 가격 그대로예요':'기준선 안이에요'} · 판매가보다 ${offOf(d,price)}%`;
- return `<span class="opsv ${c}">${t}</span><span class="t-cap">${why}</span>`}
-/* 브랜드 제안서(자동) · 연락 기록 · 계약서 초안 — docs/moa-buy.md 6장 (2026-12-04) */
-const FEE_RATE=12,ANS_DAYS=7,WEEK_CAP=5;   // 수수료율(부가세 별도) · 답변 기한 · 한 주에 제안할 건수 (처음 값)
-const opsProposal=d=>{const x=dItem(d),L=labOf(x),pros=x.full?topPts(byId(x.id),'+').slice(0,3).map(o=>o.x[1]):[x.pro].filter(Boolean);
- return `<div class="opsdoc"><b>${x.brand} 담당자님께 드리는 모여구매 제안</b>
- <p>후기지수는 공식 네이버스토어의 리뷰를 읽고 제품 이야기가 담긴 후기만 정리하는 서비스입니다. 아래 제품을 사려는 분들이 모여 제안드립니다.</p>
- <table><tr><th>제품</th><td>${x.name} (소비자가 ${won(x.price)})</td></tr>
- <tr><th>모인 인원</th><td class="num">${nf(dCount(d))}명 (가입한 분만 셌습니다)</td></tr>
- <tr><th>제안 가격</th><td class="num">${won(dAsk(d))} (${offOf(d,dAsk(d))}% 할인)</td></tr>
- <tr><th>후기지수</th><td>${idxR(rateX(x))} ‘${L}’, 모은 후기 ${nf(x.n)}건${pros.length?`. 좋다는 이야기: ${pros.join(', ')}`:''}</td></tr>
- <tr><th>판매 방식</th><td>귀사 판매 페이지에서 구매 기간 동안 누구나 구매. 판매 수량 확인 방법은 협의(전용 쿠폰 코드 · 전용 상품 · 기간 판매 내역 중)</td></tr>
- <tr><th>수수료</th><td>모여구매로 팔린 금액의 ${FEE_RATE}% (부가세 별도)</td></tr>
- <tr><th>답변 기한</th><td>받으신 날부터 ${ANS_DAYS}일</td></tr></table>
- <p class="t-cap">후기지수의 라벨과 순위는 이 제안의 수락 여부와 관계없이 후기로만 정해집니다. 참여 대비 구매 기록은 ${DEALS.some(o=>o.state==='done')?'지난 진행 건의 값을 함께 드립니다':'첫 진행이라 아직 없습니다'}.</p></div>`};
+/* 브랜드 제안 메일(초안) · 인스타 글(초안) · 연락 기록 — 모여구매 새 구조(대표 12-19 20:15 · 운영 소통판) */
+const ANS_DAYS=14,NAVER_LINK=/^https:\/\/([a-z0-9-]+\.)*(naver\.com|naver\.me)(\/[^\s'"<>\\]*)?$/;   // 서버 운영 도구(scripts/moa.mjs LINK)와 같은 규칙
+const opsPros=x=>x.full?topPts(byId(x.id),'+').slice(0,3).map(o=>o.x[1]):[x.pro].filter(Boolean);
+const opsProposal=d=>{const x=dItem(d),L=labOf(x),pros=opsPros(x);
+ return `<div class="opsdoc"><b>[후기지수] ${x.name} — 사려는 분 ${nf(dCount(d))}명이 모였습니다</b>
+ <p>${x.brand} 담당자님, 안녕하세요. 후기지수는 공식 네이버스토어의 리뷰를 읽고 제품 이야기가 담긴 후기만 정리해 점수로 보여 주는 서비스입니다.</p>
+ <table><tr><th>제품</th><td>${x.name} (판매가 ${won(x.price)})</td></tr>
+ <tr><th>모인 분</th><td class="num">${nf(dCount(d))}명 (가입한 분만 셌습니다)</td></tr>
+ <tr><th>후기지수</th><td>${idxR(rateX(x))} ‘${L}’ · 모은 후기 ${nf(x.n)}건${pros.length?` · 좋다는 이야기: ${pros.join(', ')}`:''}</td></tr>
+ <tr><th>제안</th><td>네이버 브랜드 커넥트 공동구매로 열어 주시면 참여하신 분들께 바로 알려 드립니다. 할인가 · 기간 · 수수료는 브랜드 커넥트 제안 화면에서 정해 주세요. 결제 · 배송은 귀사 스토어에서 그대로 진행됩니다.</td></tr>
+ <tr><th>붙임</th><td>제품 리포트(PPT · 엑셀)</td></tr></table>
+ <p class="t-cap">후기지수의 점수와 순위는 이 제안의 수락 여부와 관계없이 후기로만 정해집니다. 참여하신 분의 개인정보는 드리지 않고 인원 수만 알려 드립니다.</p></div>`};
+const opsIg=d=>{const x=dItem(d),pros=x.full?topPts(byId(x.id),'+').slice(0,2):[],open=canBuy(d),p=open&&dDealPrice(d);
+ const t=[`공동구매 · 제휴 링크로 사면 후기지수가 판매 수수료를 받습니다.`,'',`[모여구매${open?' 열림':''}] ${x.brand} ${x.name}`,`후기지수 ${idxR(rateX(x))} ${labOf(x)} · 후기 ${nf(x.n)}건을 읽었어요`,
+  ...(pros.length?['','좋다는 이야기',...pros.map(o=>`- ${o.x[1]} ${nf(o.x[2])}건`)]:[]),'',
+  open?`공동구매가 ${won(p)} · ${offOf(d,p)}% 할인 · ${endText(d)}까지`:dLeft(d)>0?`${nf(dCount(d))}명 참여 중 · ${nf(dLeft(d))}명 더 모이면 브랜드에 네이버 공동구매를 제안해요`:`${nf(dCount(d))}명이 모였어요 · 브랜드에 네이버 공동구매를 제안해요`,
+  open?'구매는 프로필 링크에서':'참여는 프로필 링크에서 (무료 · 안 사도 돼요)'];
+ return `<div class="opsdoc"><b>인스타그램 글 초안 — 실제 제품 이미지와 함께 · 올리기 전에 승인</b><p style="white-space:pre-line">${t.map(escA).join('\n')}</p></div>`};
 const opsContact=d=>{const c=S.opsCon[d.id]||{},n=(c.sent||[]).length,ch=c.ch||'톡톡';
  return `<div class="opsrow" style="margin-top:14px;align-items:center;flex-wrap:wrap"><span class="opsk" style="margin:0">연락</span>
-  <div class="dseg">${['톡톡','메일'].map(k=>`<button class="${ch===k?'on':''}" data-a="opsch:${d.id}:${k}">${k==='톡톡'?'공식 네이버스토어 문의':'입점 담당 메일'}</button>`).join('')}</div>
+  <div class="dseg">${['톡톡','메일'].map(k=>`<button class="${ch===k?'on':''}" data-a="opsch:${d.id}:${k}">${k==='톡톡'?'공식 네이버스토어 문의':'판매자 메일'}</button>`).join('')}</div>
   <span class="t-sub num">${n?c.sent.map((t,i)=>`${i+1}차 ${t} 보냄`).join(', ')+` → 답변 기한 ${opsDays(ANS_DAYS)}`:'아직 보내지 않았어요'}</span>
-  <span style="margin-left:auto;display:flex;gap:8px"><button class="tbtn" data-a="opsdoc:${d.id}">${S.opsDocOpen===d.id?'제안서 접기':'제안서 보기'}</button>
+  <span style="margin-left:auto;display:flex;gap:8px"><button class="tbtn" data-a="opsdoc:${d.id}">${S.opsDocOpen===d.id?'메일 초안 접기':'제안 메일 초안'}</button>
    ${n<2?`<button class="tbtn opsgo" data-a="opssent:${d.id}">${n?'한 번 더 보냈어요':'보냈어요'}</button>`:`<button class="tbtn" data-a="opsnoans:${d.id}">답 없음으로 닫기</button>`}</span></div>
   ${S.opsDocOpen===d.id?opsProposal(d):''}`};
-const opsContract=()=>`<div class="opsbar"><span class="t-sub">브랜드와 맺을 계약서의 초안이에요. 법률 검토 전이라 그대로 쓰면 안 돼요. 첫 성사 전에 전문가 확인을 받아요.</span></div>
- <div class="opsdoc" style="margin-top:14px"><b>모여구매 판매 협약서 (초안 · 2026-12-04)</b>
- ${[['제1조 목적','후기지수(이하 ‘갑’)가 모은 구매 희망자에게 브랜드(이하 ‘을’)가 정한 기간 동안 합의한 가격으로 제품을 판매하는 일(이하 ‘모여구매’)의 조건을 정한다.'],
- ['제2조 대상과 가격','대상 제품, 판매 가격, 구매 기간, 준비 수량은 건마다 별지에 적는다. 판매 가격은 건마다 갑과 을이 협의해 정한다. 을은 구매 기간 동안 같은 제품을 다른 판매 채널에서 조건 없이 누구나 살 수 있는 가격으로 모여구매 판매 가격보다 싸게 팔지 않는다.'],
- ['제3조 판매 방식','판매와 결제는 을의 판매 페이지에서 한다. 구매 기간에는 누구나 살 수 있다. 갑은 참여자에게 열림을 먼저 알린다.'],
- ['제4조 판매 수량 확인','다음 중 건마다 합의한 방법으로 확인한다. ① 모여구매 전용 쿠폰 코드의 사용 내역 ② 모여구매 전용 상품의 판매 내역 ③ 구매 기간의 해당 제품 판매 내역(합의한 가격으로 팔린 수량). 을은 구매 기간이 끝난 뒤 7일 안에 내역 화면이나 파일을 갑에게 준다.'],
- [`제5조 수수료`,`을은 모여구매로 팔린 금액(취소 · 반품 제외, 부가세 포함 판매가 기준)의 ${FEE_RATE}%를 수수료로 갑에게 지급한다. 부가가치세는 따로 더한다.`],
- ['제6조 정산','갑은 내역을 받은 뒤 세금계산서를 발행하고, 을은 발행일부터 14일 안에 지급한다. 구매 기간 뒤 반품 가능 기간에 취소된 건은 다음 정산에서 뺀다.'],
- ['제7조 후기의 중립','갑이 보여 주는 후기지수 · 라벨 · 순위는 후기로만 정해지고, 이 협약의 체결 · 조건 · 수수료와 관계가 없다. 을은 이를 조건으로 요구하지 않는다. 진행 중 제품의 라벨이 ‘만족’에서 벗어나면 갑은 새 모집을 멈출 수 있다.'],
- ['제8조 표시','갑은 모여구매 화면에 을에게서 수수료를 받는다는 사실을 밝힌다. 을은 갑의 이름 · 후기지수 · 라벨을 광고에 쓰려면 갑의 서면 동의를 받는다.'],
- ['제9조 책임','제품의 품질 · 배송 · 교환 · 환불 · 고객 응대는 을이 맡는다. 갑은 통신판매의 당사자가 아니다.'],
- ['제10조 개인정보','갑은 참여자의 개인정보를 을에게 주지 않는다. 을에게 주는 것은 참여 인원 등 숫자뿐이다.'],
- ['제11조 기간과 해지','이 협약은 맺은 날부터 1년이고, 어느 쪽이든 30일 전에 알리면 해지할 수 있다. 이미 열린 모여구매는 구매 기간이 끝날 때까지 이 협약을 따른다.'],
- ['별지','제품 · 소비자가 · 판매 가격 · 구매 기간 · 준비 수량 · 판매 수량 확인 방법 · 담당자 연락처']].map(([h,t])=>`<h4>${h}</h4><p>${t}</p>`).join('')}</div>`;
 function opsPropose(){const ds=DEALS.filter(d=>d.state==='proposing');if(!ds.length)return '<div class="t-sub" style="padding:30px 0">브랜드 답변을 기다리는 모여구매가 없어요</div>';
- return ds.map(d=>{const x=dItem(d),L=lineOf(d),ask=dAsk(d),pin=S.opsOffer[d.id]??ask,v=offerVerdict(d,pin);return `<div class="opsbox" style="margin-top:14px">
+ return ds.map(d=>{const x=dItem(d),pin=S.opsOffer[d.id]||'',lk=S.opsLink[d.id]||'',ok=pin>0&&pin<dPrice(d)&&NAVER_LINK.test(lk);return `<div class="opsbox" style="margin-top:14px">
   <div style="display:flex;align-items:center;gap:12px">${opsProd(x)}<span class="t-sub num" style="margin-left:auto">${nf(dCount(d))}명 · 모집 ${dU(d)?d.until+'에 마감':'마감 전'}</span></div>
   <div class="opsgrid">
-   <div><div class="opsk">기준선</div><div class="num"><b style="font-size:20px">${won(L)}</b> <span class="mpc">${offOf(d,L)}%</span></div><div class="t-cap num"><span style="white-space:nowrap">판매가 80% ${won(offPrice(dPrice(d),LINE_OFF))}</span> · <span style="white-space:nowrap">기록 최저가 ${won(d.low90)}</span>${d.blow?` · <span style="white-space:nowrap">브랜드가 알려 준 최저가 ${won(d.blow)}</span>`:''}</div>
-    ${recWeeks(x)<SHORT_W?`<div class="opswarn">가격 기록이 ${recWeeks(x)}주뿐이에요. 기록 전에 더 큰 세일이 있었을 수 있으니 브랜드에 최근 세일가를 물어 넣어 주세요.
-     <span class="opsin" style="margin-top:6px"><input type="number" step="100" value="${d.blow||''}" placeholder="최근 세일가" data-ops="blow:${d.id}" aria-label="브랜드가 알려 준 최근 최저가">원</span></div>`:''}
-    <div class="opsk" style="margin-top:12px">후기지수가 낸 가격</div><span class="opsin big"><input type="number" step="100" value="${ask}" data-ops="ask:${d.id}" aria-label="후기지수가 낸 가격">원</span><div class="t-cap">제안서에 들어가요</div></div>
-   <div><div class="opsk">브랜드 답변 가격</div><span class="opsin big"><input type="number" step="100" value="${pin}" data-offer="${d.id}" aria-label="브랜드 답변 가격">원</span>
-    <div class="opsvd" data-vd="${d.id}">${opsVerdictHtml(d,pin)}</div></div>
-   <div><div class="opsk">구매 기간</div><span class="opsin"><input type="number" min="1" max="30" value="${S.opsEndDays[d.id]??5}" data-ops="end:${d.id}">일</span><div class="t-cap">열면 그날부터 · D-day로 보여요</div></div></div>
+   <div><div class="opsk">공동구매가</div><span class="opsin big"><input type="number" step="10" value="${pin}" placeholder="브랜드가 정한 가격" data-offer="${d.id}" aria-label="공동구매가">원</span><div class="t-cap num">판매가 ${won(dPrice(d))}${pin>0?` · ${offOf(d,pin)}% 할인`:''}</div></div>
+   <div><div class="opsk">구매 기간</div><span class="opsin"><input type="number" min="1" max="30" value="${S.opsEndDays[d.id]??5}" data-ops="end:${d.id}">일</span><div class="t-cap">브랜드 커넥트에 적힌 기간 · 열면 그날부터</div></div>
+   <div><div class="opsk">네이버 공동구매 링크</div><input class="opslink" style="width:100%" type="url" placeholder="https://…naver.com/… 또는 naver.me/…" value="${escA(lk)}" data-ops="link:${d.id}" aria-label="네이버 공동구매 링크"><div class="t-cap">브랜드 커넥트에서 받은 링크 · 네이버 주소만</div></div></div>
   <div class="opsrow" style="margin-top:14px"><label class="opsf" style="flex:1">메모 <input class="opslink" style="flex:1;width:auto" type="text" placeholder="연락한 날 · 담당자 · 주고받은 이야기" value="${escA(S.opsMemo[x.brand]||'')}" data-ops="memo:${escA(x.brand)}" aria-label="${escA(x.brand)} 메모"></label></div>
   ${opsContact(d)}
-  <div class="opsrow"><span class="t-cap">판단 기준 — 기준선(판매가 80%와 기록 최저가 중 낮은 값) 이하면 열 수 있어요. 기준선은 최소선이에요. 더 큰 할인을 먼저 협상해요</span>
-   <span style="margin-left:auto;display:flex;gap:8px"><button class="tbtn" data-a="opsreject:${d.id}">거절됨 (성사 안 됨)</button><button class="tbtn opsgo" data-a="opsgoopen:${d.id}" data-oo="${d.id}" ${v==='open'?'':'aria-disabled="true"'}>이 가격으로 열기</button></span></div></div>`}).join('')}
+  <div class="opsrow"><span class="t-cap">브랜드가 브랜드 커넥트에서 공동구매를 수락하면 공동구매가 · 기간 · 링크를 넣고 열어요. 참여자에게 먼저 알림이 가요</span>
+   <span style="margin-left:auto;display:flex;gap:8px"><button class="tbtn" data-a="opsreject:${d.id}">어려워요 (성사 안 됨)</button><button class="tbtn opsgo" data-a="opsgoopen:${d.id}" ${ok?'':'aria-disabled="true"'}>공동구매 열기</button></span></div></div>`}).join('')}
 
 /* ④ 열림 · ⑤ 지난 */
 function opsOpen(){const ds=DEALS.filter(canBuy);if(!ds.length)return '<div class="t-sub" style="padding:30px 0">지금 열려 있는 모여구매가 없어요</div>';
- return `<div class="opsw"><table class="opst"><thead><tr><th>제품</th><th>확정가</th><th>후기지수가 낸 가격</th><th>구매 기간</th><th class="r">참여</th><th>구매 수</th><th>구매 링크</th><th></th></tr></thead><tbody>
- ${ds.map(d=>{const x=dItem(d),p=dDealPrice(d),pp=dAsk(d);return `<tr><td>${opsProd(x)}</td><td class="num"><b>${won(p)}</b> <span class="mpc">${offOf(d,p)}%</span></td><td class="num t-sub">${p!==pp?`${won(pp)} (${offOf(d,pp)}%)`:'같음'}</td>
+ return `<div class="opsw"><table class="opst"><thead><tr><th>제품</th><th>공동구매가</th><th>구매 기간</th><th class="r">참여</th><th>판매 수</th><th>링크</th><th></th></tr></thead><tbody>
+ ${ds.map(d=>{const x=dItem(d),p=dDealPrice(d);return `<tr><td>${opsProd(x)}</td><td class="num"><b>${won(p)}</b> <span class="mpc">${offOf(d,p)}%</span></td>
   <td><span class="t-cap">${endText(d)}까지</span> ${ddayEl(d)}</td><td class="r num">${nf(dCount(d))}명</td>
-  <td><span class="opsin"><input type="number" min="0" step="1" value="${opsSold(d)}" data-ops="sold:${d.id}" aria-label="구매 수">개</span></td>
-  <td><input class="opslink" type="url" placeholder="브랜드가 준 구매 링크" value="${escA(S.opsLink[d.id]||'')}" data-ops="link:${d.id}" aria-label="구매 링크"></td>
-  <td class="r"><div style="display:flex;gap:6px;justify-content:flex-end"><button class="tbtn" data-a="opsend:${d.id}">구매 기간 끝내기</button><button class="tbtn" data-a="deal:${d.id}">고객 화면</button></div></td></tr>`}).join('')}</tbody></table></div>`}
+  <td><span class="opsin"><input type="number" min="0" step="1" value="${opsSold(d)}" style="width:64px" data-ops="sold:${d.id}" aria-label="판매 수">개</span></td>
+  <td>${d.link?`<a class="t-cap" href="${escA(d.link)}" target="_blank" rel="noopener">${escA(d.link.replace(/^https:\/\//,'').slice(0,18))}…</a>`:'<span class="t-cap">없음</span>'}</td>
+  <td class="r"><div style="display:flex;gap:6px;justify-content:flex-end"><button class="tbtn" data-a="opsig:${d.id}">인스타 글</button><button class="tbtn" data-a="opsend:${d.id}">기간 끝내기</button><button class="tbtn" data-a="deal:${d.id}">고객 화면</button></div></td></tr>${S.opsDocOpen==='ig:'+d.id?`<tr><td colspan="7">${opsIg(d)}</td></tr>`:''}`}).join('')}</tbody></table></div>`}
 function opsPast(){const ds=DEALS.filter(d=>dSt(d)==='past');if(!ds.length)return '<div class="t-sub" style="padding:30px 0">지난 모여구매가 없어요</div>';
  return `<div class="opsw"><table class="opst"><thead><tr><th>제품</th><th>결과</th><th>가격</th><th class="r">참여</th><th>모집 마감</th><th></th></tr></thead><tbody>
  ${ds.map(d=>{const x=dItem(d),p=dDealPrice(d);return `<tr><td>${opsProd(x)}</td><td>${d.state==='failed'?`<span class="opsv no">성사 안 됨</span> <span class="t-cap">${d.why}</span>`:'<span class="opsv ok">성사</span>'}</td>
@@ -3881,20 +3863,20 @@ function opsStats(){const w=OPS_WEEKS[OPS_WEEKS.length-1],f=P.reduce((a,p)=>a+p.
 /* 모여구매 현황 — 진행 상황과 돈이 되는 숫자를 한 화면에 */
 function opsMstat(){const ds=DEALS,hit=ds.filter(d=>d.state!=='gathering'||dReached(d)),ok=ds.filter(d=>['open','done'].includes(d.state)),ans=ds.filter(d=>['open','done','failed'].includes(d.state));
  const joins=ds.reduce((a,d)=>a+dCount(d),0),sold=ok.reduce((a,d)=>a+opsSold(d),0),gmv=ok.reduce((a,d)=>a+opsSold(d)*dDealPrice(d),0),okJoin=ok.reduce((a,d)=>a+dCount(d),0);
- const stN={gathering:'모으는 중',proposing:'브랜드와 협상 중',open:'열림',done:'지난 (성사)',failed:'성사 안 됨'};
+ const stN={gathering:'모으는 중',proposing:'브랜드 답변 기다림',open:'열림',done:'지난 (성사)',failed:'성사 안 됨'};
  const want=opsCands().filter(x=>opsCheck(x).ok).sort((a,b)=>opsJjim(b)-opsJjim(a)).slice(0,5);
  return `<div class="opstiles">${opsStat('참여',nf(joins)+'명','모든 모여구매 합')}${opsStat('제안 인원 도달률',pct(hit.length,ds.length)+'%',`모든 ${ds.length}건 중 ${hit.length}건`)}
   ${opsStat('성사율',pct(ok.length,ans.length)+'%',`브랜드 답을 받은 ${ans.length}건 중 ${ok.length}건`)}${opsStat('구매',nf(sold)+'개',`성사된 참여 ${nf(okJoin)}명 대비 ${pct(sold,okJoin)}%`)}</div>
- <div class="opstiles" style="margin-top:12px">${opsStat('거래액',won(gmv),'확정가 × 구매 수')}${opsStat('모으는 중',ds.filter(d=>d.state==='gathering').length+'건','지금 사람을 모으는 제품')}
+ <div class="opstiles" style="margin-top:12px">${opsStat('거래액',won(gmv),'공동구매가 × 판매 수')}${opsStat('모으는 중',ds.filter(d=>d.state==='gathering').length+'건','지금 사람을 모으는 제품')}
   ${opsStat('열려 있음',ds.filter(canBuy).length+'건','구매 기간 중')}${opsStat('후보',opsCount('cand')+'개','자동 기준을 통과한 제품')}</div>
- ${opsSecH('모여구매마다','구매 수는 ‘열림’ 칸에서 넣어요.',ds.length)}
- <div class="opsw"><table class="opst"><thead><tr><th>제품</th><th>상태</th><th class="r">참여</th><th>제안 인원</th><th class="r">확정가</th><th class="r">구매</th><th class="r">거래액</th></tr></thead><tbody>
+ ${opsSecH('모여구매마다','판매 수는 ‘열림’ 칸에서 넣어요.',ds.length)}
+ <div class="opsw"><table class="opst"><thead><tr><th>제품</th><th>상태</th><th class="r">참여</th><th>제안 인원</th><th class="r">공동구매가</th><th class="r">판매</th><th class="r">거래액</th></tr></thead><tbody>
   ${ds.slice().sort((a,b)=>dCount(b)-dCount(a)).map(d=>{const r=d.state!=='gathering'||dReached(d),p=dDealPrice(d),s=opsSold(d),fin=['open','done'].includes(d.state);return `<tr><td>${opsProd(dItem(d))}</td><td><span class="opsv ${fin?'ok':'no'}">${stN[d.state]}</span></td><td class="r num">${nf(dCount(d))}명</td>
    <td class="num">${r?'넘음':`<span class="t-cap">${nf(dLeft(d))}명 남음</span>`}</td><td class="r num">${fin?won(p):'-'}</td><td class="r num">${fin?nf(s)+'개':'-'}</td><td class="r num">${fin?won(s*p):'-'}</td></tr>`}).join('')}</tbody></table></div>
  ${opsSecH('찜이 많은데 아직 열지 않은 제품','다음에 열 후보예요.')}
  <div class="opsw"><table class="opst"><thead><tr><th>제품</th><th>후기지수</th><th class="r">찜</th><th class="r">소비자가</th><th></th></tr></thead><tbody>
   ${want.map(x=>{const L=labOf(x);return `<tr><td>${opsProd(x)}</td><td><span class="opsl" style="color:${LCOL(L)}">${S.bv&&!(L==='표본 부족'||pend(x))?'':`<span class="dot" style="background:${LDOT(L)}"></span>`}${idxLab(x,L)}</span></td><td class="r num">${nf(opsJjim(x))}</td><td class="r num">${won(x.price)}</td><td class="r"><button class="tbtn" data-a="opstab:cand">후보에서 보기</button></td></tr>`}).join('')||`<tr><td colspan="5" class="t-sub">지금 후보가 없어요</td></tr>`}</tbody></table></div>
- <div class="t-cap" style="margin-top:14px">안내: 구매 수는 가상이에요. 실제로는 브랜드가 알려준 판매 수를 넣어요.</div>`}
+ <div class="t-cap" style="margin-top:14px">안내: 판매 수는 가상이에요. 실제로는 브랜드 커넥트 성과 화면의 판매 수를 넣어요.</div>`}
 
 const opsNavBtn=([k,t],n)=>`<button class="${S.opsTab===k?'on':''}" data-a="opstab:${k}">${t}${n?` <span class="num">${n}</span>`:''}</button>`;
 const opsPage=()=>`<div class="opshead"><div class="wrap opshw"><b>후기지수 운영 콘솔</b>
@@ -3902,7 +3884,7 @@ const opsPage=()=>`<div class="opshead"><div class="wrap opshw"><b>후기지수 
  <div class="wrap opslay" style="padding-bottom:80px"><aside class="opsside">
   <div class="opsk">리뷰 운영</div><nav class="opsrv">${OPS_REV.map(x=>opsNavBtn(x,opsRevCount(x[0]))).join('')}</nav>
   <div class="opsk" style="margin-top:22px">모여구매</div><nav class="opsrv">${opsNavBtn(['mstat','현황'])}</nav><nav class="opsnav">${OPS_TABS.map(x=>opsNavBtn(x,opsCount(x[0]))).join('')}</nav></aside>
- <div><div class="opsmain">${{todo:opsTodo,prods:opsProds,check:opsChk,reqs:opsReqTab,stats:opsStats,mstat:opsMstat,cand:opsCand,gather:opsGather,propose:opsPropose,open:opsOpen,past:opsPast,contract:opsContract}[S.opsTab]()}</div>
+ <div><div class="opsmain">${{todo:opsTodo,prods:opsProds,check:opsChk,reqs:opsReqTab,stats:opsStats,mstat:opsMstat,cand:opsCand,gather:opsGather,propose:opsPropose,open:opsOpen,past:opsPast}[S.opsTab]()}</div>
  <div class="foot" style="padding-left:0"><div class="t-cap">안내: 콘솔에서 바꾼 내용은 이 화면을 닫기 전까지 소비자 화면에 그대로 반영돼요. 콘솔의 찜 수 · 기록 최저가 · 수집 현황 · 지표는 가상이에요.</div></div></div></div>`;
 
 
@@ -4092,9 +4074,10 @@ document.addEventListener('click',e=>{
   case'opsdoc':S.opsDocOpen=S.opsDocOpen===v?null:v;S.keepTop=1;draw();break;
   case'opssent':{const c=S.opsCon[v]=S.opsCon[v]||{};(c.sent=c.sent||[]).push(opsDays(0));S.keepTop=1;draw();say(`보낸 날을 기록했어요. 답변 기한은 ${opsDays(ANS_DAYS)}이에요`);break}
   case'opsnoans':{const d=dealOf(v);d.state='failed';d.why='브랜드의 답이 없었어요';S.keepTop=1;draw();say('성사 안 됨으로 기록했어요. 참여자에게 알림이 가요');break}
-  case'opsreject':{const d=dealOf(v);d.state='failed';d.why='브랜드가 제안을 받지 않았어요';S.keepTop=1;draw();say('성사 안 됨으로 기록했어요. 참여자에게 알림이 가요');break}
-  case'opsgoopen':{const d=dealOf(v),pin=S.opsOffer[v]??dAsk(d);if(offerVerdict(d,pin)!=='open'){say('기준선보다 비싸 열 수 없어요 — 다시 협상하거나 성사 안 됨으로 닫아 주세요');break}
-   d.prop=dAsk(d);d.offer=pin;d.state='open';d.saleEnd=Date.now()+(S.opsEndDays[v]??5)*864e5;S.keepTop=1;draw();say(`${won(pin)}으로 열었어요. 참여자에게 먼저 알림이 가요`);break}
+  case'opsreject':{const d=dealOf(v);d.state='failed';d.why='브랜드가 이번엔 어렵다고 했어요';S.keepTop=1;draw();say('성사 안 됨으로 기록했어요. 참여자에게 알림이 가요');break}
+  case'opsgoopen':{const d=dealOf(v),pin=S.opsOffer[v],lk=S.opsLink[v]||'';if(!(pin>0&&pin<dPrice(d))){say('판매가보다 싼 공동구매가를 넣어 주세요');break}if(!NAVER_LINK.test(lk)){say('네이버 공동구매 링크(https://…naver.com 또는 naver.me)를 넣어 주세요');break}
+   d.offer=pin;d.link=lk;d.state='open';d.saleEnd=Date.now()+(S.opsEndDays[v]??5)*864e5;S.keepTop=1;draw();say(`${won(pin)}으로 열었어요. 참여자에게 먼저 알림이 가요`);break}
+  case'opsig':S.opsDocOpen=S.opsDocOpen==='ig:'+v?null:'ig:'+v;S.keepTop=1;draw();break;
   case'opsend':{const d=dealOf(v);d.state='done';d.saleEnd=Date.now()-1;S.keepTop=1;draw();say('구매 기간을 끝냈어요');break}
   case'cmpback':Object.assign(S,S.cmpPrev||{screen:'home'});S.cmpPrev=null;S.resetTop=1;navBack=1;draw();break;
   case'favseg':S.favSeg=v;S.resetTop=1;draw();break;
@@ -4204,15 +4187,16 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{if(e.target.matches('.rng input'))rangeLive(e.target);else if(e.target.matches('[data-cq]'))catLive(e.target);else if(e.target.matches('[data-sq]'))searchLive(e.target)});
 document.addEventListener('input',e=>{const t=e.target;
  if(t.matches('[data-offer]')){const d=dealOf(t.dataset.offer),v=Math.round(+t.value||0);S.opsOffer[d.id]=v;
-  const box=document.querySelector(`[data-vd="${d.id}"]`);if(box)box.innerHTML=opsVerdictHtml(d,v);
-  const b=document.querySelector(`[data-oo="${d.id}"]`);if(b){if(offerVerdict(d,v)==='open')b.removeAttribute('aria-disabled');else b.setAttribute('aria-disabled','true')}}});
+  opsOkBtn(d)}
+ if(t.matches('[data-ops^="link:"]')){S.opsLink[t.dataset.ops.slice(5)]=t.value.trim();opsOkBtn(dealOf(t.dataset.ops.slice(5)))}});
+function opsOkBtn(d){const b=document.querySelector(`[data-a="opsgoopen:${d.id}"]`),v=S.opsOffer[d.id],ok=v>0&&v<dPrice(d)&&NAVER_LINK.test(S.opsLink[d.id]||'');if(b){if(ok)b.removeAttribute('aria-disabled');else b.setAttribute('aria-disabled','true')}}
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.ops)return;const [k,id,i]=t.dataset.ops.split(':');
  if(k==='need'){S.opsDraft[id].need=Math.max(10,Math.round(+t.value||NEED0))}
  else if(k==='dneed'){const d=dealOf(id);d.need=Math.max(10,Math.round(+t.value||NEED0));say('제안 인원을 바꿨어요. 소비자 화면에 바로 반영돼요')}
  else if(k==='blow'){const d=dealOf(id),a=Math.round(+t.value||0);if(a>0)d.blow=a;else delete d.blow;say('기준선에 넣었어요');S.keepTop=1;draw();return}
  else if(k==='ask'){const d=dealOf(id),a=Math.round(+t.value||0);if(a>0)d.prop=a;if(a>lineOf(d))say('기준선보다 비싼 가격이에요. 기준선 이하로 내 주세요')}
  else if(k==='end'){S.opsEndDays[id]=Math.min(30,Math.max(1,Math.round(+t.value||5)))}
- else if(k==='link'){S.opsLink[id]=t.value}
+ else if(k==='link'){S.opsLink[id]=t.value.trim()}
  else if(k==='sold'){S.opsSold[id]=Math.max(0,Math.round(+t.value||0))}
  else if(k==='memo'){S.opsMemo[id]=t.value}
  S.keepTop=1;draw()});
