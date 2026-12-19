@@ -3627,7 +3627,7 @@ const dealParts=(d,pc)=>{const x=dItem(d),L=labOf(x),gath=d.state==='gathering'&
  const chart=priceChart(x,{cls:'dsec',win90:true,mark:['open','done'].includes(d.state)?{p:dDealPrice(d),label:`모여구매 ${won(dDealPrice(d))}`}:null});
  const rev=`<section class="dsec"><div class="t-h">이 제품, 살 만할까요?</div>${MOA_AUTO(L)?`<div class="mdwhy">진짜 후기에서 ${LB('만족')}인 제품은 바로 모여구매에 올려요.</div>`:''}<div style="margin-top:10px">${reviewMini(x)}</div></section>`;
  const how=`<section class="dsec"><div class="t-h">이렇게 진행돼요</div>${mSteps(d)}
-  <div class="mrules">${[['tag','가격은 그대로 공개','열린 가격과 할인\u00a0폭을 숨기지 않아요'],['moa','열리면 누구나 구매','참여하지 않았어도 살 수 있어요'],['shield','결제 · 배송은 브랜드가','후기지수는 결제\u00a0정보를 받지 않아요']]
+  <div class="mrules">${[['tag','가격 공개','가격이 열리면 할인율과 함께 공개해요'],['moa','열리면 누구나 구매','참여하지 않았어도 살 수 있어요'],['shield','결제 · 배송은 브랜드가','후기지수는 결제\u00a0정보를 받지 않아요']]
    .map(([i,t,v])=>`<div class="mjg"><span class="mji">${ic(i,18,'var(--brand)',2)}</span><div><b>${t}</b><p>${v}</p></div></div>`).join('')}</div></section>`;
  const mid=midOf(x.sub).mid,rel=DEALS.filter(o=>o.id!==d.id&&midOf(dItem(o).sub).mid===mid&&(['gathering','proposing'].includes(o.state)||canBuy(o))).sort(msortF.hot).slice(0,4);
  const related=rel.length?`<section class="dsec"><div class="t-h">${mid}의 다른 모여구매</div><div class="mgrid2 ${pc?'four':''}" style="margin-top:6px">${rel.map(mcard).join('')}</div></section>`:'';
@@ -3651,7 +3651,7 @@ const homeMoa=pc=>{if(!S.moaOn)return '';const all=hmLive(),doms=DOMS().filter(d
   ${pc?'':`<button class="main" style="width:100%;height:50px;margin-top:12px" data-a="moa">모여구매 전체 보기</button>`}</div></section>`};
 /* 창 */
 const moaHowSheet=()=>`<div class="pad"><div class="t-h">어떻게 진행되나요</div>
- ${[['‘참여하기’만 누르세요','가격은 고르지 않아요. 참여해도 꼭 사야 하는 건 아니에요.'],['100명이 모여야 브랜드와 협상할 수 있어요','모이면 14일 더 모은 뒤 브랜드에 제안해요. 많이 모일수록 더 낮은 가격으로 협상할 수 있어요.'],['후기지수가 가격을 협상해요',MOA_TARGET+' 성사되지 않을 수도 있어요.'],['열리면 누구나 살 수 있어요','참여하신 분께는 열리자마자 먼저 알려드려요. 열린 가격과 할인 폭은 그대로 밝혀요. 구매 기간 동안 브랜드 페이지에서 사요.']]
+ ${[['‘참여하기’만 누르세요','가격은 고르지 않아요. 참여해도 꼭 사야 하는 건 아니에요.'],['100명이 모여야 브랜드와 협상할 수 있어요','모이면 14일 더 모은 뒤 브랜드에 제안해요. 많이 모일수록 더 낮은 가격으로 협상할 수 있어요.'],['후기지수가 가격을 협상해요',MOA_TARGET+' 성사되지 않을 수도 있어요.'],['열리면 누구나 살 수 있어요','참여하신 분께는 열리자마자 먼저 알려드려요. 가격이 열리면 할인율과 함께 공개해요. 구매 기간 동안 브랜드 페이지에서 사요.']]
   .map(([t,d2],i)=>`<div class="hrow"><span class="sn num">${i+1}</span><div><div style="font-size:15px;font-weight:700">${t}</div><div class="t-sub">${d2}</div></div></div>`).join('')}
  <div class="t-cap" style="margin-top:12px">10만 원 이상 제품은 50명이 모이면 제안해요.</div><div class="t-cap" style="margin-top:6px">${FEE}</div></div>`;
 
