@@ -711,6 +711,14 @@ body.pcmode .pfab{left:20px;bottom:100px}
 .pcroot .blink{font-size:14px}
 .moaline{display:flex;align-items:center;gap:8px;width:calc(100% - 40px);margin:24px 20px 0;min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:12px;font-size:14px;font-weight:600;color:var(--ink2)}
 .pcroot .moaline{width:100%;margin:28px 0 0}
+.moacard{display:flex;align-items:center;gap:12px;margin:16px 20px 0;padding:14px 14px 14px 16px;border-radius:14px;background:var(--brandBg)}
+.pcroot .moacard{margin:16px 0 0}
+.moacard .mci{width:36px;height:36px;border-radius:50%;background:var(--surface);display:grid;place-items:center;flex:none}
+.moacard .mcb{flex:1;min-width:0}.moacard .mck{font-size:12px;font-weight:700;color:var(--brand)}
+.moacard .mct{font-size:15px;font-weight:700;color:var(--ink);margin-top:1px;text-wrap:balance}.moacard .mcs{font-size:12.5px;color:var(--sub);margin-top:2px;text-wrap:pretty}
+.moacard .mcbtn{flex:none;min-height:40px;padding:0 16px;border-radius:20px;background:var(--brand);color:#fff;font-size:14px;font-weight:700;white-space:nowrap}
+.moacard .mcbtn.on{background:var(--surface);color:var(--brand);border:1px solid var(--brand)}
+@media (prefers-color-scheme:dark){.moacard .mcbtn{color:#0E1512}}
 .dleg{display:flex;gap:6px 14px;flex-wrap:wrap;margin-top:9px;font-size:13px;color:var(--ink2)}.dleg>span{display:inline-flex;align-items:center;gap:5px}
 .bstat{margin-top:16px;padding:2px 14px 12px;border-radius:12px;background:var(--tSand)}.bstat .dleg{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}.bstat .dleg b{margin-left:auto;padding-right:6px}
 .bnote{margin-top:12px;font-size:13px;color:var(--ink2)}
@@ -1754,8 +1762,13 @@ const siblings=p=>{const items=sortItems(allIn(p.sub).filter(x=>x.id!==p.id),'de
 // 리뷰 상세 → 모여구매는 맨 아래 한 줄뿐 (CLAUDE.md 2-8). 열린 제품만 · 탭이 켜져 있을 때만
 const moaLine=p=>{const d=activeDealFor(p.id);
  if(!d)return S.moaOn?`<button class="moaline" data-a="moareq:${p.id}" aria-pressed="${!!S.moaReq[p.id]}">${ic('moa',18,'var(--brand)')}<span style="flex:1;text-align:left">${S.moaReq[p.id]?'모여구매를 요청했어요':'이 제품 모여구매 요청하기'}</span><span class="t-cap">${S.moaReq[p.id]?'취소':''}</span></button>`:'';
- const t=d.state==='gathering'?'이 제품, 모여구매에서 사람을 모으는 중이에요':d.state==='proposing'?'이 제품, 브랜드에 공동구매를 제안했어요':`이 제품, 네이버 공동구매로 열렸어요 · ${offOf(d,dDealPrice(d))}% 할인`;   // 리뷰 화면이라 D-day는 넣지 않음
- return `<button class="moaline" data-a="deal:${d.id}">${ic('moa',18,'var(--brand)')}<span style="flex:1;text-align:left">${t}</span>${ic('chev',16,'var(--brand)',2.2)}</button>`};
+ return ''};   // 모여구매가 걸린 제품은 후기지수 바로 아래 카드(moaCard)로 — 대표 12-20 00:26
+/* 제품 상세 모여구매 카드 — 관심 있어 찾아본 제품에서 바로 참여(대표 12-20 00:26) · 리뷰 화면이라 D-day는 넣지 않음 */
+const moaCard=p=>{const d=activeDealFor(p.id);if(!d)return '';const c=dCount(d),j=myJoin(d),open=canBuy(d),L=dLeft(d);
+ const [h,sub,b]=open?[`네이버 공동구매로 열렸어요 · ${offOf(d,dDealPrice(d))}% 할인`,`공동구매가 ${won(dDealPrice(d))} · 공식 네이버스토어에서`,'공동구매 보기']
+  :d.state==='proposing'?['브랜드 답변을 기다리고 있어요',`${nf(c)}명이 모였어요`,'모여구매 보기']
+  :[c?`${nf(c)}명 참여 중`:'첫 참여자를 기다려요',L?`${nf(L)}명 더 모이면 브랜드에 제안해요`:'다 모였어요 · 브랜드에 제안해요',j?'참여 중':'참여하기'];
+ return `<div class="moacard"><span class="mci">${ic('moa',20,'var(--brand)')}</span><div class="mcb"><div class="mck">모여구매</div><div class="mct">${h}</div><div class="mcs">${sub}</div></div><button class="mcbtn ${j&&!open?'on':''}" data-a="deal:${d.id}">${b}</button></div>`};
 /* ── 후기 분석 중 (런칭 첫 모습 · 2026-12-07 대표 결정) — 분석 전 제품은 라벨 · 후기지수 없이 네이버 별점 · 리뷰 수 · 가격만 ── */
 const pdom=dom=>S.launch&&!S.real&&PEND_DOMS.includes(dom)||prepD(dom);
 const pendOrder=dom=>TAX[dom].flatMap(m=>m[1]).map(s=>[s,allIn(s).reduce((a,x)=>a+(x.nv?x.nv.c:0),0)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
@@ -1834,7 +1847,7 @@ const footer=p=>`${moaLine(p)}<div class="foot">
  <div class="t-cap" style="margin-top:8px">${p.real?`이 제품의 숫자는 공식 네이버스토어 실제 리뷰로 분석했어요(${p.anDay||'12.04 수집'})`:'안내: 프라이팬은 실제 후기로 분석했고, 다른 제품은 가상이에요'}</div></div>`;
 
 const body=p=>pend(p)?pendBody(p):`<div class="scr" id="scr">
- ${header(p)}${indexCard(p)}${carNote(p)}${highlights(p)}${safeCard(p)}${S.dv?catsCompact(p,S.dv==='b'):chipBar(p)+p.cats.filter(c=>c.m>0).map(c=>catBlock(p,c)).join('')}
+ ${header(p)}${indexCard(p)}${moaCard(p)}${carNote(p)}${highlights(p)}${safeCard(p)}${S.dv?catsCompact(p,S.dv==='b'):chipBar(p)+p.cats.filter(c=>c.m>0).map(c=>catBlock(p,c)).join('')}
  ${expBlock(p)}
  <button class="rowbtn" data-a="sheet:cons" style="border-top:.5px solid var(--line)"><span style="display:flex;align-items:center;gap:10px">${mk('-')}<span class="t-body" style="font-weight:700">아쉽다는 이야기만 모아보기</span></span>
   <span class="t-sub num" style="display:flex;align-items:center;gap:2px">${consAll(p).length}가지 ${ic('chev',16,'var(--meta)',2)}</span></button>
@@ -1974,6 +1987,7 @@ const pcLeft=p=>{if(pend(p))return pcLeftPend(p);const thin=LAB(p)==='표본 부
  <div class="lbtns"><button class="lbtn ${f?'on':''}" data-a="fav" aria-pressed="${f}">${ic('heart',19,f?'var(--brand)':'var(--ink2)',1.8,f?'var(--brand)':'none')}${f?'찜함':'찜하기'}</button>
   ${c&&cmpList(p).length>=2?`<button class="lbtn on cmpgo" data-a="compare:${p.sub}" style="background:var(--brandBg)">${ic('cmpi',19,'var(--brand)')}비교함 보기 · ${cmpList(p).length}개</button>`
   :`<button class="lbtn ${c?'on':''}" data-a="cmp" aria-pressed="${c}">${ic('cmpi',19,c?'var(--brand)':'var(--ink2)')}${c?'비교함에 있음':'비교함에 담기'}</button>`}</div>
+ ${moaCard(p)}
  ${thin&&!LIVE?`<button class="pmainbtn ${f?'on':''}" data-a="fav">${f?'후기 모이면 알려드릴게요':'후기 모이면 알려주세요'}</button>`
   :storeMain(p,'pmainbtn')+`<button class="plink" data-a="list:${p.sub}" style="display:flex;align-items:center;gap:2px;margin:12px auto 0;font-size:14px">같은 ${p.sub} ${nf(subCount(p.sub))}종과 비교 ${ic('chev',14,'var(--brand)',2.2)}</button>`}
  ${highlights(p).replace('<div class="pad">','<div>')}${simCmp(p,1)}
@@ -2414,11 +2428,12 @@ const homeParts=()=>{const dom=effDom(),I=interest(),st=readStats(),favs=Object.
    · 실제 제품 짝은 기획이 같은 종류 물건끼리인지 본 것(HERO_YES)만 씀 — 같은 소분류라도 신발장 벤치 · 책상처럼 다른 물건이 묶였음
    · 순서: 관심 있는 소분류(검색 · 본 목록 · 찜) 먼저, 나머지는 대분류가 번갈아 나오게. 새로고침하면 다른 짝부터(S.heroN)
    shortcut: 짝 검수는 사람이 봄(12-15 32짝 중 18짝 통과) — 다시 계산 뒤 새 짝은 기획이 보고 더함 */
-const HERO_DR=0.1,HERO_DI=15,HERO_OK=['만족','괜찮음'],HERO_YES=new Set(["k10244774931|k5333747488", "k10353663272|k6770938336", "k10408545968|k8436626803", "k10571367962|k12925088768", "k10709233458|k9465238740", "k10968458496|k12595464680", "k11048117906|k5569763340", "k11288543834|k6974021880", "k11716805545|k4988393853", "k12012272118|k6007058975", "k12313835446|k8888408148", "k12390046257|k12391042875", "k4764001503|k4780678405", "k4810413385|k6550360093", "k5195454465|k8681496893", "k5242951489|k7587830609", "k5255708024|k8231836037", "k6780748738|k8626559391"]);
+const HERO_DR=0.1,HERO_DI=15,HERO_OK=['만족','괜찮음'],HERO_YES=new Set(["k11601361656|k5195454465", "k10649885216|k12390046257", "k346729058|k6849879772", "k10244774931|k5333747488", "k10353663272|k6770938336", "k10408545968|k8436626803", "k10571367962|k12925088768", "k10709233458|k9465238740", "k10968458496|k12595464680", "k11048117906|k5569763340", "k11288543834|k6974021880", "k11716805545|k4988393853", "k12012272118|k6007058975", "k12313835446|k8888408148", "k12390046257|k12391042875", "k4764001503|k4780678405", "k4810413385|k6550360093", "k5195454465|k8681496893", "k5242951489|k7587830609", "k5255708024|k8231836037", "k6780748738|k8626559391"]);
+// 홈 비교 카드 짝: 다른 브랜드끼리만(대표 12-20 00:30 — 같은 브랜드 짝 3개를 다른 브랜드 짝으로: 쿠쿠 vs 쿠첸 6인용 밥솥 · 더블하트 vs 그린맘 PPSU 젖병 · 네이쳐러브메레 vs 호호에미 젖병세정제)
 const heroPairOf=sub=>{const xs=allIn(sub).filter(x=>!isThin(x)&&x.nv);let best=null;
  xs.forEach((a,i)=>xs.slice(i+1).forEach(b=>{const d=Math.abs(idxR(rateX(a))-idxR(rateX(b)));
   const lo=idxR(rateX(a))>=idxR(rateX(b))?b:a;
-  if(Math.abs(a.nv.r-b.nv.r)<=HERO_DR+1e-9&&d>=HERO_DI&&(!(a.real&&b.real)||HERO_OK.includes(labOf(lo))&&HERO_YES.has([a.id,b.id].sort().join('|'))&&cmpRows([a,b],sub).some(r=>r.k&&!r.small))&&(!best||d>best.d))best={sub,d,a:idxR(rateX(a))>=idxR(rateX(b))?a:b,b:idxR(rateX(a))>=idxR(rateX(b))?b:a}}));
+  if(a.brand!==b.brand&&Math.abs(a.nv.r-b.nv.r)<=HERO_DR+1e-9&&d>=HERO_DI&&(!(a.real&&b.real)||HERO_OK.includes(labOf(lo))&&HERO_YES.has([a.id,b.id].sort().join('|'))&&cmpRows([a,b],sub).some(r=>r.k&&!r.small))&&(!best||d>best.d))best={sub,d,a:idxR(rateX(a))>=idxR(rateX(b))?a:b,b:idxR(rateX(a))>=idxR(rateX(b))?b:a}}));
  return best};
 const heroPairs=()=>{const all=lsubs().map(heroPairOf).filter(Boolean),like=S.pOff?[]:[S.lastSub,...S.recentSubs,...Object.keys(S.fav).filter(k=>S.fav[k]).map(k=>(itemOf(k)||{}).sub)].filter(Boolean);
  const like0=all.filter(p=>like.includes(p.sub)).sort((x,y)=>like.indexOf(x.sub)-like.indexOf(y.sub)),d0=effDom();
