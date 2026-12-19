@@ -1458,10 +1458,17 @@ const scopeItems=sc=>[...P.map(p=>itemOf(p.id)).filter(inSc(sc)),...(SCI[sc]||(S
 // 대분류 · 중분류 제품 수는 한 번에 모두 셈(카테고리 화면이 수십 칸을 한꺼번에 물음)
 const scopeN=sc=>{if(!SCNT._){SCNT={_:1};ALL().forEach(x=>{const m=midOf(x.sub);SCNT[m.dom]=(SCNT[m.dom]||0)+1;SCNT[m.mid]=(SCNT[m.mid]||0)+1})}return SCNT[sc]||0};
 /* ── 소분류 단위 계산 — 목록 · 상세 · 표가 모두 이 함수들만 씁니다 ── */
-const byId=id=>P.find(p=>p.id===id);
+// 12-19 속도(대표 「필수」): 홈이 제품을 수천 번 찾는데 P.find 로 처음부터 훑어 분석 제품 4,768종에서 6초 넘게 걸렸음 → 찾기표(Map) ·
+// 소분류별 묶음 · norm 결과를 한 번만 만듦. P 가 통째로 바뀌면(길이 · 첫 · 끝 제품이 달라지면) 다시 만듦
+let PIX=null;
+const pIx=()=>{if(PIX&&PIX.n===P.length&&PIX.a===P[0]&&PIX.z===P[P.length-1])return PIX;
+ const id=new Map(),sub=new Map();P.forEach(p=>{if(!id.has(p.id))id.set(p.id,p);(sub.get(p.sub)||sub.set(p.sub,[]).get(p.sub)).push(p)});
+ return PIX={n:P.length,a:P[0],z:P[P.length-1],id,sub,nm:new WeakMap()}};
+const byId=id=>pIx().id.get(id);
 const pOf=id=>byId(id)||itemOf(id);   // 상세를 그릴 제품 — 실제 모드의 분석 전 제품(st)도 상세(분석 중 · 리뷰가 아직 적어요)를 가짐
 // 상세가 있는 제품과 목록용 제품을 같은 모양으로 맞춤
-const norm=p=>({...p,full:1,cs:Object.fromEntries(p.cats.filter(c=>!c.defect).map(c=>[c.k,[c.m,c.g]])),
+const norm=p=>{const ix=pIx(),c=ix.nm.get(p);if(c)return c;const r=norm0(p);ix.nm.set(p,r);return r};
+const norm0=p=>({...p,full:1,cs:Object.fromEntries(p.cats.filter(c=>!c.defect).map(c=>[c.k,[c.m,c.g]])),
  pro:(topPts(p,'+')[0]||{x:[0,'']}).x[1],con:(topPts(p,'-')[0]||{x:[0,'']}).x[1]});
 let MIDX=null;   // 목록용 제품 찾기표 — 실제 제품이 2만 개가 넘어 find 로는 느림(모드를 바꾸면 다시 만듦)
 const itemOf=id=>{const p=byId(id);if(p)return norm(p);const m=(MIDX||(MIDX=new Map(MINIS.map(x=>[x.id,x])))).get(id);return m&&(m.st?m:{...m,full:0,dom:midOf(m.sub).dom,mid:midOf(m.sub).mid})};
@@ -1469,7 +1476,7 @@ const itemOf=id=>{const p=byId(id);if(p)return norm(p);const m=(MIDX||(MIDX=new 
 let MALL=null,MBY=null;
 const mAll=()=>MALL||(MALL=MINIS.map(m=>itemOf(m.id)));
 const mBy=(k,v)=>{const t=(MBY||(MBY={}))[k]||(MBY[k]=mAll().reduce((g,x)=>((g.get(x[k])||g.set(x[k],[]).get(x[k])).push(x),g),new Map()));return t.get(v)||[]};
-const allIn=sub=>[...P.filter(p=>p.sub===sub).map(p=>itemOf(p.id)),...mBy('sub',sub)];
+const allIn=sub=>[...(pIx().sub.get(sub)||[]).map(p=>norm(p)),...mBy('sub',sub)];
 const subCount=sub=>allIn(sub).length;
 const allPend=sub=>{const xs=allIn(sub);return xs.length>0&&xs.every(pend)};   // 분석이 끝난 제품이 하나도 없는 소분류 → 리뷰 많은 순이 기본
 const lkey=sub=>allPend(sub)&&!SORTS(sub).some(k=>k[0]===S.lsort)?'rv':S.lsort;
