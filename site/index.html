@@ -566,6 +566,9 @@ body.pcmode{display:block;padding:0;background:var(--surface)}
 .csearch.pc{margin:0;width:420px;flex-shrink:0}
 .gnb .mega .mres{display:grid;height:auto;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px;padding-top:10px;padding-bottom:26px}
 .gnb .mega .mres[hidden],.gnb .mega [data-cpanes][hidden]{display:none}
+.gnb .mega .mfold{display:flex;justify-content:center;height:auto;border-top:1px solid var(--line);padding-top:0;padding-bottom:0}
+.mega .mfoldb{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 28px;font-size:14px;color:var(--sub)}
+.mega .mfoldb:hover{color:var(--ink)}
 .gnb .mega .mres .crow2{font-size:14px}
 /* ════ 프로토타입 전용 ‘샘플’ 버튼 ════ */
 .pfab{position:fixed;left:12px;bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:40}
@@ -1976,7 +1979,8 @@ const pcGnb=p=>{const cn=Object.keys(S.cmp).length,fn=Object.values(S.fav).filte
  ${S.mega?`<div class="mega" data-catroot><div class="wrap mhead">${catSearch(1)}${recentCats()}${scopeN(S.mega)?`<button class="tbtn" data-a="all:${S.mega}" style="margin-left:auto">${S.mega} 전체보기 <span class="num" style="color:var(--sub)">${nf(scopeN(S.mega))}</span></button>`:''}</div>
   <div class="wrap mres" data-cres ${S.cq.trim()?'':'hidden'}>${S.cq.trim()?catResults(S.cq):''}</div>
   <div class="wrap mwrap" data-cpanes ${S.cq.trim()?'hidden':''} style="grid-template-columns:repeat(${Math.max(5,Math.ceil(TAX[S.mega].length/2))},1fr)">${TAX[S.mega].map(([m,subs])=>`<div><div class="mh">${m}</div>
-  ${scopeN(m)?`<button class="ms" data-a="all:${m}">전체보기</button>`:''}${subs.map(x=>`<button class="ms ${x===p.sub&&m===p.mid?'cur':''}" data-a="${hasSub(x)?'list:'+x:'say:'+x+J(x,'은','는')+' 아직 준비 중이에요'}">${x}</button>`).join('')}</div>`).join('')}</div></div>`:''}
+  ${scopeN(m)?`<button class="ms" data-a="all:${m}">전체보기</button>`:''}${subs.map(x=>`<button class="ms ${x===p.sub&&m===p.mid?'cur':''}" data-a="${hasSub(x)?'list:'+x:'say:'+x+J(x,'은','는')+' 아직 준비 중이에요'}">${x}</button>`).join('')}</div>`).join('')}</div>
+  <div class="wrap mfold"><button class="mfoldb" data-a="megax" aria-label="${S.mega} 카테고리 접기">접기<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button></div></div>`:''}
  </header>`};
 
 const pcLeft=p=>{if(pend(p))return pcLeftPend(p);const thin=LAB(p)==='표본 부족',f=!!S.fav[p.id],c=!!S.cmp[p.id];
@@ -4070,6 +4074,7 @@ document.addEventListener('click',e=>{
   case'close':S.sheet=null;S.pendJoin=null;S.keepTop=1;draw();break;
   case'view':S.view=v;S.mega=null;S.act=null;S.crowXs={};S.resetTop=1;draw();break;
   case'mega':S.mega=S.mega===v?null:v;S.cq='';S.keepTop=1;draw();break;
+  case'megax':S.mega=null;S.cq='';S.keepTop=1;draw();break;   // 대분류 펼친 판 접기(대표 12-20 18:51)
   case'rmcmp':delete S.cmp[v];S.keepTop=1;draw();say('비교함에서 뺐어요');break;
   /* 목록: 정렬 · 기준 · 필터 */
   case'kcat':S.lsort=S.lsort==='cat:'+v?'rv':'cat:'+v;S.keepTop=1;draw();break;
