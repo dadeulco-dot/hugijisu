@@ -1109,6 +1109,7 @@ button.opstile:hover{border-color:var(--ink2)}
 .mbkx{font-size:12px;line-height:1.35;color:var(--ink);margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}
 .mbk.pc .mbkx{font-size:14px}
 .mbks{font-size:12px;font-weight:700;margin-top:3px}
+.mbdc{margin-top:10px;padding:0}
 .mbhd{padding:6px 0 10px;border-bottom:1px solid var(--line);margin-bottom:6px}
 .mbhd.pc{margin-bottom:16px}
 .mbhr{display:flex;align-items:center;gap:12px;margin-top:8px}
@@ -1591,7 +1592,7 @@ const validateAll=()=>[...P.flatMap(p=>validate(p).map(e=>p.id+': '+e)),...MINIS
 /* ── 상태 ── */
 const PCW=1024; // 이 폭 이상이면 PC 화면
 const S={pid:'f1',launch:false,pnoti:{},month:false,fav:{},cmp:{},sheet:null,toast:null,view:window.innerWidth>=PCW?'pc':'mo',mega:null,act:null,crowXs:{},spyHold:0,
- screen:'home',mby:'cat',mbrand:null,mbAll:false,mbq:'',mshut:{},bopen:{},mbN:12,mbmid:null,favSeg:'fav',bdom:null,bsub:null,bsort:'rv',bf:{good:false,pmin:null,pmax:null},opsTab:'todo',opsDone:{},opsSold:{},opsMemo:{},opsCon:{},opsDocOpen:null,opsGroup:'brand',opsEx:false,opsBig:{},opsOpen:null,opsDraft:{},opsOffer:{},opsEndDays:{},opsLink:{},moaOn:true,moaSeg:'live',moaDom:'전체',mcat:{dom:null,mid:null,sub:null},mf:{states:['gathering','talking','open'],pmin:null,pmax:null,off:0,soon:false,brands:[],mine:false},msort:'hot',   /* mf 초기값은 MF0() 와 같게 — 상태를 만들 때는 MF0 가 아직 정의 전 */
+ screen:'home',mby:'cat',mbrand:null,mbAll:false,mbq:'',mshut:{},bopen:{},mbN:12,mbmid:null,mbdom:null,favSeg:'fav',bdom:null,bsub:null,bsort:'rv',bf:{good:false,pmin:null,pmax:null},opsTab:'todo',opsDone:{},opsSold:{},opsMemo:{},opsCon:{},opsDocOpen:null,opsGroup:'brand',opsEx:false,opsBig:{},opsOpen:null,opsDraft:{},opsOffer:{},opsEndDays:{},opsLink:{},moaOn:true,moaSeg:'live',moaDom:'전체',mcat:{dom:null,mid:null,sub:null},mf:{states:['gathering','talking','open'],pmin:null,pmax:null,off:0,soon:false,brands:[],mine:false},msort:'hot',   /* mf 초기값은 MF0() 와 같게 — 상태를 만들 때는 MF0 가 아직 정의 전 */
  joins:{},moaNext:{},did:null,mPrev:null,pendJoin:null,dPrev:null,readNoti:{},nPrev:null,brand:null,follow:{},bPrev:null,storyK:null,goAfter:null,user:null,notiPref:{price:true,month:true,label:true,req:true},q:'',sqDone:false,recentQ:[],sOpen:false,requested:{},sPrev:null,focusSearch:false,hdom:'뷰티',hdomSet:false,pOff:false,entry:null,hrank:null,recent:[],phI:0,moaReq:{},hmDom:'전체',heroN:Math.floor(Math.random()*12),heroN0:0,cdom:'뷰티',cq:'',recentSubs:[],prev:null,catFocus:null,crTop:null,lsub:'프라이팬',lsort:'rv',csub:'프라이팬',cpair:[],cdiff:false,lastSub:null,protoOpen:false,showSold:true,f:{good:false,pmin:null,pmax:null,brands:[]}};
 S.heroN0=S.heroN;
 let toastT=0;
@@ -3489,14 +3490,23 @@ const REQ_LABS=['괜찮음','의견 갈림'];   // 요청으로 여는 라벨
 const dPaused=d=>{const L=labOf(dItem(d));return d.state==='gathering'&&!(MOA_AUTO(L)||(d.byReq&&REQ_LABS.includes(L)))};   // 2-8: 라벨이 바뀌면 새 모집 멈춤
 const MF0=()=>({states:['gathering','talking','open'],pmin:null,pmax:null,off:0,soon:false,brands:[],mine:false});
 const mfN=()=>{const f=S.mf;return (f.states.join()!=='gathering,talking,open'?1:0)+(f.pmin!=null||f.pmax!=null?1:0)+(f.off?1:0)+(f.soon?1:0)+f.brands.length+(f.mine?1:0)};
-const mList=()=>DEALS.filter(d=>mfOk(d)&&mcatOk(d)).sort(msortF[S.msort]);
+// 같은 브랜드는 바로 앞 3칸 안에 다시 오지 않게(4칸에 1개) · 앞 120개만 · 한 브랜드만 보는 화면 · 순서가 뜻인 정렬(가격 · 마감 · 할인 · 새로)은 그대로 — 대표 12-21 01:09
+const MDIV=['hot','idx','rv','near'];
+function mDiverse(xs,win=3,lim=120){const out=[],wait=[];let i=0;
+ while(out.length<xs.length){if(out.length>=lim){out.push(...wait,...xs.slice(i));break}
+  const rec=out.slice(-win).map(d=>dItem(d).brand),k=wait.findIndex(d=>!rec.includes(dItem(d).brand));
+  if(k>=0){out.push(wait.splice(k,1)[0]);continue}
+  if(i<xs.length){const d=xs[i++];if(rec.includes(dItem(d).brand))wait.push(d);else out.push(d);continue}
+  out.push(wait.shift())}
+ return out}
+const mList=()=>{const xs=DEALS.filter(d=>mfOk(d)&&mcatOk(d)).sort(msortF[S.msort]);return S.mbrand||!MDIV.includes(S.msort)?xs:mDiverse(xs)};
 // 카테고리 메뉴는 모여구매가 열린 곳만, 개수와 함께 (지금 필터 기준)
 const mCount=(lv,v)=>DEALS.filter(d=>mfOk(d)&&midOf(dItem(d).sub)[lv]===v).length;
 const mDoms=()=>DOMS().filter(d=>mCount('dom',d));
 const mMids=dom=>TAX[dom].map(m=>m[0]).filter(m=>mCount('mid',m));
 const mSubs=mid=>Object.values(TAX).flat().find(m=>m[0]===mid)[1].filter(s=>mCount('sub',s));
 const mcatName=()=>S.mby==='brand'?(S.mbrand?(S.mbmid?S.mbrand+' · '+S.mbmid:S.mbrand):'모든 브랜드'):S.mcat.sub||S.mcat.mid||S.mcat.dom||'전체';
-const mcatOk=d=>{if(S.mby==='brand')return !S.mbrand||dItem(d).brand===S.mbrand&&(!S.mbmid||midOf(dItem(d).sub).mid===S.mbmid);const {dom,mid}=midOf(dItem(d).sub);return (!S.mcat.dom||S.mcat.dom===dom)&&(!S.mcat.mid||S.mcat.mid===mid)&&(!S.mcat.sub||S.mcat.sub===dItem(d).sub)};
+const mcatOk=d=>{if(S.mby==='brand')return (!S.mbdom||midOf(dItem(d).sub).dom===S.mbdom)&&(!S.mbrand||dItem(d).brand===S.mbrand&&(!S.mbmid||midOf(dItem(d).sub).mid===S.mbmid));const {dom,mid}=midOf(dItem(d).sub);return (!S.mcat.dom||S.mcat.dom===dom)&&(!S.mcat.mid||S.mcat.mid===mid)&&(!S.mcat.sub||S.mcat.sub===dItem(d).sub)};
 const moaBounds=()=>{const ps=DEALS.map(dPrice);return [Math.floor(Math.min(...ps)/PSTEP)*PSTEP,Math.ceil(Math.max(...ps)/PSTEP)*PSTEP]};
 
 /* 상품 카드 (그리드) */
@@ -3505,7 +3515,7 @@ const mcatRows=()=>{const doms=mDoms(),c=S.mcat;
  const br=S.mby==='brand',cur=br?'브랜드':(c.dom||'전체');
  return `<div class="mtabs" role="tablist">${[...['전체',...doms].map(d=>[d,'mdom:'+d]),['브랜드','mby:brand']].map(([d,a])=>`<button role="tab" aria-selected="${cur===d}" class="${cur===d?'on':''}" data-a="${a}">${d}</button>`).join('')}
   <button class="mall" data-a="sheet:mcats" aria-label="카테고리 전체 보기">${ic('grid',18,'var(--ink2)')}</button></div>
- ${br&&!S.mbrand?`<div class="pad" style="padding-top:10px">${mbSearch(false)}</div>`:''}
+ ${br&&!S.mbrand?`<div class="pad" style="padding-top:10px">${mbSearch(false)}${mbDomChips()}</div>`:''}
  ${!br&&c.dom?row(mMids(c.dom).map(m=>[m,mCount('mid',m)]),c.mid,'mmid',`${c.dom} 전체`,'mdom:'+c.dom):''}
  ${!br&&c.mid?row(mSubs(c.mid).map(s=>[s,mCount('sub',s)]),c.sub,'msub',`${c.mid} 전체`,'mmid:'+c.mid):''}`};
 /* 카테고리 트리 (PC 왼쪽 · 모바일 ‘전체 카테고리’ 창) */
@@ -3516,7 +3526,20 @@ const mcatTree=(full=false)=>`<button class="mt0 ${!S.mcat.dom?'on':''}" data-a=
   ${od?mMids(d).map(m=>{const om=full||S.mcat.mid===m&&!S.mshut[m];return `<button class="mt2 ${S.mcat.mid===m&&!S.mcat.sub?'on':''}" data-a="${full?'mmid':'mtmid'}:${m}" ${full?'':`aria-expanded="${om}"`}><span>${full?'':mChev(om)}${m}</span><span class="num">${mCount('mid',m)}</span></button>
    ${om?mSubs(m).map(s=>`<button class="mt3 ${S.mcat.sub===s?'on':''}" data-a="msub:${s}"><span>${s}</span><span class="num">${mCount('sub',s)}</span></button>`).join(''):''}`}).join(''):''}`}).join('')}`;
 /* 브랜드별(대표 12-20 22:04 「브랜드 별 열린 제품」) — 지금 필터 기준 · 많은 순 */
-const mBrands=()=>{const o={};for(const d of DEALS)if(mfOk(d)){const b=dItem(d).brand;o[b]=(o[b]||0)+1}return Object.entries(o).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'ko'))};
+const mbOk=d=>mfOk(d)&&(!S.mbdom||midOf(dItem(d).sub).dom===S.mbdom);
+const dayKey=()=>{const t=new Date();return `${t.getFullYear()}-${t.getMonth()+1}-${t.getDate()}`};
+// 오늘의 순서 — 브랜드를 제품 수로 큰(20↑) · 중간(6 ~ 19) · 작은(5↓)으로 나눠 12칸마다 6 · 4 · 2로 섞음. 같은 묶음 안은 날짜로 섞어 날마다 바뀜(같은 날은 같음)
+function mbToday(g){const day=dayKey(),T=[[],[],[]];for(const b of Object.keys(g)){const n=g[b].length;T[n>=20?0:n>=6?1:2].push(b)}
+ T.forEach(t=>t.sort((a,b)=>hashS(day+'|'+a)-hashS(day+'|'+b)));const pat=[0,0,1,0,2,1,0,0,1,2,0,1],out=[];let k=0;
+ while(T.some(t=>t.length)){const want=pat[k++%pat.length];const t=T[want].length?T[want]:T.find(x=>x.length);out.push(t.shift())}
+ const r={};out.forEach((b,i)=>r[b]=i);return r}
+// idx: 제품 1 ~ 2개 브랜드가 점수 한두 개로 맨 위에 오지 않게 평균 88점 3개를 더해 셈
+const mbMetric={hot:ds=>-ds.reduce((a,d)=>a+dCount(d),0),idx:ds=>{const v=ds.map(d=>dItem(d)).filter(x=>x.n&&!['표본 부족','간단 분석'].includes(labOf(x))).map(x=>idxR(rateX(x)));return v.length?-(v.reduce((a,b)=>a+b,0)+3*88)/(v.length+3):1e9},rv:ds=>-ds.reduce((a,d)=>a+dItem(d).nv.c,0),
+ near:ds=>Math.min(...ds.map(nearKey)),end:ds=>Math.min(...ds.map(endKey)),off:ds=>-Math.max(0,...ds.map(d=>canBuy(d)?dOff(d):0)),
+ price:ds=>Math.min(...ds.map(dPrice)),priceD:ds=>-Math.max(...ds.map(dPrice)),new:ds=>Math.min(...ds.map(d=>d.at))};
+const mBrands=()=>{const g={};for(const d of DEALS)if(mbOk(d)){const b=dItem(d).brand;(g[b]=g[b]||[]).push(d)}const r=mbToday(g),f=mbMetric[S.msort]||(()=>0),m={};for(const b in g)m[b]=f(g[b]);
+ return Object.keys(g).sort((a,b)=>(m[a]-m[b])||(r[a]-r[b])).map(b=>[b,g[b].length])};
+const mbSortTxt=()=>{const nm=MSORTS.find(m=>m[0]===S.msort)[1].replace(/ \(열린 것\)/,'');return S.msort==='hot'&&!DEALS.some(d=>mbOk(d)&&dCount(d))?'오늘의 순서 · 매일 바뀌어요':`${nm.replace('소비자가','최저 소비자가')} · 같으면 오늘의 순서`}
 // 브랜드 찾기(대표 12-20 23:00) — 이름 · 초성 · 영문 대소문자 무시
 const mbNorm=t=>String(t).toLowerCase().replace(/[\s·&().,'-]/g,'');
 const mbHit=(b,q)=>{q=mbNorm(q);if(!q)return true;const n=mbNorm(b);return /^[ㄱ-ㅎ]+$/.test(q)?cho(n).includes(q):n.includes(q)};
@@ -3528,7 +3551,7 @@ function mbLive(inp){S.mbq=inp.value;S.mbN=12;const pc=S.view==='pc',box=documen
    고르기 전 = 브랜드마다 한 칸: 이름 · 열린 제품 수 · 만족 수 · 참여 · 대표 제품 4개(지금 정렬 순) → 브랜드를 한눈에 비교하고 고름
    고른 뒤 = 브랜드 머리(숫자 · 브랜드 후기지수로 가기) + 그 브랜드 안의 종류 칩 + 제품 */
 const mbAvg=ds=>{const v=ds.map(d=>dItem(d)).filter(x=>x.n&&!['표본 부족','간단 분석'].includes(labOf(x))).map(x=>idxR(rateX(x)));return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):null};   // 만족만 모으므로 「만족 N개」 대신 평균 후기지수
-const mbGroup=()=>{const g={};for(const d of DEALS)if(mfOk(d)){const b=dItem(d).brand;(g[b]=g[b]||[]).push(d)}return g};
+const mbGroup=()=>{const g={};for(const d of DEALS)if(mbOk(d)){const b=dItem(d).brand;(g[b]=g[b]||[]).push(d)}return g};
 const mbMini=d=>{const x=dItem(d),L=labOf(x);return `<button class="mbki" data-a="deal:${d.id}">${thumb(x,96,96,'thumb mbkt')}<span class="mbkx">${x.name}</span><span class="mbks num" style="color:${LCOL(L)}">${['표본 부족','간단 분석'].includes(L)?L:idxR(rateX(x))+' '+L}</span></button>`};
 const mbDir=pc=>{const bs=mBrandsQ();if(!bs.length)return mbNone();const g=mbGroup(),xs=bs.slice(0,S.mbN);
  return xs.map(([b,n])=>{const ds=g[b]||[],av=mbAvg(ds),ppl=ds.reduce((a,d)=>a+dCount(d),0),top=[...ds].sort(msortF[S.msort]).slice(0,4);
@@ -3541,8 +3564,9 @@ const mbHead=pc=>{const b=S.mbrand,ds=mbGroup()[b]||[],av=mbAvg(ds),ppl=ds.reduc
   <button class="tbtn" data-a="brand:${escA(b)}" style="flex-shrink:0">브랜드 후기지수 보기</button></div>
   ${ms.length>1?`<div class="fchips" style="margin-top:12px">${[['','전체',ds.length],...ms.map(([m,n])=>[m,m,n])].map(([v,t,n])=>`<button class="chip ${(S.mbmid||'')===v?'on':''}" data-a="mbmid:${escA(v)}">${t} <span class="num" style="opacity:.7">${n}</span></button>`).join('')}</div>`:''}</div>`};
 const mbDirMode=()=>S.mby==='brand'&&!S.mbrand;
+const mbDomChips=()=>{const doms=mDoms();if(doms.length<2)return '';return `<div class="fchips mbdc">${[['','전체'],...doms.map(d=>[d,d])].map(([v,t])=>`<button class="chip ${(S.mbdom||'')===v?'on':''}" data-a="mbdom:${v}">${t}</button>`).join('')}</div>`};
 const mBrandList=()=>{const q=S.mbq.trim(),bs=mBrandsQ(),all=q||S.mbAll||bs.length<=20,xs=all?bs:bs.slice(0,20);if(q&&!bs.length)return mbNone();
- return `${q?'':`<button class="mt0 ${!S.mbrand?'on':''}" data-a="mbr:">모든 브랜드 <span class="num">${DEALS.filter(mfOk).length}</span></button>`}
+ return `${q?'':`<button class="mt0 ${!S.mbrand?'on':''}" data-a="mbr:">모든 브랜드 <span class="num">${DEALS.filter(mbOk).length}</span></button>`}
  ${xs.map(([b,n])=>`<button class="mt3 mtb ${S.mbrand===b?'on':''}" data-a="mbr:${escA(b)}"><span>${b}</span><span class="num">${n}</span></button>`).join('')}
  ${all?'':`<button class="more" data-a="mball" style="margin-top:8px">브랜드 더 보기 <span class="num" style="color:var(--sub)">${nf(bs.length)}</span></button>`}`};
 const mByTabs=()=>`<div class="mby" role="tablist">${[['cat','카테고리'],['brand','브랜드']].map(([k,t])=>`<button role="tab" aria-selected="${S.mby===k}" class="${S.mby===k?'on':''}" data-a="mby:${k}">${t}</button>`).join('')}</div>`;
@@ -3578,7 +3602,7 @@ const moaBody=()=>{if(S.moaSeg==='mine')return `<div class="scr" id="scr"><div c
  <div class="msticky">${mcatRows()}<div class="ltool pad" style="border-top:0;padding-top:10px">
   <button class="tbtn" data-a="sheet:msort" style="flex:1;min-width:0">${ic('list',17,'var(--ink2)',2)}<span>${MSORTS.find(m=>m[0]===S.msort)[1]}</span></button>
   <button class="tbtn" data-a="sheet:mfilter" style="flex-shrink:0;${mfN()?'color:var(--brand);border-color:var(--brand)':''}">필터${mfN()?` <b class="num">${mfN()}</b>`:''}</button></div></div>
- <div class="pad" id="mlist">${mbDirMode()?`<div class="t-cap num" style="display:flex;align-items:center;gap:8px;min-height:32px"><span data-mbcnt>브랜드 ${nf(mBrandsQ().length)}곳</span><span>· 모여구매 많은 순</span>${mfN()?` <button class="plink" data-a="mreset">조건 풀기</button>`:''}</div><div data-mbdir>${mbDir(false)}</div>`:`${S.mby==='brand'?mbHead(false):''}<div class="t-cap num" style="display:flex;align-items:center;gap:8px;min-height:32px">${mcatName()} ${nf(xs.length)}종${mfN()?` <button class="plink" data-a="mreset">조건 풀기</button>`:''}</div>
+ <div class="pad" id="mlist">${mbDirMode()?`<div class="t-cap num" style="display:flex;align-items:center;gap:8px;min-height:32px"><span data-mbcnt>브랜드 ${nf(mBrandsQ().length)}곳</span><span>· ${mbSortTxt()}</span>${mfN()?` <button class="plink" data-a="mreset">조건 풀기</button>`:''}</div><div data-mbdir>${mbDir(false)}</div>`:`${S.mby==='brand'?mbHead(false):''}<div class="t-cap num" style="display:flex;align-items:center;gap:8px;min-height:32px">${mcatName()} ${nf(xs.length)}종${mfN()?` <button class="plink" data-a="mreset">조건 풀기</button>`:''}</div>
   ${xs.length?`<div class="mgrid2">${mShow(xs).map(mcard).join('')}</div>${mMore(xs)}`:mEmpty()}`}</div>
  <div class="foot"><div class="t-cap">찾는 제품이 없으면 그 제품의 후기 화면 <span style="white-space:nowrap">맨 아래에서</span> 모여구매를 요청할 수 있어요. <button class="plink" data-a="search">제품 찾기</button></div><div class="t-cap" style="margin-top:6px">${FEE}</div>${BRAND_ASK}${S.real?'':'<div class="t-cap" style="margin-top:6px">안내: 실제 프라이팬을 뺀 제품과 참여 인원은 가상이에요</div>'}</div></div>`};
 const dealTop=()=>`<div class="top"><button class="ib" data-a="dealback" aria-label="뒤로">${ic('back',22,'var(--ink)')}</button>
@@ -3595,9 +3619,9 @@ const pcMoa=()=>{const xs=mList();return pcProto()+pcGnb({sub:null,mid:null})+`<
   <div class="t-sub" style="margin-top:4px">후기로 검증된 제품, 모이면 네이버 공동구매로 열려요 · <button class="plink" style="font-size:inherit" data-a="sheet:moahow">어떻게 진행되나요</button></div></div>
   ${S.moaSeg==='mine'?'':`<button class="tbtn" data-a="moaseg:mine">내 참여${Object.keys(S.joins).filter(x=>S.joins[x]).length?` <b class="num" style="color:var(--brand)">${Object.keys(S.joins).filter(x=>S.joins[x]).length}</b>`:''}</button>`}</div>
  ${S.moaSeg==='mine'?`<div style="max-width:720px;margin-top:14px">${moaMine()}</div>`:`<div style="margin-top:14px">${buyBanner()}</div>
- <div class="lgrid" style="margin-top:14px"><aside class="lside mside">${mByTabs()}${S.mby==='brand'?`<div style="margin-top:10px">${mbSearch(true)}</div><div class="mtree" data-mblist style="margin-top:8px">${mBrandList()}</div>`:`<div class="mtree" style="margin-top:10px">${mcatTree()}</div>`}
+ <div class="lgrid" style="margin-top:14px"><aside class="lside mside">${mByTabs()}${S.mby==='brand'?`<div style="margin-top:10px">${mbSearch(true)}${mbDomChips()}</div><div class="mtree" data-mblist style="margin-top:8px">${mBrandList()}</div>`:`<div class="mtree" style="margin-top:10px">${mcatTree()}</div>`}
   <div class="sh" style="margin-top:22px">필터</div>${mfilters()}${mfN()?`<button class="more" data-a="mreset" style="margin-top:10px">조건 풀기</button>`:''}</aside>
-  <main style="min-width:0" id="mlist">${moaOpenNow(true)}${moaHot(true)}${S.mby==='brand'&&S.mbrand?mbHead(true):''}<div class="sortrow" style="margin-top:${moaHot(true)?18:0}px"><span class="t-sub num">${mbDirMode()?`<span data-mbcnt>브랜드 ${nf(mBrandsQ().length)}곳</span> · 모여구매 많은 순`:`${mcatName()} ${nf(xs.length)}종`}</span>
+  <main style="min-width:0" id="mlist">${moaOpenNow(true)}${moaHot(true)}${S.mby==='brand'&&S.mbrand?mbHead(true):''}<div class="sortrow" style="margin-top:${moaHot(true)?18:0}px"><span class="t-sub num">${mbDirMode()?`<span data-mbcnt>브랜드 ${nf(mBrandsQ().length)}곳</span> · ${mbSortTxt()}`:`${mcatName()} ${nf(xs.length)}종`}</span>
    <select class="lsel" data-change="msort" style="margin-left:auto" aria-label="정렬">${MSORTS.map(([k,t])=>`<option value="${k}" ${S.msort===k?'selected':''}>${t}</option>`).join('')}</select></div>
    ${mbDirMode()?`<div class="mbdirp" data-mbdir>${mbDir(true)}</div>`:xs.length?`<div class="mgrid4">${mShow(xs).map(mcard).join('')}</div>${mMore(xs)}`:mEmpty()}</main></div>`}
  <div class="foot"><div class="t-cap">찾는 제품이 없으면 그 제품의 후기 화면 <span style="white-space:nowrap">맨 아래에서</span> 모여구매를 요청할 수 있어요. <button class="plink" data-a="search">제품 찾기</button></div><div class="t-cap" style="margin-top:6px">${FEE}</div>${BRAND_ASK}${S.real?'':'<div class="t-cap" style="margin-top:6px">안내: 실제 프라이팬을 뺀 제품과 참여 인원은 가상이에요</div>'}</div></div>`};
@@ -4211,6 +4235,7 @@ document.addEventListener('click',e=>{
   case'mtdom':if(S.mcat.dom===v&&!S.mcat.mid){S.mshut[v]=!S.mshut[v];S.keepTop=1;draw()}else{S.mshut[v]=false;S.mby='cat';S.mbrand=null;S.mcat={dom:v,mid:null,sub:null};S.keepTop=1;S.mToList=1;draw()}break;
   case'mtmid':if(S.mcat.mid===v&&!S.mcat.sub){S.mshut[v]=!S.mshut[v];S.keepTop=1;draw()}else{S.mshut[v]=false;S.mshut[midOf(Object.values(TAX).flat().find(m=>m[0]===v)[1][0]).dom]=false;S.mby='cat';S.mbrand=null;S.mToList=1;S.mcat={dom:midOf(Object.values(TAX).flat().find(m=>m[0]===v)[1][0]).dom,mid:v,sub:null};S.keepTop=1;draw()}break;
   case'mbmore':S.mbN+=12;S.keepTop=1;draw();break;
+  case'mbdom':S.mbdom=v||null;S.mbN=12;S.mbmid=null;S.keepTop=1;S.mToList=1;draw();break;
   case'mbmid':S.mbmid=v||null;S.keepTop=1;S.mToList=1;draw();break;
   case'bdomt':{const ss=bSubs().filter(s=>midOf(s).dom===v);S.bopen[v]=!(S.bopen[v]!==undefined?S.bopen[v]:ss.includes(S.bsub))};S.keepTop=1;draw();break;
   case'mmid':S.mby='cat';S.mbrand=null;S.mToList=1;S.mcat={dom:midOf(Object.values(TAX).flat().find(m=>m[0]===v)[1][0]).dom,mid:v,sub:null};S.sheet=null;S.keepTop=1;draw();break;
