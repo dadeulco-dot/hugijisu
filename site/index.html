@@ -3481,8 +3481,8 @@ const moaHot=pc=>{if(S.moaSeg==='mine'||S.mcat.dom||mfN())return '';const xs=DEA
  return `<section class="mhot ${pc?'pc':''}"><div class="mhoth"><div class="t-h">${any?'지금 많이 모이는 제품':'먼저 모여 볼 제품'}</div><div class="t-cap">${any?'참여 많은 순':`리뷰 많은 ${LB('만족')} 제품`}</div></div>
  <ol class="mrks">${xs.map((d,i)=>{const x=dItem(d),c=dCount(d),N=needOf(d);return `<li><button class="mrk" data-a="deal:${d.id}"><span class="mrkn num">${i+1}</span>${thumb(x,48,48,'thumb mrki')}
   <span class="mrkx"><span class="mrkb">${x.brand}</span><span class="mrkt">${x.name}</span><span class="mrkp num">${c?`<b>${nf(c)}명</b> 참여 · ${nf(N)}명이면 제안`:`${nf(N)}명이 모이면 제안해요`}</span></span></button></li>`}).join('')}</ol></section>`};
-// B 브랜드 제휴 문의(대표 12-19 16:54) — 메일 앱으로
-const BRAND_ASK=`<div class="t-cap" style="margin-top:6px">브랜드 담당자이신가요? <a class="plink" href="mailto:help@hugijisu.com?subject=${encodeURIComponent('[후기지수] 모여구매 브랜드 제휴 문의')}">브랜드 제휴 문의</a></div>`;
+// B 브랜드 제휴 문의(대표 12-19 16:54 · 12-20 10:05 링크 빼고 주소만 글자로)
+const BRAND_ASK=`<div class="t-cap" style="margin-top:6px">브랜드 제휴 문의 : <span style="white-space:nowrap;user-select:all">help@hugijisu.com</span></div>`;
 // 목록은 60개씩 — 2,270종을 한 번에 그리면 느린 폰에서 3초 넘게 멈춤(12-19 측정). 카테고리 · 정렬 · 필터가 바뀌면 처음부터
 const mShow=xs=>{const sig=JSON.stringify([S.mcat,S.msort,S.mf]);if(S.mSig!==sig){S.mSig=sig;S.mN=60}return xs.slice(0,S.mN)};
 const mMore=xs=>xs.length>S.mN?`<button class="more" data-a="mmore" style="width:100%;margin-top:20px">더 보기 <span class="num" style="color:var(--sub)">${nf(S.mN)} / ${nf(xs.length)}</span></button>`:'';
