@@ -3771,6 +3771,15 @@ const opsRep=d=>{const x=dItem(d),no=x.real&&String(x.id).replace(/^k/,''),ok=no
  <p>운영 소통판에 아래 한 줄을 남기면 운영팀이 만들어 맥 운영방 폴더에 둬요.</p>
  <p class="num" style="font-weight:700">리포트 요청: 상품번호 ${no} · 참여 ${dCount(d)}명</p>
  <p class="t-cap">만드는 순서(운영팀)<br>① 맥에서 <span class="nw">python3 리포트_재료_모으기.py ${no}</span><br>② 작업 공간에서 <span class="nw">bash make_report.sh ${no} 재료폴더 ${dCount(d)}</span></p>`}</div>`};
+// 서버 반영 명령(개발 PR #14 scripts/moa.mjs 형식 · 12-20) — 웹 운영 콘솔(런칭 뒤)이 생기기 전까지 운영팀이 이 한 줄을 실행
+const shq=t=>'"'+String(t).replace(/["\\$`]/g,'\\$&')+'"';
+const ymd=ms=>{const t=new Date(ms);return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`};
+function opsCmdOf(d){const x=dItem(d),no=x.real&&String(x.id).replace(/^k/,'');if(!no)return null;const nm=shq(x.name);
+ return d.state==='open'?`node scripts/moa.mjs open ${no} ${d.offer} ${ymd(d.saleEnd)} ${d.link} ${nm}`:`node scripts/moa.mjs fail ${no} ${shq(d.why)} ${nm}`}
+const opsCmdBox=()=>{const d=dealOf(S.opsCmd);if(!d)return '';const c=opsCmdOf(d);
+ return `<div class="opsdoc" style="margin:0 0 16px;max-width:none"><div style="display:flex;align-items:center;gap:10px"><b>서버에 반영할 한 줄 — ${d.state==='open'?'공동구매 열기':'성사 안 됨'}</b><button class="tbtn" style="margin-left:auto" data-a="opscmdx">닫기</button></div>
+ ${c?`<p class="t-cap">운영팀이 개발 운영 도구로 실행하면 참여자에게 알림과 메일이 가요. 마지막 따옴표 안 제품 이름은 메일 제목에 들어가니 길면 줄여도 돼요.</p><p class="num" style="font-weight:700;word-break:keep-all;overflow-wrap:anywhere;user-select:all">${escA(c)}</p>
+ ${d.state==='failed'?'<p class="t-cap">같은 종류 제품을 메일에 넣으려면 끝에 <span class="nw">"제품 이름|공식 스토어 제품 주소"</span>를 3개까지 붙여요. 주소는 smartstore · brand.naver.com 제품 주소만 · naver.me 같은 수수료 링크는 안 돼요.</p>':''}`:'<p>샘플 제품이라 서버에 반영할 명령이 없어요. 실제 제품에서 눌러 주세요.</p>'}</div>`};
 function opsPropose(){const ds=DEALS.filter(d=>d.state==='proposing');if(!ds.length)return '<div class="t-sub" style="padding:30px 0">브랜드 답변을 기다리는 모여구매가 없어요</div>';
  return ds.map(d=>{const x=dItem(d),pin=S.opsOffer[d.id]||'',lk=S.opsLink[d.id]||'',ok=pin>0&&pin<dPrice(d)&&NAVER_LINK.test(lk);return `<div class="opsbox" style="margin-top:14px">
   <div style="display:flex;align-items:center;gap:12px">${opsProd(x)}<span class="t-sub num" style="margin-left:auto">${nf(dCount(d))}명 · 모집 ${dU(d)?d.until+'에 마감':'마감 전'}</span></div>
@@ -3907,7 +3916,7 @@ const opsPage=()=>`<div class="opshead"><div class="wrap opshw"><b>후기지수 
  <div class="wrap opslay" style="padding-bottom:80px"><aside class="opsside">
   <div class="opsk">리뷰 운영</div><nav class="opsrv">${OPS_REV.map(x=>opsNavBtn(x,opsRevCount(x[0]))).join('')}</nav>
   <div class="opsk" style="margin-top:22px">모여구매</div><nav class="opsrv">${opsNavBtn(['mstat','현황'])}</nav><nav class="opsnav">${OPS_TABS.map(x=>opsNavBtn(x,opsCount(x[0]))).join('')}</nav></aside>
- <div><div class="opsmain">${{todo:opsTodo,prods:opsProds,check:opsChk,reqs:opsReqTab,stats:opsStats,mstat:opsMstat,cand:opsCand,gather:opsGather,propose:opsPropose,open:opsOpen,past:opsPast}[S.opsTab]()}</div>
+ <div><div class="opsmain">${S.opsCmd?opsCmdBox():''}${{todo:opsTodo,prods:opsProds,check:opsChk,reqs:opsReqTab,stats:opsStats,mstat:opsMstat,cand:opsCand,gather:opsGather,propose:opsPropose,open:opsOpen,past:opsPast}[S.opsTab]()}</div>
  <div class="foot" style="padding-left:0"><div class="t-cap">안내: 콘솔에서 바꾼 내용은 이 화면을 닫기 전까지 소비자 화면에 그대로 반영돼요. 콘솔의 찜 수 · 기록 최저가 · 수집 현황 · 지표는 가상이에요.</div></div></div></div>`;
 
 
@@ -4082,7 +4091,7 @@ document.addEventListener('click',e=>{
   case'moa':S.screen='moa';S.sheet=null;S.mega=null;S.sOpen=false;S.resetTop=1;draw();break;
   /* 운영 콘솔 */
   case'console':S.screen='console';if(window.innerWidth>=PCW)S.view='pc';S.sheet=null;S.mega=null;S.resetTop=1;draw();break;
-  case'opstab':S.opsTab=v;S.opsOpen=null;S.resetTop=1;draw();break;
+  case'opstab':S.opsTab=v;S.opsOpen=null;S.opsCmd=null;S.resetTop=1;draw();break;
   case'opsdone':{const i=v.indexOf(':'),id=i<0?v:v.slice(0,i);S.opsDone[id]=true;S.keepTop=1;draw();say(i<0?'확인했어요':v.slice(i+1));break}
   case'opsagain':{const d=dealOf(v);d.state='gathering';d.n=0;delete d.until;delete d.why;delete d.offer;delete d.prop;S.opsTab='gather';S.resetTop=1;draw();say('다시 모으기 시작했어요. 제안 인원이 모일 때까지 마감 없이 모아요');break}
   case'opsgroup':S.opsGroup=v;S.keepTop=1;draw();break;
@@ -4096,10 +4105,11 @@ document.addEventListener('click',e=>{
   case'opsch':{const [id,k]=v.split(':');(S.opsCon[id]=S.opsCon[id]||{}).ch=k;S.keepTop=1;draw();break}
   case'opsdoc':S.opsDocOpen=S.opsDocOpen===v?null:v;S.keepTop=1;draw();break;
   case'opssent':{const c=S.opsCon[v]=S.opsCon[v]||{};(c.sent=c.sent||[]).push(opsDays(0));S.keepTop=1;draw();say(`보낸 날을 기록했어요. 답변 기한은 ${opsDays(ANS_DAYS)}이에요`);break}
-  case'opsnoans':{const d=dealOf(v);d.state='failed';d.why='브랜드의 답이 없었어요';S.keepTop=1;draw();say('성사 안 됨으로 기록했어요. 참여자에게 알림이 가요');break}
-  case'opsreject':{const d=dealOf(v);d.state='failed';d.why='브랜드가 이번엔 어렵다고 했어요';S.keepTop=1;draw();say('성사 안 됨으로 기록했어요. 참여자에게 알림이 가요');break}
+  case'opscmdx':S.opsCmd=null;S.keepTop=1;draw();break;
+  case'opsnoans':{const d=dealOf(v);d.state='failed';d.why='브랜드의 답이 없었어요';S.opsCmd=v;S.keepTop=1;draw();say('성사 안 됨으로 기록했어요. 참여자에게 알림이 가요');break}
+  case'opsreject':{const d=dealOf(v);d.state='failed';d.why='브랜드가 이번엔 어렵다고 했어요';S.opsCmd=v;S.keepTop=1;draw();say('성사 안 됨으로 기록했어요. 참여자에게 알림이 가요');break}
   case'opsgoopen':{const d=dealOf(v),pin=S.opsOffer[v],lk=S.opsLink[v]||'';if(!(pin>0&&pin<dPrice(d))){say('판매가보다 싼 공동구매가를 넣어 주세요');break}if(!NAVER_LINK.test(lk)){say('네이버 공동구매 링크(https://…naver.com 또는 naver.me)를 넣어 주세요');break}
-   d.offer=pin;d.link=lk;d.state='open';d.saleEnd=Date.now()+(S.opsEndDays[v]??5)*864e5;S.keepTop=1;draw();say(`${won(pin)}으로 열었어요. 참여자에게 먼저 알림이 가요`);break}
+   d.offer=pin;d.link=lk;d.state='open';d.saleEnd=Date.now()+(S.opsEndDays[v]??5)*864e5;S.opsCmd=v;S.keepTop=1;draw();say(`${won(pin)}으로 열었어요. 참여자에게 먼저 알림이 가요`);break}
   case'opsrep':S.opsDocOpen=S.opsDocOpen==='rep:'+v?null:'rep:'+v;S.keepTop=1;draw();break;
   case'opsig':S.opsDocOpen=S.opsDocOpen==='ig:'+v?null:'ig:'+v;S.keepTop=1;draw();break;
   case'opsend':{const d=dealOf(v);d.state='done';d.saleEnd=Date.now()-1;S.keepTop=1;draw();say('구매 기간을 끝냈어요');break}
