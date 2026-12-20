@@ -1150,7 +1150,8 @@ const label_of=(n,rate)=>n<50?'표본 부족':idxR(rate)>=85?'만족':idxR(rate)
 const rateOf=p=>p.evalN?(p.probN-.5*(p.ph||0))/p.evalN:0;   // 새 세는 방법(12-10 확정 · 12-13 화면 적용): 좋은 점과 함께 아쉬움을 말한 후기(ph)는 반만
 // 런칭 첫 모습(2026-12-07 대표 결정): 뷰티 · 육아용품은 후기 수집 전에 제품부터 올림 → 분석 대상은 「후기 분석 중」(라벨 · 후기지수 없이 네이버 별점 · 리뷰 수만)
 const PEND_DOMS=['육아용품'],PREP_DOMS=['생활용품'];   // PREP: 12-15 실제 제품 목록만 올림 · 후기 수집은 육아 · 주방 수집 직후(대표 14:58) — 「분석 중」이 아니라 「분석 준비 중」으로 씀
-const prepD=dom=>S.real&&PREP_DOMS.includes(dom),prepL=x=>prepD(x.dom||midOf(x.sub).dom);   // 샘플의 「런칭 첫 모습」 보기에서만(실제 모드는 12-13부터 육아 분석 결과를 붙이고, 분석 전 제품은 st 로 「후기 분석 중」)
+const PREP_SUBS=['유아 전집','놀이책·사운드북'];   // 틀 없음 · 런칭 전 분석 안 함 → 「분석 준비 중」(기획 12-20 · 틀은 첫 월간 회차)
+const prepD=dom=>S.real&&PREP_DOMS.includes(dom),prepL=x=>prepD(x.dom||midOf(x.sub).dom)||S.real&&PREP_SUBS.includes(x.sub);   // 샘플의 「런칭 첫 모습」 보기에서만(실제 모드는 12-13부터 육아 분석 결과를 붙이고, 분석 전 제품은 st 로 「후기 분석 중」)
 const pend=x=>!!(x&&(x.st||S.launch&&!S.real&&PEND_DOMS.includes(x.dom||midOf(x.sub).dom)));   // 실제 제품 모드: 분석 전 제품(st)은 모두 후기지수 없음
 const few=x=>!!(x&&x.st==='few');
 const lite=x=>!!(x&&x.st==='lite');   // 12-14 대표 「간단 분석 준비」 — 후기 100 ~ 199건: 점수 없이 많이 나온 이야기만
