@@ -1088,6 +1088,7 @@ button.opstile:hover{border-color:var(--ink2)}
 .mtree button>span:first-child{display:flex;align-items:center;gap:4px;min-width:0}
 .mtc{flex-shrink:0;color:var(--tiny);transition:transform .15s ease-out}.mtc.on{transform:rotate(90deg);color:var(--ink2)}
 .mtree .mtb{padding-left:10px;font-size:14px}
+.mbs{margin:0}.mbs input{min-width:0}.csearch.pc.mbs{width:auto;height:42px}
 .mby{display:flex;gap:4px;padding:3px;border-radius:10px;background:var(--surface2)}
 .mby button{flex:1;display:flex;align-items:center;justify-content:center;height:36px;border-radius:8px;font-size:14px;font-weight:600;color:var(--sub)}
 .mby button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
@@ -1571,7 +1572,7 @@ const validateAll=()=>[...P.flatMap(p=>validate(p).map(e=>p.id+': '+e)),...MINIS
 /* ── 상태 ── */
 const PCW=1024; // 이 폭 이상이면 PC 화면
 const S={pid:'f1',launch:false,pnoti:{},month:false,fav:{},cmp:{},sheet:null,toast:null,view:window.innerWidth>=PCW?'pc':'mo',mega:null,act:null,crowXs:{},spyHold:0,
- screen:'home',mby:'cat',mbrand:null,mbAll:false,favSeg:'fav',bdom:null,bsub:null,bsort:'rv',bf:{good:false,pmin:null,pmax:null},opsTab:'todo',opsDone:{},opsSold:{},opsMemo:{},opsCon:{},opsDocOpen:null,opsGroup:'brand',opsEx:false,opsBig:{},opsOpen:null,opsDraft:{},opsOffer:{},opsEndDays:{},opsLink:{},moaOn:true,moaSeg:'live',moaDom:'전체',mcat:{dom:null,mid:null,sub:null},mf:{states:['gathering','talking','open'],pmin:null,pmax:null,off:0,soon:false,brands:[],mine:false},msort:'hot',   /* mf 초기값은 MF0() 와 같게 — 상태를 만들 때는 MF0 가 아직 정의 전 */
+ screen:'home',mby:'cat',mbrand:null,mbAll:false,mbq:'',favSeg:'fav',bdom:null,bsub:null,bsort:'rv',bf:{good:false,pmin:null,pmax:null},opsTab:'todo',opsDone:{},opsSold:{},opsMemo:{},opsCon:{},opsDocOpen:null,opsGroup:'brand',opsEx:false,opsBig:{},opsOpen:null,opsDraft:{},opsOffer:{},opsEndDays:{},opsLink:{},moaOn:true,moaSeg:'live',moaDom:'전체',mcat:{dom:null,mid:null,sub:null},mf:{states:['gathering','talking','open'],pmin:null,pmax:null,off:0,soon:false,brands:[],mine:false},msort:'hot',   /* mf 초기값은 MF0() 와 같게 — 상태를 만들 때는 MF0 가 아직 정의 전 */
  joins:{},moaNext:{},did:null,mPrev:null,pendJoin:null,dPrev:null,readNoti:{},nPrev:null,brand:null,follow:{},bPrev:null,storyK:null,goAfter:null,user:null,notiPref:{price:true,month:true,label:true,req:true},q:'',sqDone:false,recentQ:[],sOpen:false,requested:{},sPrev:null,focusSearch:false,hdom:'뷰티',hdomSet:false,pOff:false,entry:null,hrank:null,recent:[],phI:0,moaReq:{},hmDom:'전체',heroN:Math.floor(Math.random()*12),heroN0:0,cdom:'뷰티',cq:'',recentSubs:[],prev:null,catFocus:null,crTop:null,lsub:'프라이팬',lsort:'rv',csub:'프라이팬',cpair:[],cdiff:false,lastSub:null,protoOpen:false,showSold:true,f:{good:false,pmin:null,pmax:null,brands:[]}};
 S.heroN0=S.heroN;
 let toastT=0;
@@ -3484,7 +3485,7 @@ const mcatRows=()=>{const doms=mDoms(),c=S.mcat;
  const br=S.mby==='brand',cur=br?'브랜드':(c.dom||'전체');
  return `<div class="mtabs" role="tablist">${[...['전체',...doms].map(d=>[d,'mdom:'+d]),['브랜드','mby:brand']].map(([d,a])=>`<button role="tab" aria-selected="${cur===d}" class="${cur===d?'on':''}" data-a="${a}">${d}</button>`).join('')}
   <button class="mall" data-a="sheet:mcats" aria-label="카테고리 전체 보기">${ic('grid',18,'var(--ink2)')}</button></div>
- ${br?row(mBrands(),S.mbrand,'mbr','브랜드 전체','mbr:'):''}
+ ${br?`<div class="pad" style="padding-top:10px">${mbSearch(false)}</div><div data-mbchips>${mbChips()}</div>`:''}
  ${!br&&c.dom?row(mMids(c.dom).map(m=>[m,mCount('mid',m)]),c.mid,'mmid',`${c.dom} 전체`,'mdom:'+c.dom):''}
  ${!br&&c.mid?row(mSubs(c.mid).map(s=>[s,mCount('sub',s)]),c.sub,'msub',`${c.mid} 전체`,'mmid:'+c.mid):''}`};
 /* 카테고리 트리 (PC 왼쪽 · 모바일 ‘전체 카테고리’ 창) */
@@ -3496,8 +3497,17 @@ const mcatTree=(full=false)=>`<button class="mt0 ${!S.mcat.dom?'on':''}" data-a=
    ${om?mSubs(m).map(s=>`<button class="mt3 ${S.mcat.sub===s?'on':''}" data-a="msub:${s}"><span>${s}</span><span class="num">${mCount('sub',s)}</span></button>`).join(''):''}`}).join(''):''}`}).join('')}`;
 /* 브랜드별(대표 12-20 22:04 「브랜드 별 열린 제품」) — 지금 필터 기준 · 많은 순 */
 const mBrands=()=>{const o={};for(const d of DEALS)if(mfOk(d)){const b=dItem(d).brand;o[b]=(o[b]||0)+1}return Object.entries(o).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'ko'))};
-const mBrandList=()=>{const bs=mBrands(),all=S.mbAll||bs.length<=20,xs=all?bs:bs.slice(0,20);
- return `<button class="mt0 ${!S.mbrand?'on':''}" data-a="mbr:">모든 브랜드 <span class="num">${DEALS.filter(mfOk).length}</span></button>
+// 브랜드 찾기(대표 12-20 23:00) — 이름 · 초성 · 영문 대소문자 무시
+const mbNorm=t=>String(t).toLowerCase().replace(/[\s·&().,'-]/g,'');
+const mbHit=(b,q)=>{q=mbNorm(q);if(!q)return true;const n=mbNorm(b);return /^[ㄱ-ㅎ]+$/.test(q)?cho(n).includes(q):n.includes(q)};
+const mBrandsQ=()=>mBrands().filter(([b])=>mbHit(b,S.mbq));
+const mbSearch=pc=>`<label class="csearch ${pc?'pc':''} mbs">${ic('search',18,'var(--meta)')}<input data-mbq type="search" value="${escA(S.mbq)}" placeholder="${pc?'브랜드 찾기':'브랜드 찾기 (예: 그린핑거, ㄱㄹㅍㄱ)'}" aria-label="브랜드 찾기" autocomplete="off" enterkeyhint="search"></label>`;
+const mbNone=()=>`<div class="t-sub" style="padding:10px 2px">‘${escA(S.mbq.trim())}’ 브랜드는 열린 모여구매가 없어요</div>`;
+const mbChips=()=>{const xs=mBrandsQ();if(!xs.length)return mbNone();
+ return `<div class="cwrap"><div class="crow" data-key="mmbr" style="padding-top:8px;padding-bottom:0">${S.mbq.trim()?'':`<button class="chip ${!S.mbrand?'on':''}" data-a="mbr:">브랜드 전체</button>`}${xs.map(([v,n])=>`<button class="chip ${S.mbrand===v?'on':''}" data-a="mbr:${escA(v)}">${v} <span class="num" style="opacity:.7">${n}</span></button>`).join('')}</div></div>`};
+function mbLive(inp){S.mbq=inp.value;const pc=S.view==='pc',box=document.querySelector(pc?'[data-mblist]':'[data-mbchips]');if(!box)return;box.innerHTML=pc?mBrandList():mbChips();if(!pc)bindChips()}
+const mBrandList=()=>{const q=S.mbq.trim(),bs=mBrandsQ(),all=q||S.mbAll||bs.length<=20,xs=all?bs:bs.slice(0,20);if(q&&!bs.length)return mbNone();
+ return `${q?'':`<button class="mt0 ${!S.mbrand?'on':''}" data-a="mbr:">모든 브랜드 <span class="num">${DEALS.filter(mfOk).length}</span></button>`}
  ${xs.map(([b,n])=>`<button class="mt3 mtb ${S.mbrand===b?'on':''}" data-a="mbr:${escA(b)}"><span>${b}</span><span class="num">${n}</span></button>`).join('')}
  ${all?'':`<button class="more" data-a="mball" style="margin-top:8px">브랜드 더 보기 <span class="num" style="color:var(--sub)">${nf(bs.length)}</span></button>`}`};
 const mByTabs=()=>`<div class="mby" role="tablist">${[['cat','카테고리'],['brand','브랜드']].map(([k,t])=>`<button role="tab" aria-selected="${S.mby===k}" class="${S.mby===k?'on':''}" data-a="mby:${k}">${t}</button>`).join('')}</div>`;
@@ -3550,7 +3560,7 @@ const pcMoa=()=>{const xs=mList();return pcProto()+pcGnb({sub:null,mid:null})+`<
   <div class="t-sub" style="margin-top:4px">후기로 검증된 제품, 모이면 네이버 공동구매로 열려요 · <button class="plink" style="font-size:inherit" data-a="sheet:moahow">어떻게 진행되나요</button></div></div>
   ${S.moaSeg==='mine'?'':`<button class="tbtn" data-a="moaseg:mine">내 참여${Object.keys(S.joins).filter(x=>S.joins[x]).length?` <b class="num" style="color:var(--brand)">${Object.keys(S.joins).filter(x=>S.joins[x]).length}</b>`:''}</button>`}</div>
  ${S.moaSeg==='mine'?`<div style="max-width:720px;margin-top:14px">${moaMine()}</div>`:`<div style="margin-top:14px">${buyBanner()}</div>
- <div class="lgrid" style="margin-top:14px"><aside class="lside mside">${mByTabs()}<div class="mtree" style="margin-top:10px">${S.mby==='brand'?mBrandList():mcatTree()}</div>
+ <div class="lgrid" style="margin-top:14px"><aside class="lside mside">${mByTabs()}${S.mby==='brand'?`<div style="margin-top:10px">${mbSearch(true)}</div><div class="mtree" data-mblist style="margin-top:8px">${mBrandList()}</div>`:`<div class="mtree" style="margin-top:10px">${mcatTree()}</div>`}
   <div class="sh" style="margin-top:22px">필터</div>${mfilters()}${mfN()?`<button class="more" data-a="mreset" style="margin-top:10px">조건 풀기</button>`:''}</aside>
   <main style="min-width:0" id="mlist">${moaOpenNow(true)}${moaHot(true)}<div class="sortrow" style="margin-top:${moaHot(true)?18:0}px"><span class="t-sub num">${mcatName()} ${nf(xs.length)}종</span>
    <select class="lsel" data-change="msort" style="margin-left:auto" aria-label="정렬">${MSORTS.map(([k,t])=>`<option value="${k}" ${S.msort===k?'selected':''}>${t}</option>`).join('')}</select></div>
@@ -4159,7 +4169,7 @@ document.addEventListener('click',e=>{
   case'moalive':S.screen='moa';S.moaSeg='live';S.resetTop=1;draw();break;
   case'moaseg':S.moaSeg=v;S.resetTop=1;draw();break;
   case'mdom':S.mby='cat';S.mbrand=null;S.mcat={dom:v==='전체'?null:v,mid:null,sub:null};S.sheet=null;S.keepTop=1;S.mToList=1;draw();break;
-  case'mby':S.mby=v;S.mbrand=null;S.mcat={dom:null,mid:null,sub:null};S.keepTop=1;S.mToList=1;draw();break;
+  case'mby':S.mby=v;S.mbrand=null;S.mbq='';S.mcat={dom:null,mid:null,sub:null};S.keepTop=1;S.mToList=1;draw();break;
   case'mbr':S.mby='brand';S.mbrand=v||null;S.keepTop=1;S.mToList=1;draw();break;
   case'mball':S.mbAll=true;S.keepTop=1;draw();break;
   case'mmid':S.mby='cat';S.mbrand=null;S.mToList=1;S.mcat={dom:midOf(Object.values(TAX).flat().find(m=>m[0]===v)[1][0]).dom,mid:v,sub:null};S.sheet=null;S.keepTop=1;draw();break;
@@ -4262,7 +4272,7 @@ document.addEventListener('click',e=>{
   case'demo0':S.cmp={};S.lastSub=null;S.screen='compare';S.csub=null;S.mega=null;S.resetTop=1;draw();break;
   case'demo':S.cmp={f1:1,f2:1,f6:1,f8:1};S.cpair=[];S.screen='compare';S.csub='프라이팬';S.crowXs={};S.resetTop=1;draw();break;
  }});
-document.addEventListener('input',e=>{if(e.target.matches('.rng input'))rangeLive(e.target);else if(e.target.matches('[data-cq]'))catLive(e.target);else if(e.target.matches('[data-sq]'))searchLive(e.target)});
+document.addEventListener('input',e=>{if(e.target.matches('.rng input'))rangeLive(e.target);else if(e.target.matches('[data-cq]'))catLive(e.target);else if(e.target.matches('[data-mbq]'))mbLive(e.target);else if(e.target.matches('[data-sq]'))searchLive(e.target)});
 document.addEventListener('input',e=>{const t=e.target;
  if(t.matches('[data-offer]')){const d=dealOf(t.dataset.offer),v=Math.round(+t.value||0);S.opsOffer[d.id]=v;
   opsOkBtn(d)}
