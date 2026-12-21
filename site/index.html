@@ -4097,7 +4097,8 @@ const fireA=a=>{const b=document.createElement('button');b.dataset.a=a;b.hidden=
 function routeRun(acts){ROUTING=1;try{while(acts.length){const before=navId();fireA(acts[0]);
   if(navId()===before){if(lifeHold||(S.real&&!allIn5())){lifeHold=null;ROUTE_WAIT=acts;return}acts=[];say('찾을 수 없는 화면이에요 · 홈으로 왔어요');break}acts=acts.slice(1)}
   ROUTE_WAIT=null;const st=ROUTE_ST;ROUTE_ST=null;
-  if(st&&st.screen===S.screen&&navId(st)===navId()){const {_y,...r}=st;Object.assign(S,r,{sheet:null,mega:null,sOpen:false});S.keepTop=1;draw();setY(_y||0);requestAnimationFrame(()=>setY(_y||0))}   // 새로고침: 정렬 · 필터 · 쪽 · 보던 위치까지
+  let sy=null;try{const o=JSON.parse(sessionStorage.getItem('hjY')||'null');if(o&&o.id===navId())sy=o.y;sessionStorage.removeItem('hjY')}catch(e){}
+  if(st&&st.screen===S.screen&&navId(st)===navId()){let {_y,...r}=st;if(sy!=null)_y=sy;Object.assign(S,r,{sheet:null,mega:null,sOpen:false});S.keepTop=1;draw();setY(_y||0);requestAnimationFrame(()=>setY(_y||0))}else if(sy){S.keepTop=1;draw();setY(sy);requestAnimationFrame(()=>setY(sy))}   // 새로고침: 정렬 · 필터 · 쪽 · 보던 위치까지
  }finally{ROUTING=0}navSync()}
 window.onRealMore=()=>{if(ROUTE_WAIT){const a=ROUTE_WAIT;ROUTE_WAIT=null;setTimeout(()=>routeRun(a))}};
 // 보던 위치: 다시 그리기 직전(draw 맨 앞)에 navY 로 재 두고, 다른 화면으로 넘어가면 떠나는 칸에 남김 → 뒤로 오면 그 위치로
@@ -4114,6 +4115,9 @@ function navSync(){const id=navId(),leaveY=navY,moved=navLast!==null&&id!==navLa
   else{history.replaceState({...history.state,_y:leaveY},'');history.pushState({...st,_y:0},'',u);navY=0}}catch(e){}}
  if(navBack&&moved&&navYs[navId()])setY(navYs[id]);
  navBack=0;navPop=false;navLast=id}
+// 같은 화면에서 내린 뒤 바로 새로고침해도 그 자리 — 떠날 때 지금 위치를 기록에 적음(개발 dev 35차가 찾음 · iOS 사파리는 hidden 때)
+const saveY=()=>{if(ROUTE_WAIT)return;try{sessionStorage.setItem('hjY',JSON.stringify({id:navId(),y:scrY()}));history.replaceState({...history.state,_y:scrY()},'')}catch(e){}};   // 떠날 때 기록 바꾸기는 브라우저가 무시할 수 있어 탭 저장소에도
+addEventListener('pagehide',saveY);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveY()});
 window.addEventListener('popstate',e=>{if(!e.state)return;const{_y,...st}=e.state;Object.assign(S,st,{sheet:null,mega:null,sOpen:false,resetTop:1});navPop=true;draw();
  setY(_y||0);requestAnimationFrame(()=>setY(_y||0))});   // 그림 · 글꼴이 늦게 자리를 잡아도 한 번 더 맞춤
 function draw(){INT_=null;queueMicrotask(()=>INT_=null);if(S.toast&&toastAt!==S.screen+'|'+S.pid){S.toast=null;clearTimeout(toastT)}navY=scrY();
