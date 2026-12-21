@@ -2393,7 +2393,7 @@ const subSwitch=sub=>{const subs=cmpSubs();if(subs.length<2)return'';
 
 /* 모바일 */
 // 목록 · 상세에서 왔을 때만 뒤로 (탭으로 왔으면 다른 탭과 같은 모양)
-const cmpTop=sub=>rootTop('비교함',{back:S.cmpPrev?`<button class="ib" data-a="cmpback" aria-label="${S.cmpPrev.screen==='list'?S.cmpPrev.lsub+' 목록으로':'제품으로'}">${ic('back',22,'var(--ink)')}</button>`:'',extra:`<button class="ib" data-a="say:비교 링크를 복사했어요. 받는 분은 로그인 없이 같은 표를 봐요" aria-label="비교 결과 공유">${ic('share',21,'var(--ink)')}</button>`});
+const cmpTop=sub=>rootTop('비교함',{back:S.cmpPrev?`<button class="ib" data-a="cmpback" aria-label="${S.cmpPrev.screen==='list'?S.cmpPrev.lsub+' 목록으로':'제품으로'}">${ic('back',22,'var(--ink)')}</button>`:'',extra:`<button class="ib" data-a="cmpshare" aria-label="비교 결과 공유">${ic('share',21,'var(--ink)')}</button>`});
 const cmpBody=sub=>{const all=cmpList({sub});
  if(all.length<2)return `<div class="scr" id="scr">${subSwitch(sub)}${cmpEmpty(sub,all)}</div>`;
  const pair=cmpPairOf(all),rows=cmpRows(pair,sub),sm=cmpSummary(pair,sub),hide=rows.filter(r=>r.k&&r.small).length;
@@ -2422,7 +2422,7 @@ const pcCompare=sub=>{const all=cmpList({sub}),mid=sub?midOf(sub).mid:null;
  let g='';
  return head+`<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap">
   <div><h1 class="t-title">${sub} 비교</h1></div>
-  <button class="tbtn" data-a="say:비교 링크를 복사했어요. 받는 분은 로그인 없이 같은 표를 봐요">${ic('share',17,'var(--ink2)',2)}비교 결과 공유</button></div>
+  <button class="tbtn" data-a="cmpshare">${ic('share',17,'var(--ink2)',2)}비교 결과 공유</button></div>
  ${subSwitch(sub)}
  <div class="csum" style="margin-top:18px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap">
   <div><div class="t-body" style="font-weight:700">${sm.h}</div><div class="t-sub num" style="margin-top:2px">${sm.d}</div></div>
@@ -4086,16 +4086,17 @@ const NAVK=['screen','pid','lsub','lsort','ascope','agrp','pg','pgSig','f','csub
 const navId=(S0=S)=>{const S=S0,c=S.screen;return [c,c==='detail'||c==='story'?S.pid:'',c==='list'?S.lsub:'',c==='all'?S.ascope+'/'+(S.agrp||''):'',c==='compare'?S.csub:'',c==='brand'?S.brand:'',c==='story'?S.storyK:'',c==='search'?S.sqDone:'',c==='deal'?S.did:'',c==='console'?S.opsTab:'',c==='info'?S.info:''].join('|')};
 // 12-21 대표 「새로고침해도 그 화면」 — 화면마다 주소(?p= · ?list= …). 주소에는 화면 종류와 번호 · 이름만(정렬 · 필터는 이 탭의 기록에만)
 // 운영 콘솔 · 내 정보 · 창(시트)은 주소에 안 넣음(콘솔이 링크로 퍼지지 않게 · 창은 새로고침하면 닫히는 게 자연스러움). ?live · ?dv 같은 다른 값은 그대로 둠
-const RKEYS=['p','story','list','all','brand','q','deal','info','compare','v'],RVS=['moa','favs','brands','noti','cats','compare'];   // compare: 비교함이 비어 있을 때(소분류 없음)는 ?v=compare(대표 15:56 · 개발 916)
+const RKEYS=['p','story','list','all','brand','q','deal','info','compare','ids','v'],RVS=['moa','favs','brands','noti','cats','compare'];   // compare: 비교함이 비어 있을 때(소분류 없음)는 ?v=compare(대표 15:56 · 개발 916)
 function urlOf(){const c=S.screen,q=new URLSearchParams(location.search);RKEYS.forEach(k=>q.delete(k));q.delete('login');   // 로그인 뒤 서버가 붙인 ?login= 은 공유 링크에 따라가지 않게
  if(c==='detail')q.set('p',S.pid);else if(c==='story'){q.set('p',S.pid);q.set('story',S.storyK)}else if(c==='list')q.set('list',S.lsub);else if(c==='all')q.set('all',S.ascope);
  else if(c==='brand')q.set('brand',S.brand);else if(c==='search'&&S.sqDone)q.set('q',S.sqDone);else if(c==='deal')q.set('deal',S.did);else if(c==='info')q.set('info',S.info);
- else if(c==='compare'&&S.csub)q.set('compare',S.csub);else if(RVS.includes(c))q.set('v',c);
+ else if(c==='compare'&&S.csub){q.set('compare',S.csub);const ids=Object.keys(S.cmp).filter(k=>{const x=itemOf(k);return x&&x.sub===S.csub});if(ids.length)q.set('ids',ids.join(','))}   // 담은 제품까지 주소에(받은 사람도 같은 표 · 개발 916 · 대표 12-21 22:35)
+else if(RVS.includes(c))q.set('v',c);
  const t=q.toString();return location.pathname+(t?'?'+t:'')+location.hash}
 // 주소 → 그 화면을 여는 동작(평소 누를 때와 같은 길로 엶 · 뒤로 가기 짝도 같게)
 function routeActs(){const q=new URLSearchParams(location.search),g=k=>q.get(k);
  if(g('p'))return ['open:'+g('p'),...(g('story')?['story:'+g('story')]:[])];
- for(const [k,a] of [['list','list'],['all','all'],['brand','brand'],['q','search'],['deal','deal'],['info','info'],['compare','compare']])if(g(k))return [a+':'+g(k)];
+ for(const [k,a] of [['list','list'],['all','all'],['brand','brand'],['q','search'],['deal','deal'],['info','info'],['compare','compare']])if(g(k))return [a+':'+g(k)+(k==='compare'&&g('ids')?'#'+g('ids'):'')];
  return RVS.includes(g('v'))&&!(g('v')==='cats'&&S.view==='pc')?[g('v')]:[]}
 let ROUTING=0,ROUTE_WAIT=null,ROUTE_ST=null;
 const fireA=a=>{const b=document.createElement('button');b.dataset.a=a;b.hidden=true;document.body.appendChild(b);b.click();b.remove()};
@@ -4236,7 +4237,10 @@ document.addEventListener('click',e=>{
   case'fbrand':S.f.brands=S.f.brands.includes(v)?S.f.brands.filter(b=>b!==v):[...S.f.brands,v];S.keepTop=1;draw();break;
   case'freset':S.f={good:false,pmin:null,pmax:null,brands:[]};S.keepTop=1;draw();break;
   /* 비교 */
-  case'compare':if(S.screen!=='compare')S.cmpPrev=['list','detail'].includes(S.screen)?{screen:S.screen,pid:S.pid,lsub:S.lsub,lsort:S.lsort}:null;S.screen='compare';S.csub=pickCsub(v||S.lastSub||null);S.sheet=null;S.mega=null;S.crowXs={};S.resetTop=1;draw();break;
+  case'cmpshare':{const u=new URL(urlOf(),location.href).href;try{navigator.clipboard.writeText(u).catch(()=>{})}catch(e){}say('비교 링크를 복사했어요. 받는 분은 로그인 없이 같은 표를 봐요');break}
+  case'compare':{const [cv,cids]=(v||'').split('#');if(cids){const xs=cids.split(',').slice(0,4).map(itemOf);if((xs.some(x=>!x)||!P.some(p=>p.sub===cv))&&(lifeHold||S.real&&!allIn5()))break;   // 받은 링크: 목록이 다 오기 전이면 기다렸다 다시(routeRun)
+    let n=0;xs.forEach(x=>{if(x&&x.sub===cv&&!S.cmp[x.id]&&Object.keys(S.cmp).filter(k=>(itemOf(k)||{}).sub===cv).length<4){S.cmp[x.id]=1;n++}});if(n)S.cpair=xs.filter(Boolean).slice(0,2).map(x=>x.id),S.shareIn=n}
+   if(S.screen!=='compare')S.cmpPrev=['list','detail'].includes(S.screen)?{screen:S.screen,pid:S.pid,lsub:S.lsub,lsort:S.lsort}:null;S.screen='compare';S.csub=pickCsub(cv||S.lastSub||null);S.sheet=null;S.mega=null;S.crowXs={};S.resetTop=1;draw();if(S.shareIn){say('공유받은 비교를 비교함에 담았어요');S.shareIn=0}break;}
   case'csub':S.csub=v;S.cpair=[];S.resetTop=1;draw();break;
   case'cpick':if(!S.cpair.includes(v)){S.cpair=[S.cpair[1],v].filter(Boolean)}S.keepTop=1;draw();break;
   case'cdiff':S.cdiff=!S.cdiff;S.keepTop=1;draw();break;
