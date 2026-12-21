@@ -4078,7 +4078,28 @@ const storeBtn=(p,cls,sty,inner)=>{const a=p.url&&(window.AFFL||{})[p.url];retur
 const storeBtn0=(p,cls,sty,inner)=>p.url?`<a class="${cls}" href="${p.url}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit;${sty}">${inner}</a>`:`<button class="${cls}" data-a="say:새 창에서 공식 네이버스토어가 열려요" style="${sty}">${inner}</button>`;
 // 브라우저 뒤로 가기 — 화면이 바뀌면 주소 기록에 한 칸 쌓고, 같은 화면에서 정렬 · 필터만 바뀌면 지금 칸을 고침
 const NAVK=['screen','pid','lsub','lsort','ascope','agrp','pg','pgSig','f','csub','cpair','cdiff','brand','bdom','bsub','bsort','bf','storyK','month','q','sqDone','favSeg','moaSeg','moaDom','mcat','mf','msort','did','opsTab','cdom','dPrev','bPrev','bFromIdx','sPrev','prev','mPrev','nPrev','mePrev','cmpPrev','info','iPrev','aPrev','lPrev'];
-const navId=()=>{const c=S.screen;return [c,c==='detail'||c==='story'?S.pid:'',c==='list'?S.lsub:'',c==='all'?S.ascope+'/'+(S.agrp||''):'',c==='compare'?S.csub:'',c==='brand'?S.brand:'',c==='story'?S.storyK:'',c==='search'?S.sqDone:'',c==='deal'?S.did:'',c==='console'?S.opsTab:'',c==='info'?S.info:''].join('|')};
+const navId=(S0=S)=>{const S=S0,c=S.screen;return [c,c==='detail'||c==='story'?S.pid:'',c==='list'?S.lsub:'',c==='all'?S.ascope+'/'+(S.agrp||''):'',c==='compare'?S.csub:'',c==='brand'?S.brand:'',c==='story'?S.storyK:'',c==='search'?S.sqDone:'',c==='deal'?S.did:'',c==='console'?S.opsTab:'',c==='info'?S.info:''].join('|')};
+// 12-21 대표 「새로고침해도 그 화면」 — 화면마다 주소(?p= · ?list= …). 주소에는 화면 종류와 번호 · 이름만(정렬 · 필터는 이 탭의 기록에만)
+// 운영 콘솔 · 내 정보 · 창(시트)은 주소에 안 넣음(콘솔이 링크로 퍼지지 않게 · 창은 새로고침하면 닫히는 게 자연스러움). ?live · ?dv 같은 다른 값은 그대로 둠
+const RKEYS=['p','story','list','all','brand','q','deal','info','compare','v'],RVS=['moa','favs','brands','noti','cats'];
+function urlOf(){const c=S.screen,q=new URLSearchParams(location.search);RKEYS.forEach(k=>q.delete(k));
+ if(c==='detail')q.set('p',S.pid);else if(c==='story'){q.set('p',S.pid);q.set('story',S.storyK)}else if(c==='list')q.set('list',S.lsub);else if(c==='all')q.set('all',S.ascope);
+ else if(c==='brand')q.set('brand',S.brand);else if(c==='search'&&S.sqDone)q.set('q',S.sqDone);else if(c==='deal')q.set('deal',S.did);else if(c==='info')q.set('info',S.info);
+ else if(c==='compare'&&S.csub)q.set('compare',S.csub);else if(RVS.includes(c))q.set('v',c);
+ const t=q.toString();return location.pathname+(t?'?'+t:'')+location.hash}
+// 주소 → 그 화면을 여는 동작(평소 누를 때와 같은 길로 엶 · 뒤로 가기 짝도 같게)
+function routeActs(){const q=new URLSearchParams(location.search),g=k=>q.get(k);
+ if(g('p'))return ['open:'+g('p'),...(g('story')?['story:'+g('story')]:[])];
+ for(const [k,a] of [['list','list'],['all','all'],['brand','brand'],['q','search'],['deal','deal'],['info','info'],['compare','compare']])if(g(k))return [a+':'+g(k)];
+ return RVS.includes(g('v'))&&!(g('v')==='cats'&&S.view==='pc')?[g('v')]:[]}
+let ROUTING=0,ROUTE_WAIT=null,ROUTE_ST=null;
+const fireA=a=>{const b=document.createElement('button');b.dataset.a=a;b.hidden=true;document.body.appendChild(b);b.click();b.remove()};
+function routeRun(acts){ROUTING=1;try{while(acts.length){const before=navId();fireA(acts[0]);
+  if(navId()===before){if(lifeHold||(S.real&&!allIn5())){lifeHold=null;ROUTE_WAIT=acts;return}acts=[];say('찾을 수 없는 화면이에요 · 홈으로 왔어요');break}acts=acts.slice(1)}
+  ROUTE_WAIT=null;const st=ROUTE_ST;ROUTE_ST=null;
+  if(st&&st.screen===S.screen&&navId(st)===navId()){const {_y,...r}=st;Object.assign(S,r,{sheet:null,mega:null,sOpen:false});S.keepTop=1;draw();setY(_y||0);requestAnimationFrame(()=>setY(_y||0))}   // 새로고침: 정렬 · 필터 · 쪽 · 보던 위치까지
+ }finally{ROUTING=0}navSync()}
+window.onRealMore=()=>{if(ROUTE_WAIT){const a=ROUTE_WAIT;ROUTE_WAIT=null;setTimeout(()=>routeRun(a))}};
 // 보던 위치: 다시 그리기 직전(draw 맨 앞)에 navY 로 재 두고, 다른 화면으로 넘어가면 떠나는 칸에 남김 → 뒤로 오면 그 위치로
 // (스크롤 이벤트로 재면 창이 가려져 있을 때 이벤트가 안 와서 놓침)
 let navPop=false,navLast=null,navY=0,navBack=0;const navYs={};   // navYs: 화면마다 마지막으로 보던 위치 — 화면 안 뒤로 버튼이 씀
@@ -4087,9 +4108,10 @@ try{history.scrollRestoration='manual'}catch(e){}   // 브라우저가 스스로
 const setY=y=>{if(S.view==='pc')window.scrollTo(0,y);else{const sc=document.getElementById('scr');if(sc)sc.scrollTop=y}navY=scrY()};
 function navSync(){const id=navId(),leaveY=navY,moved=navLast!==null&&id!==navLast;   // leaveY: 떠나는 화면에서 보던 위치
  if(moved)navYs[navLast]=leaveY;
- if(!navPop){try{const st=JSON.parse(JSON.stringify(Object.fromEntries(NAVK.map(k=>[k,S[k]]))));
-  if(!moved)history.replaceState({...st,_y:leaveY},'');
-  else{history.replaceState({...history.state,_y:leaveY},'');history.pushState({...st,_y:0},'');navY=0}}catch(e){}}
+ if(ROUTE_WAIT)return;   // 주소의 화면을 아직 못 엶(목록을 받는 중) — 주소를 홈으로 덮지 않음
+ if(!navPop&&!ROUTING){try{const st=JSON.parse(JSON.stringify(Object.fromEntries(NAVK.map(k=>[k,S[k]])))),u=urlOf();
+  if(!moved||navLast==='ROUTE')history.replaceState({...st,_y:moved?0:leaveY},'',u);
+  else{history.replaceState({...history.state,_y:leaveY},'');history.pushState({...st,_y:0},'',u);navY=0}}catch(e){}}
  if(navBack&&moved&&navYs[navId()])setY(navYs[id]);
  navBack=0;navPop=false;navLast=id}
 window.addEventListener('popstate',e=>{if(!e.state)return;const{_y,...st}=e.state;Object.assign(S,st,{sheet:null,mega:null,sOpen:false,resetTop:1});navPop=true;draw();
@@ -4397,8 +4419,8 @@ window.addEventListener('resize',()=>{if(window.innerWidth<PCW&&S.view==='pc'){S
 (function cdLoop(){document.querySelectorAll('[data-cd]').forEach(e=>{const d=dealOf(e.dataset.cd);if(!d)return;const t=ddayText(d);if(e.textContent!==t)e.textContent=t});requestAnimationFrame(cdLoop)})();
 setInterval(()=>{S.phI++;document.querySelectorAll('[data-ph]').forEach(e=>e.textContent=PH[S.phI%PH.length])},2800);
 setMode(!/[?&]sample\b/.test(location.search));   // 주소에 ?sample 이면 설계 예시(가짜 제품)
-{const q=new URLSearchParams(location.search),ok=v=>['a','b'].includes(v)?v:0;const okb=v=>['a','b','c','d'].includes(v)?v:0;S.dv=q.get('dv')==='0'?0:ok(q.get('dv'))||'b';S.bv=q.get('bv')==='0'?0:okb(q.get('bv'))||'c';const p=q.get('p');if(p&&byId(p)){S.screen='detail';S.pid=p}}   // ?p=f1 : 그 제품 상세로 바로(시안 비교 링크용)   // 12-08 확정: 상세 B · 라벨 C(점수 링 + 아이콘 배지). 비교용으로 ?dv=0|a · ?bv=0|a|b|d — 후기 데이터가 다 모이면 사용성 시험 뒤 다시 손봄
-draw();
+{const q=new URLSearchParams(location.search),ok=v=>['a','b'].includes(v)?v:0;const okb=v=>['a','b','c','d'].includes(v)?v:0;S.dv=q.get('dv')==='0'?0:ok(q.get('dv'))||'b';S.bv=q.get('bv')==='0'?0:okb(q.get('bv'))||'c';}   // ?p=f1 : 그 제품 상세로 바로(시안 비교 링크용)   // 12-08 확정: 상세 B · 라벨 C(점수 링 + 아이콘 배지). 비교용으로 ?dv=0|a · ?bv=0|a|b|d — 후기 데이터가 다 모이면 사용성 시험 뒤 다시 손봄
+{const acts=routeActs();ROUTE_ST=history.state&&history.state.screen?history.state:null;if(acts.length){ROUTING=1;draw();ROUTING=0;navLast='ROUTE';routeRun(acts)}else{ROUTE_ST=null;draw()}}   // 12-21: 새로고침 · 받은 링크 → 그 화면
 if(S.real)realMore();
 </script>
 </body>
