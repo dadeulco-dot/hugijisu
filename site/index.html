@@ -1814,7 +1814,7 @@ const moaLine=p=>{const d=activeDealFor(p.id);
  return ''};   // 모여구매가 걸린 제품은 후기지수 바로 아래 카드(moaCard)로 — 대표 12-20 00:26
 /* 제품 상세 모여구매 카드 — 관심 있어 찾아본 제품에서 바로 참여(대표 12-20 00:26) · 리뷰 화면이라 D-day는 넣지 않음 */
 const moaCard=p=>{const d=activeDealFor(p.id);if(!d)return '';const c=dCount(d),j=myJoin(d),open=canBuy(d),L=dLeft(d);
- const [h,sub,b]=open?[`네이버 공동구매로 열렸어요 · ${offOf(d,dDealPrice(d))}% 할인`,`공동구매가 ${won(dDealPrice(d))} · 공식 네이버스토어에서`,'공동구매 보기']
+ const [h,sub,b]=open?[`공동구매가 열렸어요 · ${offOf(d,dDealPrice(d))}% 할인`,`공동구매가 ${won(dDealPrice(d))} · 브랜드 공식 스토어에서`,'공동구매 보기']
   :d.state==='proposing'?['브랜드 답변을 기다리고 있어요',`${nf(c)}명이 모였어요`,'모여구매 보기']
   :[c?`${nf(c)}명 참여 중`:'첫 참여자를 기다려요',L?`${nf(L)}명 더 모이면 브랜드에 제안해요`:'다 모였어요 · 브랜드에 제안해요',j?'참여 중':'참여하기'];
  return `<div class="moacard"><span class="mci">${ic('moa',20,'var(--brand)')}</span><div class="mcb"><div class="mck">모여구매</div><div class="mct">${h}</div><div class="mcs">${sub}</div></div><button class="mcbtn ${j&&!open?'on':''}" data-a="deal:${d.id}">${b}</button></div>`};
@@ -1974,7 +1974,7 @@ const methodSheet=()=>`<div class="pad"><div class="t-h">후기지수는 이렇�
  <div class="hwknote">${hwkSec(0,'알아 두세요',hwkLi(['숫자가 낮다고 나쁜 제품은 아니에요. 쓰는 사람과 방법에 따라 잘 맞는 제품이 달라요.',
   '제품을 직접 써 보거나 품질 · 안전을 검사한 결과가 아니에요. 후기만 정리했어요.',
   '모든 제품에 같은 기준을 써요.',
-  '후기지수는 공동구매 · 제휴 링크로 판매가 생기면 수수료를 받아요. 수수료는 점수 · 순위 · 라벨에 들어가지 않아요.']))}</div></div>`;
+  '후기지수는 공동구매로 판매가 생기면 브랜드에서 수수료를 받아요. 수수료는 점수 · 순위 · 라벨에 들어가지 않아요.']))}</div></div>`;
 const sheet=p=>{if(!S.sheet)return'';
  const inner=['bsort','bfilter'].includes(S.sheet)?bSheet():S.sheet==='mcats'?`<div class="pad"><div class="t-h">카테고리</div><div class="t-cap" style="margin-top:2px">모여구매가 열린 곳만 보여드려요</div><div class="mtree" style="margin-top:10px">${mcatTree(true)}</div></div>`
   :S.sheet==='msort'?`<div class="pad"><div class="t-h">정렬</div><div style="margin-top:8px">${MSORTS.map(([k,t])=>`<button class="srow" data-a="msort:${k}"><span>${t}</span>${S.msort===k?ic('check',20,'var(--brand)',2.6):''}</button>`).join('')}</div></div>`
@@ -3462,7 +3462,7 @@ const activeDealFor=pid=>S.moaOn?DEALS.find(d=>d.pid===pid&&(['gathering','propo
 // 상태 문구 — ① 지금 무슨 일이 · ② 내가 하면 어떻게
 function dStatus(d){const p=dDealPrice(d),c=dCount(d),j=myJoin(d);
  if(dPaused(d))return {one:'새 모집을 잠시 멈췄어요',two:'후기지수가 ‘만족’ 아래로 내려갔어요. 다시 ‘만족’이 되면 알려드려요.'};
- if(d.state==='gathering')return {one:'사람을 모으는 중이에요',two:(d.byReq?`‘의견 갈림’ 제품이지만 ${nf(d.byReq)}명이 요청해서 열었어요. `:'')+(j?`참여 중이에요. ${dWhen(d)} 브랜드에 네이버 공동구매를 제안해요. 성사되지 않을 수도 있어요. 공동구매가 열리면 먼저 알려드려요.`:`${dWhen(d)} 브랜드에 네이버 공동구매를 제안해요. 성사되지 않을 수도 있어요. 참여해도 꼭 사야 하는 건 아니에요.`)};
+ if(d.state==='gathering')return {one:'사람을 모으는 중이에요',two:(d.byReq?`‘의견 갈림’ 제품이지만 ${nf(d.byReq)}명이 요청해서 열었어요. `:'')+(j?`참여 중이에요. ${dWhen(d)} 브랜드에 공동구매를 제안해요. 성사되지 않을 수도 있어요. 공동구매가 열리면 먼저 알려드려요.`:`${dWhen(d)} 브랜드에 공동구매를 제안해요. 성사되지 않을 수도 있어요. 참여해도 꼭 사야 하는 건 아니에요.`)};
  if(d.state==='proposing')return {one:`${nf(c)}명이 모여 브랜드에 공동구매를 제안했어요`,two:j?'공동구매가 열리면 먼저 알려드려요.':'열리면 누구나 살 수 있어요. 열림 알림은 참여하신 분께 먼저 가요.'};
  if(d.state==='open')return canBuy(d)?{one:`${won(p)}에 열렸어요 (${offOf(d,p)}% 할인)`,two:`${dProof(d).join('. ')}. ${endText(d)}까지 누구나 살 수 있어요. 수량이 다 팔리면 일찍 끝날 수 있어요.`}
   :{one:`${won(p)}에 열렸던 모여구매가 끝났어요`,two:dProof(d).join('. ')+'.'};
@@ -3485,8 +3485,8 @@ const msortF={idx:(a,b)=>(dIdx(b)-dIdx(a))||((dItem(b).n||0)-(dItem(a).n||0)),rv
 /* ── 그대로 쓰는 부분 (카테고리 메뉴 · 리뷰 요약 · 화면 틀) ── */
 // 구매 링크 바로 옆 한 줄(추천·보증 심사지침: 판매 실적 수수료도 링크 가까이 명확히 · 12-19 대표 「제휴 BM 런칭부터」)
 const AFF='공동구매로 사면 후기지수가 판매 수수료를 받아요 · 점수와는 상관없어요';
-const buyLink=(d,cls,inner,sty='')=>d.link?`<a class="${cls}" href="${escA(d.link)}" target="_blank" rel="noopener sponsored" style="text-decoration:none;${sty}">${inner}</a>`:`<button class="${cls}" style="${sty}" data-a="say:새 창에서 네이버 공동구매가 열려요">${inner}</button>`;
-const FEE='<span style="display:block;text-wrap:balance">후기지수는 공동구매 · 제휴 링크로 판매가 생기면 판매 수수료를 받습니다.</span><span style="display:block;text-wrap:balance">수수료는 후기지수 점수와 순위에 영향을 주지 않습니다.</span><span style="display:block;text-wrap:balance">후기지수는 통신판매중개자로서 거래 당사자가 아니며, <span style="white-space:nowrap">결제 · 배송 · 환불 등의</span> 책임은 해당 브랜드에 있습니다.</span>';   // 12-15 대표: 고지 문구는 공식 문서 말투(합니다체)   // 12-14 18:33 통신판매중개자 고지
+const buyLink=(d,cls,inner,sty='')=>d.link?`<a class="${cls}" href="${escA(d.link)}" target="_blank" rel="noopener sponsored" style="text-decoration:none;${sty}">${inner}</a>`:`<button class="${cls}" style="${sty}" data-a="say:새 창에서 브랜드 공식 스토어가 열려요">${inner}</button>`;
+const FEE='<span style="display:block;text-wrap:balance">후기지수는 공동구매로 판매가 생기면 브랜드에서 판매 수수료를 받습니다.</span><span style="display:block;text-wrap:balance">수수료는 후기지수 점수와 순위에 영향을 주지 않습니다.</span><span style="display:block;text-wrap:balance">후기지수는 통신판매중개자로서 거래 당사자가 아니며, <span style="white-space:nowrap">결제 · 배송 · 환불 등의</span> 책임은 해당 브랜드에 있습니다.</span>';   // 12-15 대표: 고지 문구는 공식 문서 말투(합니다체)   // 12-14 18:33 통신판매중개자 고지
 const dealOf=id=>DEALS.find(d=>d.id===id);
 const dItem=d=>itemOf(d.pid);
 const MOA_AUTO=L=>L==='만족';   // 자동으로 모으는 것은 「만족」만 — 「괜찮음」 · 「의견 갈림」은 요청 100명이면 엶(CLAUDE.md 12-13 08:18 확정 줄 · 14:10 대표 다시 확인)
@@ -3614,7 +3614,7 @@ const moaTop=()=>S.moaSeg==='mine'?rootTop('내 참여',{back:`<button class="ib
 const moaBody=()=>{if(S.moaSeg==='mine')return `<div class="scr" id="scr"><div class="pad" style="padding-top:8px">${moaMine()}</div>
  <div class="foot"><div class="t-cap">${FEE}</div></div></div>`;
  const xs=mList();
- return `<div class="scr" id="scr"><div class="pad" style="padding-top:10px"><div class="mintro"><span>후기로 검증된 제품, 모이면 네이버 공동구매로 열려요</span>
+ return `<div class="scr" id="scr"><div class="pad" style="padding-top:10px"><div class="mintro"><span>후기로 검증된 제품, 모이면 브랜드가 공동구매를 열어요</span>
   <span style="display:flex;gap:14px"><button class="plink" data-a="sheet:moahow">어떻게 진행되나요</button><button class="plink" data-a="moaseg:mine">내 참여${joinedDeals().length?` ${joinedDeals().length}`:''}</button></span></div>${buyBanner()}${moaOpenNow(false)}${moaHot(false)}</div>
  <div class="msticky">${mcatRows()}<div class="ltool pad" style="border-top:0;padding-top:10px">
   <button class="tbtn" data-a="sheet:msort" style="flex:1;min-width:0">${ic('list',17,'var(--ink2)',2)}<span>${MSORTS.find(m=>m[0]===S.msort)[1]}</span></button>
@@ -3633,7 +3633,7 @@ const mDealBar=d=>{if(d.state!=='gathering'||dPaused(d)||myJoin(d))return dealBo
 const pcMoa=()=>{const xs=mList();return pcProto()+pcGnb({sub:null,mid:null})+`<div class="wrap" style="padding-bottom:100px">
  <div class="pcrumb"><button data-a="home" style="color:var(--meta)">홈</button><span aria-hidden="true">›</span>${S.moaSeg==='mine'?'<button data-a="moaseg:live" style="color:var(--meta)">모여구매</button><span aria-hidden="true">›</span><b>내 참여</b>':'<b>모여구매</b>'}</div>
  <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap"><div><h1 class="t-title">${S.moaSeg==='mine'?'내 참여':'모여구매'}</h1>
-  <div class="t-sub" style="margin-top:4px">후기로 검증된 제품, 모이면 네이버 공동구매로 열려요 · <button class="plink" style="font-size:inherit" data-a="sheet:moahow">어떻게 진행되나요</button></div></div>
+  <div class="t-sub" style="margin-top:4px">후기로 검증된 제품, 모이면 브랜드가 공동구매를 열어요 · <button class="plink" style="font-size:inherit" data-a="sheet:moahow">어떻게 진행되나요</button></div></div>
   ${S.moaSeg==='mine'?'':`<button class="tbtn" data-a="moaseg:mine">내 참여${Object.keys(S.joins).filter(x=>S.joins[x]).length?` <b class="num" style="color:var(--brand)">${Object.keys(S.joins).filter(x=>S.joins[x]).length}</b>`:''}</button>`}</div>
  ${S.moaSeg==='mine'?`<div style="max-width:720px;margin-top:14px">${moaMine()}</div>`:`<div style="margin-top:14px">${buyBanner()}</div>
  <div class="lgrid" style="margin-top:14px"><aside class="lside mside">${mByTabs()}${S.mby==='brand'?`<div style="margin-top:10px">${mbSearch(true)}${mbDomChips()}</div><div class="mtree" data-mblist style="margin-top:8px">${mBrandList()}</div>`:`<div class="mtree" style="margin-top:10px">${mcatTree()}</div>`}
@@ -3708,7 +3708,7 @@ const favSeg=()=>favSegOn()?S.favSeg:'fav';
 const MOA_TARGET='최근 90일 동안 기록한 가장 낮은 가격 이하, 또는 20% 이상 할인을 목표로 해요.';
 const MOA_TARGET_UI='최근 90일 동안 기록한 가장 낮은 가격 이하, <span class="nw">혹은 20% 이상 할인을</span> 목표로 해요.';   // ‘혹은 20% 이상 할인을’이 줄 끝에서 갈라지지 않게
 const priceHowUI=d=>{const c=dCount(d),N=needOf(d);   // 모으는 중은 참여 카드(joinCard)가 맡음
- const rule=`<div class="mhow2"><p>모이면 브랜드에 네이버 공동구매를 제안해요.<br>할인가와 기간은 브랜드가 정해요.</p><p>${bySent(`${nf(N)}명이 모여야 제안할 수 있어요. 많이 모일수록 브랜드가 응하기 쉬워요.`)}</p></div>`;
+ const rule=`<div class="mhow2"><p>모이면 브랜드에 공동구매를 제안해요.<br>할인가와 기간은 브랜드가 정해요.</p><p>${bySent(`${nf(N)}명이 모여야 제안할 수 있어요. 많이 모일수록 브랜드가 응하기 쉬워요.`)}</p></div>`;
  if(['open','done'].includes(d.state))return `<div class="mproof">${dProof(d).map(t=>`<div>${ic('check',16,'var(--brand)',2.6)}<span>${t}</span></div>`).join('')}</div>`;
  if(d.state==='proposing')return `<div class="t-sub num" style="font-weight:600">${nf(c)}명이 모여 브랜드에 공동구매를 제안했어요</div>${rule}`;
  return rule};
@@ -3723,7 +3723,7 @@ const joinCard=d=>{const c=dCount(d),N=needOf(d),r=dReached(d),j=myJoin(d),wk=dW
   ${wk?`<div class="mjsub num">최근 7일 동안 ${nf(wk)}명이 참여했어요</div>`:''}
   ${d.byReq?`<div class="mjsub num">${nf(d.byReq)}명이 요청해서 열었어요. 지금 후기지수는 ‘${labOf(dItem(d))}’예요</div>`:''}</div>
  <div class="mjgoal">
-  <div class="mjg"><span class="mji">${ic('tag',18,'var(--brand)',2)}</span><div><b>모이면 네이버 공동구매를 제안해요</b><p>${bySent('할인가와 기간은 브랜드가 정해요. 열리면 먼저 알려드려요.')}</p></div></div>
+  <div class="mjg"><span class="mji">${ic('tag',18,'var(--brand)',2)}</span><div><b>모이면 브랜드에 공동구매를 제안해요</b><p>${bySent('할인가와 기간은 브랜드가 정해요. 열리면 먼저 알려드려요.')}</p></div></div>
   <div class="mjg"><span class="mji">${ic('moa',18,'var(--brand)',2)}</span><div><b>${nf(N)}명이 모여야 제안할 수 있어요</b><p>많이 모일수록 브랜드가 <span class="nw">응하기 쉬워요.</span></p></div></div></div>
  <div>${j?`<div class="mjshare"><span style="font-size:14px;font-weight:600;color:var(--ink2)">함께 모으면 더 빨리 제안해요</span><button class="tbtn" data-a="say:링크를 복사했어요. 함께 살 분께 보내 보세요">${ic('share',16,'var(--ink2)')}링크 보내기</button></div>
    <div class="mjnote">${bySent('공동구매가 열리면 먼저 알려드려요. 성사되지 않을 수도 있어요.')}</div>`
@@ -3737,7 +3737,7 @@ const dealBottom=d=>{const j=myJoin(d);
  if(dPaused(d))return `<button class="main ${S.moaNext[d.id]?'on':''}" data-a="moanext:${d.id}">${S.moaNext[d.id]?'다시 열리면 알려드릴게요':'다시 열리면 알려주세요'}</button>`;
  if(d.state==='gathering')return j?`<div class="jbar"><div><div style="font-size:15px;font-weight:700">참여 중이에요</div><div class="t-cap">열리면 먼저 알려드려요</div></div><button class="tbtn" data-a="moaleave:${d.id}">참여 취소</button></div>`
   :`<button class="main" data-a="moajoin:${d.id}">참여하기</button>`;
- if(canBuy(d))return `<div class="jbuy"><div class="jbar">${ddayEl(d)}${buyLink(d,'main','네이버에서 공동구매가로 사기 ↗','flex:1;display:flex;align-items:center;justify-content:center')}</div><div class="jaff">${AFF}</div></div>`;
+ if(canBuy(d))return `<div class="jbuy"><div class="jbar">${ddayEl(d)}${buyLink(d,'main','공동구매가로 사기 ↗','flex:1;display:flex;align-items:center;justify-content:center')}</div><div class="jaff">${AFF}</div></div>`;
  if(d.state==='proposing'&&j)return `<button class="main on" aria-disabled="true">열리면 먼저 알려드려요</button>`;
  return `<button class="main ${S.moaNext[d.id]?'on':''}" data-a="moanext:${d.id}">${S.moaNext[d.id]?'다음 모여구매를 알려드릴게요':'다음 모여구매 알려주세요'}</button>`};
 
@@ -3750,7 +3750,7 @@ function dStatusBox(d){const c=dCount(d),j=myJoin(d),p=dDealPrice(d),N=needOf(d)
   rows=[row('모집 마감',dU(d)?`${d.until}까지`:`${nf(N)}명이 모이면 14일 뒤`),row('지금 인원',c?`<span><b class="num">${nf(c)}명</b>${r?` · ${nf(N)}명 넘음`:''}</span>`:'<span>아직 없어요. 첫 참여자가 되어 보세요</span>'),
    ...(j?[row('함께 모으기',`<button class="tbtn" data-a="say:링크를 복사했어요. 함께 살 분께 보내 보세요">${r?'많이 모일수록 더 싸게 · 링크 보내기':`${nf(N-c)}명만 더 모이면 제안 · 링크 보내기`}</button>`)]:[]),
    ...(d.byReq?[row('연 까닭',`<span><b class="num">${nf(d.byReq)}명</b>이 요청해서 열었어요 (지금 라벨 ‘${labOf(dItem(d))}’)</span>`)]:[])];
-  note='모이면 브랜드에 네이버 공동구매를 제안해요. 성사되지 않을 수도 있어요. '+(j?'공동구매가 열리면 참여하신 분께 먼저 알려드려요.':'참여해도 꼭 사야 하는 건 아니에요.')}
+  note='모이면 브랜드에 공동구매를 제안해요. 성사되지 않을 수도 있어요. '+(j?'공동구매가 열리면 참여하신 분께 먼저 알려드려요.':'참여해도 꼭 사야 하는 건 아니에요.')}
  else if(d.state==='proposing'){title='브랜드 답변을 기다리고 있어요';tag=j?'참여 중':'';
   rows=[row('모인 인원',`<b class="num">${nf(c)}명</b>`),row('가격','브랜드가 공동구매를 열면 밝혀요')];note=j?'공동구매가 열리면 먼저 알려드려요.':'열리면 누구나 살 수 있어요. 열림 알림은 참여하신 분께 먼저 가요.'}
  else if(d.state==='open'||d.state==='done'){const live=canBuy(d);title=live?`${won(p)}에 열렸어요`:`${won(p)}에 열렸던 모여구매예요`;tag=`${offOf(d,p)}% 할인`;tone=live?'':'mute';
@@ -3794,14 +3794,14 @@ const homeMoa=pc=>{if(!S.moaOn)return '';const all=hmLive(),doms=DOMS().filter(d
  const open=inDom.filter(canBuy).sort((a,b)=>leftMs(a)-leftMs(b)).slice(0,2),xs=S.real?[...open,...moaPick(inDom.filter(d=>!canBuy(d)),4-open.length).xs]:inDom.slice().sort((a,b)=>(canBuy(b)-canBuy(a))||(nearKey(a)+rnd('hm:'+a.id)*.5)-(nearKey(b)+rnd('hm:'+b.id)*.5)).slice(0,4),buy=all.filter(canBuy).length;   // 12-21: 열린 공동구매 최대 2칸 + 맞춤 고르기
  return `<section class="${pc?'':'hsec'} hmoa ${pc?'pc':''}"><div class="${pc?'':'pad'}"><div class="hmh"><div><div class="t-cap" style="color:var(--brand);font-weight:700">모여구매</div>
   <div class="t-h" style="margin-top:2px">좋은 후기를 받은 제품, 모여서 더 싸게</div>
-  <div class="t-sub" style="margin-top:4px">진짜 후기에서 ${LB('만족')}인 제품에 사람을 모아요. 모이면 네이버 공동구매로 열려요. 지금 <b class="num" style="color:var(--ink)">${nf(all.length-buy)}종</b>을 모으고 있어요${buy?`. <b class="num" style="color:var(--ink)">${nf(buy)}종</b>은 바로 살 수 있어요`:''}.</div></div>
+  <div class="t-sub" style="margin-top:4px">진짜 후기에서 ${LB('만족')}인 제품에 사람을 모아요. 모이면 브랜드가 공동구매를 열어요. 지금 <b class="num" style="color:var(--ink)">${nf(all.length-buy)}종</b>을 모으고 있어요${buy?`. <b class="num" style="color:var(--ink)">${nf(buy)}종</b>은 바로 살 수 있어요`:''}.</div></div>
   ${pc?`<button class="tbtn" style="background:var(--brand);color:#fff;border-color:var(--brand);flex-shrink:0" data-a="moa">모여구매 전체 보기</button>`:''}</div>
   <div class="fchips" style="margin-top:12px">${['전체',...doms].map(d=>`<button class="chip ${d===dom?'on':''}" data-a="hmdom:${d}">${d}</button>`).join('')}</div>
   <div class="mgrid2 ${pc?'four':''}" style="margin-top:10px">${xs.map(mcard).join('')}</div>
   ${pc?'':`<button class="main" style="width:100%;height:50px;margin-top:12px" data-a="moa">모여구매 전체 보기</button>`}</div></section>`};
 /* 창 */
 const moaHowSheet=()=>`<div class="pad"><div class="t-h">어떻게 진행되나요</div>
- ${[['‘참여하기’만 누르세요','무료예요. 참여해도 꼭 사야 하는 건 아니에요.'],['100명이 모이면 브랜드에 제안해요','14일 더 모은 뒤 네이버 공동구매를 제안해요.'],['브랜드가 공동구매를 열어요','할인가와 기간은 브랜드가 정해요. 성사되지 않을 수도 있어요.'],['공식 네이버스토어에서 사요','열리면 참여하신 분께 먼저 알려드려요. 참여하지 않았어도 누구나 살 수 있어요.']]
+ ${[['‘참여하기’만 누르세요','무료예요. 참여해도 꼭 사야 하는 건 아니에요.'],['100명이 모이면 브랜드에 제안해요','14일 더 모은 뒤 공동구매를 제안해요.'],['브랜드가 공동구매를 열어요','할인가와 기간은 브랜드가 정해요. 성사되지 않을 수도 있어요.'],['브랜드 공식 스토어에서 사요','열리면 참여하신 분께 먼저 알려드려요. 참여하지 않았어도 누구나 살 수 있어요.']]
   .map(([t,d2],i)=>`<div class="hrow"><span class="sn num">${i+1}</span><div><div style="font-size:15px;font-weight:700">${t}</div><div class="t-sub">${d2}</div></div></div>`).join('')}
  <div class="t-cap" style="margin-top:12px">10만 원 이상 제품은 50명이 모이면 제안해요.</div><div class="t-cap" style="margin-top:6px">${FEE}</div></div>`;
 
@@ -3871,13 +3871,13 @@ const opsProposal=d=>{const x=dItem(d),L=labOf(x),pros=opsPros(x);
  <table><tr><th>제품</th><td>${x.name} (판매가 ${won(x.price)})</td></tr>
  <tr><th>모인 분</th><td class="num">${nf(dCount(d))}명 (가입한 분만 셌습니다)</td></tr>
  <tr><th>후기지수</th><td>${idxR(rateX(x))} ‘${L}’ · 모은 후기 ${nf(x.n)}건${pros.length?` · 좋다는 이야기: ${pros.join(', ')}`:''}</td></tr>
- <tr><th>제안</th><td>네이버 브랜드 커넥트 공동구매로 열어 주시면 참여하신 분들께 바로 알려 드립니다. 할인가 · 기간 · 수수료는 브랜드 커넥트 제안 화면에서 정해 주세요. 결제 · 배송은 귀사 스토어에서 그대로 진행됩니다.</td></tr>
+ <tr><th>제안</th><td>귀사 공식 네이버스토어에서 공동구매(할인가 · 기간)를 열어 주시면 참여하신 분들께 바로 알려 드립니다. 할인가 · 기간 · 수수료는 협의해 정하고, 결제 · 배송은 귀사 스토어에서 그대로 진행됩니다.</td></tr>
  <tr><th>붙임</th><td>제품 리포트(PPT · 엑셀)</td></tr></table>
  <p class="t-cap">후기지수의 점수와 순위는 이 제안의 수락 여부와 관계없이 후기로만 정해집니다. 참여하신 분의 개인정보는 드리지 않고 인원 수만 알려 드립니다.</p></div>`};
 const opsIg=d=>{const x=dItem(d),pros=x.full?topPts(byId(x.id),'+').slice(0,2):[],open=canBuy(d),p=open&&dDealPrice(d);
- const t=[`공동구매 · 제휴 링크로 사면 후기지수가 판매 수수료를 받습니다.`,'',`[모여구매${open?' 열림':''}] ${x.brand} ${x.name}`,`후기지수 ${idxR(rateX(x))} ${labOf(x)} · 후기 ${nf(x.n)}건을 읽었어요`,
+ const t=[`공동구매로 사면 후기지수가 브랜드에서 판매 수수료를 받습니다.`,'',`[모여구매${open?' 열림':''}] ${x.brand} ${x.name}`,`후기지수 ${idxR(rateX(x))} ${labOf(x)} · 후기 ${nf(x.n)}건을 읽었어요`,
   ...(pros.length?['','좋다는 이야기',...pros.map(o=>`- ${o.x[1]} ${nf(o.x[2])}건`)]:[]),'',
-  open?`공동구매가 ${won(p)} · ${offOf(d,p)}% 할인 · ${endText(d)}까지`:dLeft(d)>0?`${nf(dCount(d))}명 참여 중 · ${nf(dLeft(d))}명 더 모이면 브랜드에 네이버 공동구매를 제안해요`:`${nf(dCount(d))}명이 모였어요 · 브랜드에 네이버 공동구매를 제안해요`,
+  open?`공동구매가 ${won(p)} · ${offOf(d,p)}% 할인 · ${endText(d)}까지`:dLeft(d)>0?`${nf(dCount(d))}명 참여 중 · ${nf(dLeft(d))}명 더 모이면 브랜드에 공동구매를 제안해요`:`${nf(dCount(d))}명이 모였어요 · 브랜드에 공동구매를 제안해요`,
   open?'구매는 프로필 링크에서':'참여는 프로필 링크에서 (무료 · 안 사도 돼요)'];
  return `<div class="opsdoc"><b>인스타그램 글 초안 — 실제 제품 이미지와 함께 · 올리기 전에 승인</b><p style="white-space:pre-line">${t.map(escA).join('\n')}</p></div>`};
 const opsContact=d=>{const c=S.opsCon[d.id]||{},n=(c.sent||[]).length,ch=c.ch||'톡톡';
@@ -3907,11 +3907,11 @@ function opsPropose(){const ds=DEALS.filter(d=>d.state==='proposing');if(!ds.len
   <div style="display:flex;align-items:center;gap:12px">${opsProd(x)}<span class="t-sub num" style="margin-left:auto">${nf(dCount(d))}명 · 모집 ${dU(d)?d.until+'에 마감':'마감 전'}</span></div>
   <div class="opsgrid">
    <div><div class="opsk">공동구매가</div><span class="opsin big"><input type="number" step="10" value="${pin}" placeholder="예: 25900" data-offer="${d.id}" aria-label="공동구매가">원</span><div class="t-cap num">판매가 ${won(dPrice(d))}${pin>0?` · ${offOf(d,pin)}% 할인`:''}</div></div>
-   <div><div class="opsk">구매 기간</div><span class="opsin"><input type="number" min="1" max="30" value="${S.opsEndDays[d.id]??5}" data-ops="end:${d.id}">일</span><div class="t-cap">브랜드 커넥트에 적힌 기간 · 열면 그날부터</div></div>
-   <div><div class="opsk">네이버 공동구매 링크</div><input class="opslink" style="width:100%" type="url" placeholder="https://…naver.com/… 또는 naver.me/…" value="${escA(lk)}" data-ops="link:${d.id}" aria-label="네이버 공동구매 링크"><div class="t-cap">브랜드 커넥트에서 받은 링크 · 네이버 주소만</div></div></div>
+   <div><div class="opsk">구매 기간</div><span class="opsin"><input type="number" min="1" max="30" value="${S.opsEndDays[d.id]??5}" data-ops="end:${d.id}">일</span><div class="t-cap">브랜드와 정한 기간 · 열면 그날부터</div></div>
+   <div><div class="opsk">공동구매 링크</div><input class="opslink" style="width:100%" type="url" placeholder="https://…naver.com/… 또는 naver.me/…" value="${escA(lk)}" data-ops="link:${d.id}" aria-label="공동구매 링크"><div class="t-cap">브랜드 공식 네이버스토어의 공동구매 주소만</div></div></div>
   <div class="opsrow" style="margin-top:14px"><label class="opsf" style="flex:1">메모 <input class="opslink" style="flex:1;width:auto" type="text" placeholder="연락한 날 · 담당자 · 주고받은 이야기" value="${escA(S.opsMemo[x.brand]||'')}" data-ops="memo:${escA(x.brand)}" aria-label="${escA(x.brand)} 메모"></label></div>
   ${opsContact(d)}
-  <div class="opsrow"><span class="t-cap">브랜드가 브랜드 커넥트에서 공동구매를 수락하면 공동구매가 · 기간 · 링크를 넣고 열어요. 참여자에게 먼저 알림이 가요</span>
+  <div class="opsrow"><span class="t-cap">브랜드가 공동구매를 수락하면 공동구매가 · 기간 · 링크를 넣고 열어요. 참여자에게 먼저 알림이 가요</span>
    <span style="margin-left:auto;display:flex;gap:8px"><button class="tbtn" data-a="opsreject:${d.id}">어려워요 (성사 안 됨)</button><button class="tbtn opsgo" data-a="opsgoopen:${d.id}" ${ok?'':'aria-disabled="true"'}>공동구매 열기</button></span></div></div>`}).join('')}
 
 /* ④ 열림 · ⑤ 지난 */
@@ -4030,7 +4030,7 @@ function opsMstat(){const ds=DEALS,hit=ds.filter(d=>d.state!=='gathering'||dReac
  ${opsSecH('찜이 많은데 아직 열지 않은 제품','다음에 열 후보예요.')}
  <div class="opsw"><table class="opst"><thead><tr><th>제품</th><th>후기지수</th><th class="r">찜</th><th class="r">소비자가</th><th></th></tr></thead><tbody>
   ${want.map(x=>{const L=labOf(x);return `<tr><td>${opsProd(x)}</td><td><span class="opsl" style="color:${LCOL(L)}">${S.bv&&!(L==='표본 부족'||pend(x))?'':`<span class="dot" style="background:${LDOT(L)}"></span>`}${idxLab(x,L)}</span></td><td class="r num">${nf(opsJjim(x))}</td><td class="r num">${won(x.price)}</td><td class="r"><button class="tbtn" data-a="opstab:cand">후보에서 보기</button></td></tr>`}).join('')||`<tr><td colspan="5" class="t-sub">지금 후보가 없어요</td></tr>`}</tbody></table></div>
- <div class="t-cap" style="margin-top:14px">안내: 판매 수는 가상이에요. 실제로는 브랜드 커넥트 성과 화면의 판매 수를 넣어요.</div>`}
+ <div class="t-cap" style="margin-top:14px">안내: 판매 수는 가상이에요. 실제로는 브랜드가 알려 준 판매 수(전용 쿠폰 사용 수 등)를 넣어요.</div>`}
 
 const opsNavBtn=([k,t],n)=>`<button class="${S.opsTab===k?'on':''}" data-a="opstab:${k}">${t}${n?` <span class="num">${n}</span>`:''}</button>`;
 const opsPage=()=>`<div class="opshead"><div class="wrap opshw"><b>후기지수 운영 콘솔</b>
@@ -4261,7 +4261,7 @@ document.addEventListener('click',e=>{
   case'opscmdx':S.opsCmd=null;S.keepTop=1;draw();break;
   case'opsnoans':{const d=dealOf(v);d.state='failed';d.why='브랜드의 답이 없었어요';S.opsCmd=v;S.keepTop=1;draw();say('성사 안 됨으로 기록했어요. 참여자에게 알림이 가요');break}
   case'opsreject':{const d=dealOf(v);d.state='failed';d.why='브랜드가 이번엔 어렵다고 했어요';S.opsCmd=v;S.keepTop=1;draw();say('성사 안 됨으로 기록했어요. 참여자에게 알림이 가요');break}
-  case'opsgoopen':{const d=dealOf(v),pin=S.opsOffer[v],lk=S.opsLink[v]||'';if(!(pin>0&&pin<dPrice(d))){say('판매가보다 싼 공동구매가를 넣어 주세요');break}if(!NAVER_LINK.test(lk)){say('네이버 공동구매 링크(https://…naver.com 또는 naver.me)를 넣어 주세요');break}
+  case'opsgoopen':{const d=dealOf(v),pin=S.opsOffer[v],lk=S.opsLink[v]||'';if(!(pin>0&&pin<dPrice(d))){say('판매가보다 싼 공동구매가를 넣어 주세요');break}if(!NAVER_LINK.test(lk)){say('브랜드 공식 네이버스토어의 공동구매 링크(https://…naver.com 또는 naver.me)를 넣어 주세요');break}
    d.offer=pin;d.link=lk;d.state='open';d.saleEnd=Date.now()+(S.opsEndDays[v]??5)*864e5;S.opsCmd=v;S.keepTop=1;draw();say(`${won(pin)}으로 열었어요. 참여자에게 먼저 알림이 가요`);break}
   case'opsrep':S.opsDocOpen=S.opsDocOpen==='rep:'+v?null:'rep:'+v;S.keepTop=1;draw();break;
   case'opsig':S.opsDocOpen=S.opsDocOpen==='ig:'+v?null:'ig:'+v;S.keepTop=1;draw();break;
