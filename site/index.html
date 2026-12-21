@@ -847,6 +847,8 @@ div.lrow{grid-template-columns:116px minmax(0,1fr) auto}
 .mopen{margin-top:16px}
 .mhot{margin-top:16px;padding:14px 16px 6px;border:1px solid var(--line);border-radius:16px}.mhot.pc{margin-top:18px;padding:16px 20px 8px}
 .mhoth{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.mhot:not(.pc) .mhoth{flex-direction:column;align-items:flex-start;gap:2px}   /* 12-21 대표: 모바일은 제목 · 기준을 위아래 한 줄씩 */
+.mhoth>*{white-space:nowrap}
 .mrks{list-style:none;margin:6px 0 0;padding:0}.mhot.pc .mrks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:28px}
 .mrk{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:8px 0;text-align:left;border-top:1px solid var(--line2);transition-property:opacity;transition-duration:150ms}.mrks li:first-child .mrk{border-top:0}.mhot.pc .mrks li:nth-child(-n+3) .mrk{border-top:0}.mrk:active{opacity:.6}
 .mrkn{flex:0 0 18px;font-size:16px;font-weight:800;color:var(--brand);text-align:center}
