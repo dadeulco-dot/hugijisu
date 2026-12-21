@@ -1,4 +1,4 @@
-/* 실제로 분석한 제품 6342종 — 개발 결과 제품숫자 JSON(새 방식 · probHalf) 그대로 · 맥 make_real_analyzed.py 로 모음(마지막 계산 2026-12-21)
+/* 실제로 분석한 제품 6802종 — 개발 결과 제품숫자 JSON(새 방식 · probHalf) 그대로 · 맥 make_real_analyzed.py 로 모음(마지막 계산 2026-12-21)
    제품마다 day(계산한 날) · tpl(분류 틀) · 초기 불량(k defect)에 defect:true. 육아 제품은 육아 목록(real-beauty.js)을 받은 뒤 붙음. safety 칸은 개발 safety apply 뒤에 생김 */
 ((D)=>{const R=window.RF||(window.RF={day:D.day,calc:D.calc,p:{}}),T=D.T,W=D.W,K=['m','g','b','mm','mg','mb'];for(const id in D.p){const y=D.p[id],[cs,es]=T[y.t],no=y._no||[];
 if(!no.includes('cats'))y.cats=cs.map((s,i)=>{const n=y.c[i],o={k:s[0],name:s[1]};K.forEach((k,j)=>o[k]=n[j]);o.pts=s[4].map((q,j)=>[q[0],q[1],...n[6+j]]);if(s[2])o.defect=true;if(s[3])o.time=true;return o});
