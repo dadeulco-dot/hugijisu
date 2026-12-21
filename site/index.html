@@ -4083,7 +4083,7 @@ const NAVK=['screen','pid','lsub','lsort','ascope','agrp','pg','pgSig','f','csub
 const navId=(S0=S)=>{const S=S0,c=S.screen;return [c,c==='detail'||c==='story'?S.pid:'',c==='list'?S.lsub:'',c==='all'?S.ascope+'/'+(S.agrp||''):'',c==='compare'?S.csub:'',c==='brand'?S.brand:'',c==='story'?S.storyK:'',c==='search'?S.sqDone:'',c==='deal'?S.did:'',c==='console'?S.opsTab:'',c==='info'?S.info:''].join('|')};
 // 12-21 대표 「새로고침해도 그 화면」 — 화면마다 주소(?p= · ?list= …). 주소에는 화면 종류와 번호 · 이름만(정렬 · 필터는 이 탭의 기록에만)
 // 운영 콘솔 · 내 정보 · 창(시트)은 주소에 안 넣음(콘솔이 링크로 퍼지지 않게 · 창은 새로고침하면 닫히는 게 자연스러움). ?live · ?dv 같은 다른 값은 그대로 둠
-const RKEYS=['p','story','list','all','brand','q','deal','info','compare','v'],RVS=['moa','favs','brands','noti','cats'];
+const RKEYS=['p','story','list','all','brand','q','deal','info','compare','v'],RVS=['moa','favs','brands','noti','cats','compare'];   // compare: 비교함이 비어 있을 때(소분류 없음)는 ?v=compare(대표 15:56 · 개발 916)
 function urlOf(){const c=S.screen,q=new URLSearchParams(location.search);RKEYS.forEach(k=>q.delete(k));q.delete('login');   // 로그인 뒤 서버가 붙인 ?login= 은 공유 링크에 따라가지 않게
  if(c==='detail')q.set('p',S.pid);else if(c==='story'){q.set('p',S.pid);q.set('story',S.storyK)}else if(c==='list')q.set('list',S.lsub);else if(c==='all')q.set('all',S.ascope);
  else if(c==='brand')q.set('brand',S.brand);else if(c==='search'&&S.sqDone)q.set('q',S.sqDone);else if(c==='deal')q.set('deal',S.did);else if(c==='info')q.set('info',S.info);
