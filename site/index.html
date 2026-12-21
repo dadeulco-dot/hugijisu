@@ -3777,7 +3777,7 @@ const dealParts=(d,pc)=>{const x=dItem(d),L=labOf(x),gath=d.state==='gathering'&
  const chart=priceChart(x,{cls:'dsec',win90:true,mark:['open','done'].includes(d.state)?{p:dDealPrice(d),label:`모여구매 ${won(dDealPrice(d))}`}:null});
  const rev=`<section class="dsec"><div class="t-h">이 제품, 살 만할까요?</div>${MOA_AUTO(L)?`<div class="mdwhy">진짜 후기에서 ${LB('만족')}인 제품은 바로 모여구매에 올려요.</div>`:''}<div style="margin-top:10px">${reviewMini(x)}</div></section>`;
  const how=`<section class="dsec"><div class="t-h">이렇게 진행돼요</div>${mSteps(d)}
-  <div class="mrules">${[['tag','가격 공개','할인이 시작되면 할인율과 함께 공개해요'],['moa','할인 중엔 누구나 구매','참여하지 않았어도 살 수 있어요'],['shield','구매는 공식 네이버스토어에서','결제 · 배송은 브랜드가 해요']]
+  <div class="mrules">${[['tag','가격 공개','할인이 시작되면 할인율과 함께 공개해요'],['moa','할인 중엔 누구나 구매','참여하지 않았어도 살 수 있어요'],['shield','구매는 브랜드 공식 스토어에서','결제 · 배송은 브랜드가 해요']]
    .map(([i,t,v])=>`<div class="mjg"><span class="mji">${ic(i,18,'var(--brand)',2)}</span><div><b>${t}</b><p>${v}</p></div></div>`).join('')}</div></section>`;
  const mid=midOf(x.sub).mid,rel=DEALS.filter(o=>o.id!==d.id&&midOf(dItem(o).sub).mid===mid&&(['gathering','proposing'].includes(o.state)||canBuy(o))).sort(msortF.hot).slice(0,4);
  const related=rel.length?`<section class="dsec"><div class="t-h">${mid}의 다른 모여구매</div><div class="mgrid2 ${pc?'four':''}" style="margin-top:6px">${rel.map(mcard).join('')}</div></section>`:'';
