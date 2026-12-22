@@ -1694,7 +1694,8 @@ const indexCard=p=>{if(pend(p))return pendCard(p);const L=LAB(p),thin=L==='표�
  </div></div></div>`};
 
 // 같은 소분류에서 상위권인 카테고리 — 등수 대신 구간(2-6). 화해 「크림 · 수분 2위」 자리 (12-08 비교 검토 ③)
-const topTier=p=>{const n=norm(p),cs=idxCats(p).filter(c=>tierOf(n,c.k)==='상위권').sort((a,b)=>share(b)-share(a));if(!cs.length)return '';
+// 바로 아래 아쉬운 쪽에 나오는 항목은 뺌 — 같은 항목이 칭찬과 아쉬움에 같이 보이던 것(12-22)
+const topTier=p=>{const n=norm(p),w=worstCat(p),wk=w&&w.b&&w!==bestCat(p)?w.k:'',cs=idxCats(p).filter(c=>c.k!==wk&&tierOf(n,c.k)==='상위권').sort((a,b)=>share(b)-share(a));if(!cs.length)return '';
  return `<div class="dtier"><span class="crt" style="background:var(--brandBg);color:var(--brand);font-weight:700">상위권</span><span>분석한 ${nf(allIn(p.sub).filter(y=>!isThin(y)).length)}종 중 <b>${cs[0].name}</b>${cs.length>1?` 외 ${cs.length-1}가지`:''}</span></div>`};
 const ptRow=(p,c,x,withDen)=>`<div class="pt">${mk(x[0])}
  <div class="tx"><div class="t-body">${x[1]}</div>
