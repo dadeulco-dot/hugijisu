@@ -46,6 +46,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 .sfoot{margin-top:28px;padding:20px 0 30px;border-top:.5px solid var(--line)}
 .sflinks{display:flex;flex-wrap:wrap;column-gap:18px}
 .sflinks button{font-size:13px;color:var(--sub);min-height:40px;padding:0}
+.sflinks button[data-a="info:privacy"]{font-weight:700;color:var(--ink)} /* 작성지침: 다른 고지와 구분 — 대표 12-22 안 A */
 .sfbiz{margin-top:6px;line-height:1.9}
 .abt{--hj:58px;--hjg:12px;max-width:680px}
 .abt-hero{padding:30px 0 6px}
@@ -2738,7 +2739,7 @@ const BIZ=[['상호','다들컴퍼니'],['대표','성두진'],['사업자등록
 const homeAsk=()=>LIVE?'':`<div style="margin-top:28px;background:var(--surface2);border-radius:16px;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">
  <div><div style="font-size:15px;font-weight:700">찾는 제품이나 브랜드가 없나요?</div><div class="t-sub" style="margin-top:3px">알려주시면 후기를 모아 둘게요.</div></div>
  <button class="tbtn" style="background:var(--surface)" data-a="search">후기 모아주세요</button></div>`;
-// 12-13 대표: 개인정보처리방침도 다른 바닥 링크와 같은 모양(굵게 · 도형 뺌)
+// 12-13 대표: 도형 없이 바닥 링크와 같은 줄 · 12-22 대표 안 A: 개인정보처리방침만 굵고 진한 글자(작성지침 구분)
 const siteFoot=()=>`<footer class="sfoot">
  <nav class="sflinks" aria-label="서비스 정보">${[['서비스 소개','info:about'],['이용약관','info:terms'],['개인정보처리방침','info:privacy'],['후기지수의 기준과 약속','sheet:method']]
   .map(([t,a])=>`<button data-a="${a}">${t}</button>`).join('')}</nav>
