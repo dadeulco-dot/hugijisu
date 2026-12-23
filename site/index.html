@@ -54,6 +54,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 .num{font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:normal}
 .vb{display:inline-block;width:1px;height:.8em;background:var(--faint);margin:0 .55em;vertical-align:-.02em}   /* 정보 사이 구분 — 가운뎃점 나열 대신 */
 .hstat{margin-top:12px}
+.insti{border-radius:23%;outline:1px solid var(--line);outline-offset:-1px;flex-shrink:0}
+.instb{padding-right:4px;gap:10px}.instx{width:40px;height:44px;flex-shrink:0;display:grid;place-items:center;color:var(--sub);margin-left:-6px}
+.insto{list-style:none;margin:18px 0 16px;padding:0;display:grid;gap:16px}.insto li{display:flex;gap:12px}.insto .t-body{display:flex;align-items:center;flex-wrap:wrap;gap:0 5px;word-break:keep-all}
+.insto .sn{width:24px;height:24px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;background:var(--brandBg);color:var(--brand);font-size:13px;font-weight:700}
 @media (max-width:374px){.hstat .vb{margin:0 4px}}   /* 360px: 5px 모자라 「읽은 후기」가 세로줄을 달고 둘째 줄로 내려감(12-23) */
 @media (max-width:359px){.hstat .vb:last-of-type{display:none}.hstat span:last-child{display:block}}
 /* 홈 맨 아래 · 서비스 소개 · 약관 (2026-12-05) */
@@ -120,7 +124,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 /* 데이터를 읽는 동안 빈 휴대폰 틀이 PC 에 잠깐 보이던 것(대표 12-16 14:53) — 그리기 전에는 틀을 감추고, PC 폭이면 바탕도 화면 색으로 */
 /* 12-23: 데이터를 읽는 동안 · 자바스크립트를 못 읽는 검색 로봇에게 보이는 첫 화면 글 */
 #app:has(>.pre){max-width:none;height:100dvh;border-radius:0;box-shadow:none;justify-content:center}body:has(#app>.pre){background:var(--surface);padding:0}
-.pre{padding:0 24px;text-align:center;color:var(--ink)}.pre h1{font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.35;margin:10px 0 0}.pre p{font-size:14px;color:var(--sub);margin:12px auto 0;max-width:340px;text-wrap:balance;word-break:keep-all}.pre .prer{margin-top:20px}.pre .preb{font-size:15px;font-weight:700;color:var(--brand)}
+/* 첫 글은 휴대폰 기본 글꼴 — 글꼴 265KB 를 제품 데이터와 동시에 받아 약한 망에서 1.2초 늦어졌음(개발 12-23 실측) */
+.pre{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;padding:0 24px;text-align:center;color:var(--ink)}.pre h1{font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.35;margin:10px 0 0}.pre p{font-size:14px;color:var(--sub);margin:12px auto 0;max-width:340px;text-wrap:balance;word-break:keep-all}.pre .prer{margin-top:20px}.pre .preb{font-size:15px;font-weight:700;color:var(--brand)}
 #app:empty{visibility:hidden}@media (min-width:1024px){body:not(.pcmode):has(#app:empty){background:var(--surface)}}
 @media (max-width:520px){body{padding:0;background:var(--surface)}.phone{max-width:none;height:100dvh;border-radius:0;box-shadow:none}
  /* 아이폰 상단(상태 막대)을 누르면 iOS 는 창만 맨 위로 올림 → 창을 1px 스크롤되게 두고 화면은 붙여 둠(아래 ttArm) */
@@ -2015,7 +2020,7 @@ const sheet=p=>{if(!S.sheet)return'';
  const inner=['bsort','bfilter'].includes(S.sheet)?bSheet():S.sheet==='mcats'?`<div class="pad"><div class="t-h">카테고리</div><div class="t-cap" style="margin-top:2px">모여구매가 있는 곳만 보여드려요</div><div class="mtree" style="margin-top:10px">${mcatTree(true)}</div></div>`
   :S.sheet==='msort'?`<div class="pad"><div class="t-h">정렬</div><div style="margin-top:8px">${MSORTS.map(([k,t])=>`<button class="srow" data-a="msort:${k}"><span>${t}</span>${S.msort===k?ic('check',20,'var(--brand)',2.6):''}</button>`).join('')}</div></div>`
   :S.sheet==='mfilter'?`<div class="pad"><div class="t-h">필터</div>${mfilters()}<div style="display:flex;gap:8px;margin-top:20px"><button class="tbtn" style="flex:0 0 auto" data-a="mreset">초기화</button><button class="main" style="height:48px" data-a="close">${mList().length}개 보기</button></div></div>`
-  :S.sheet==='moahow'?moaHowSheet():S.sheet==='login'?loginSheet():S.sheet==='mail'?mailSheet():S.sheet==='noti'?notiSheet():S.sheet==='leave'?leaveSheet():(S.sheet==='sort'||S.sheet==='filter')?listSheet(S.lsub):S.sheet==='cons'?`<div class="pad"><div class="t-h">아쉽다는 이야기만 모아보기</div>
+  :S.sheet==='moahow'?moaHowSheet():S.sheet==='login'?loginSheet():S.sheet==='mail'?mailSheet():S.sheet==='noti'?notiSheet():S.sheet==='leave'?leaveSheet():S.sheet==='inst'?instSheet():(S.sheet==='sort'||S.sheet==='filter')?listSheet(S.lsub):S.sheet==='cons'?`<div class="pad"><div class="t-h">아쉽다는 이야기만 모아보기</div>
    <div class="t-sub" style="margin-top:3px">많이 나온 순이에요.</div>
    <div style="margin-top:10px">${consAll(p).map(({c,x})=>`<div class="pt">${mk('-')}<div class="tx"><div class="t-body">${x[1]}</div>
     <div class="t-cap">${c.name}${c.time?` · 한 달 써 본 후기 ${p.month}건 중`:''}</div></div><div class="ct num">${nf(x[2])}건</div></div>`).join('')||'<div class="t-sub">아직 없어요</div>'}</div></div>`
@@ -2725,7 +2730,7 @@ const homeBody=()=>{const h=homeParts(),sub=rankSub(),back=backUser(h);
  <button class="hsearch" data-a="search">${ic('search',20,'var(--meta)')}<span data-ph>${PH[S.phI%PH.length]}</span></button>
  <div style="margin-top:22px">${heroText(h.st)}</div>
  <div style="margin-top:14px">${heroPair()}</div></div>
- ${back?resumeSec(h):''}${!back&&h.I.has&&entryOnlyU()?forYouSec(h.I):''}<div class="pad">
+ ${back?resumeSec(h)+instBar():''}${!back&&h.I.has&&entryOnlyU()?forYouSec(h.I):''}<div class="pad">
  <div style="margin-top:20px">${domSeg(h.dom)}</div>
  ${midTiles(h.dom)}</div>
  ${pdom(h.dom)?pendHome(h.dom,false)+homeMoa(false):` ${h.gaps.length?`<section class="hsec"><div class="pad"><div class="t-h">별점만 보면 놓치는 이야기</div>
@@ -2776,7 +2781,7 @@ const homeAsk=()=>LIVE?'':`<div style="margin-top:28px;background:var(--surface2
  <button class="tbtn" style="background:var(--surface)" data-a="search">후기 모아주세요</button></div>`;
 // 12-13 대표: 도형 없이 바닥 링크와 같은 줄 · 12-22 대표 안 A: 개인정보처리방침만 굵고 진한 글자(작성지침 구분)
 const siteFoot=()=>`<footer class="sfoot">
- <nav class="sflinks" aria-label="서비스 정보">${[['서비스 소개','info:about'],['이용약관','info:terms'],['개인정보처리방침','info:privacy'],['후기 수집 · 처리 기준','info:review'],['후기지수의 기준과 약속','sheet:method']]
+ <nav class="sflinks" aria-label="서비스 정보">${[['서비스 소개','info:about'],['이용약관','info:terms'],['개인정보처리방침','info:privacy'],['후기 수집 · 처리 기준','info:review'],['후기지수의 기준과 약속','sheet:method'],...(instOK()?[['홈 화면에 추가','inst']]:[])]
   .map(([t,a])=>`<button data-a="${a}">${t}</button>`).join('')}</nav>
  <div class="t-cap sfbiz">${S.view==='pc'?BIZ.map(([k,v])=>`<span style="white-space:nowrap">${k} ${v}</span>`).join('<i class="vb" aria-hidden="true"></i>'):BIZ.map(([k,v])=>`<div style="letter-spacing:-.02em">${k} ${v.split(', ').map((t,i,a)=>`<span style="white-space:nowrap">${t}${i<a.length-1?',':''}</span>`).join(' ')}</div>`).join('')}</div>
  <div class="t-cap" style="margin-top:12px;text-wrap:pretty">별점과 리뷰 수는 공식 네이버스토어에 표시된 숫자입니다.<br>후기지수는 네이버와 제휴하지 않은 독립 서비스입니다.</div>
@@ -2858,7 +2863,7 @@ const LGL={
   ['개요',['후기지수(이하 “서비스”)는 「개인정보 보호법」 등 관련 법령을 준수하며, 이용자의 개인정보를 필요한 범위에서만 수집하고 정해진 목적으로만 이용합니다. 회원가입을 하지 않고 서비스를 둘러보는 경우에는 이름이나 연락처를 수집하지 않습니다.']],
   ['1. 수집하는 개인정보 항목 및 이용 목적',['- 회원가입 시: '+LOGINS.join(' · ')+' 회원 식별값, 별명, 이메일 주소(카카오는 선택'+(GOOGLE_LOGIN?', 구글은 구글 계정의 이메일':'')+')'+[['네이버',NAVER_LOGIN],['구글',GOOGLE_LOGIN]].filter(x=>x[1]).map(([n])=>', '+n+' 연결 해지용 인증 토큰('+n+'로 가입한 경우에 한하며, 암호화하여 보관하고 탈퇴 시 '+n+J(n,'과','와')+'의 연결을 해지하는 데에만 이용합니다)').join('')+'.'+' 여러 기기에서의 찜 · 비교함 이어 보기, 모여구매 참여 확인 및 모여구매 소식 이메일 발송에 이용합니다. 휴대폰 번호는 수집하지 않습니다.','- 모여구매 참여 · 요청 시: 참여한 제품, 참여 일시, 이용자가 직접 입력한 알림용 이메일 주소(선택). 참여 인원 집계 및 모여구매 개시 알림에 이용합니다.','- 서비스 이용 과정: 조회한 제품, 찜, 비교함, 서비스 내 검색어. 최근 본 제품 이어 보기에 이용합니다.','- 자동 수집: 접속 기기 및 브라우저 정보, 접속 일시, 쿠키, 서비스 이용 기록, 들어온 경로(광고 링크 표시 · 이전 사이트 주소). 방문 통계 분석, 서비스 개선, 제품 노출 개선, 광고 효과 확인에 이용합니다.']],
   ['2. 만 14세 미만 아동의 개인정보',['서비스는 만 14세 미만 아동의 회원가입 및 모여구매 참여를 받지 않으며, 회원가입 시 만 14세 이상인지 확인합니다.']],
-  ['3. 이용자 기기에 저장하는 정보',['최근 본 제품, 최근 검색어, 브랜드 새 제품 알림 · 후기 요청 설정, 알림 종류 설정과, 회원가입을 하지 않은 이용자의 찜과 비교함은 이용자의 기기(브라우저)에 저장되며 서버로 전송하지 않습니다. 서비스는 이 정보로 이용자의 기기 안에서 관심 있을 만한 제품을 골라 보여 주며, 화면의 「맞춤 끄기」로 끌 수 있습니다. 회원인 이용자의 찜과 비교함은 여러 기기에서 이어 볼 수 있도록 서버에도 저장합니다. 이 정보는 브라우저의 사이트 데이터를 삭제하면 함께 삭제됩니다. 서비스는 다른 서비스의 검색 기록을 이용하지 않습니다.']],
+  ['3. 이용자 기기에 저장하는 정보',['최근 본 제품, 최근 검색어, 브랜드 새 제품 알림 · 후기 요청 설정, 알림 종류 설정, 홈 화면 추가 안내를 닫은 기록과, 회원가입을 하지 않은 이용자의 찜과 비교함은 이용자의 기기(브라우저)에 저장되며 서버로 전송하지 않습니다. 서비스는 이 정보로 이용자의 기기 안에서 관심 있을 만한 제품을 골라 보여 주며, 화면의 「맞춤 끄기」로 끌 수 있습니다. 회원인 이용자의 찜과 비교함은 여러 기기에서 이어 볼 수 있도록 서버에도 저장합니다. 이 정보는 브라우저의 사이트 데이터를 삭제하면 함께 삭제됩니다. 서비스는 다른 서비스의 검색 기록을 이용하지 않습니다.']],
   ['4. 개인정보의 보유 기간 및 파기',['① 이용자가 탈퇴하거나 '+LOGINS.join(' · ')+'에서 후기지수와의 연결을 해지하는 경우 회원가입을 통해 수집한 정보를 지체 없이 파기합니다.','② 분석에 이용한 리뷰 본문은 수집일로부터 30일이 지나면 파기하고, 이야기별 건수와 후기지수만 보관합니다.','③ 다만, 후기 분류 기준의 정확성을 점검하기 위한 리뷰 본문 일부는 예외적으로 별도 보관합니다. 이 본문은 화면에 게시하거나 제3자에게 제공하지 않으며, 점검 기준을 새로 마련하는 경우 파기합니다.','④ 방문 통계를 위한 서비스 이용 기록(익명 방문자 번호, 본 화면과 제품, 누른 때, 들어온 경로)은 90일 동안 보관한 후 파기합니다. 그 전에 날짜 · 화면 · 제품 · 들어온 경로별 수로 묶은 통계는 특정 개인을 알아볼 수 없는 형태로 보관합니다.','⑤ 관계 법령에서 보존 기간을 정한 정보는 해당 기간 동안 별도로 보관합니다.','⑥ 전자적 파일 형태의 정보는 복구할 수 없는 방법으로 파기합니다.']],
   ['5. 개인정보의 제3자 제공',['서비스는 이용자의 개인정보를 제3자에게 제공하지 않습니다. 모여구매가 성사되더라도 브랜드에 이용자의 개인정보를 제공하지 않으며, 구매는 이용자가 브랜드의 판매 페이지에서 직접 진행합니다. 다만, 법령에 따른 요청이 있는 경우에는 예외로 합니다.']],
   ['6. 개인정보 처리의 위탁',['서비스는 원활한 업무 처리를 위하여 다음과 같이 개인정보 처리 업무를 위탁하고 있습니다.','- Cloudflare, Inc.: 서비스 서버 운영, 연락 메일(help@hugijisu.com) 전달, 모여구매 소식 이메일 발송','- Anthropic, PBC · Google LLC: 공식 네이버스토어에 공개된 리뷰 본문의 이야기별 분류. 리뷰 본문만 전송하며 작성자의 아이디 · 이름은 전송하지 않습니다. 수탁자는 최대 30일까지 보관하며, 서비스는 결과를 받은 즉시 삭제를 요청합니다.','위탁 업무의 내용이나 수탁자가 변경되는 경우 이 처리방침을 통해 공개합니다.']],
@@ -3362,6 +3367,25 @@ const notiTop=()=>`<div class="top"><button class="ib" data-a="notiback" aria-la
  <div style="flex:1;font-size:17px;font-weight:700;letter-spacing:-.02em">알림</div>${S.user?`<button class="ib" data-a="sheet:noti" aria-label="알림 설정"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.2M12 19.3v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/></svg></button>`:''}</div>`;
 const notiScreen=()=>`<div class="scr" id="scr"><div class="pad" style="padding-top:14px">${notiBody(false)}</div>
  ${LIVE?'':'<div class="foot"><div class="t-cap">안내: 알림 내용은 찜, 요청, 브랜드 알림에 맞춘 가상 예시예요</div></div>'}</div>`;
+/* ════ 홈 화면에 앱 아이콘 추가 (12-23 대표 14:14) ════
+   안드로이드 크롬 · 삼성 인터넷은 브라우저의 설치 창을 바로 띄움. 아이폰은 브라우저가 단추로 여는 것을 막아 순서를 보여 줌. 카카오톡 · 네이버 앱 안에서는 추가가 안 돼 브라우저로 여는 법을 보여 줌
+   보이는 곳: 다시 온 분의 첫 화면(닫으면 다시 안 나옴) · 내 정보 · 바닥 링크. PC 와 이미 앱으로 연 분께는 안 보임 */
+let instEv=null;
+const INST_IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const INST_INAPP=/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|DaumApps/i.test(navigator.userAgent);
+const instOK=()=>S.view!=='pc'&&!S.instDone&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches;
+const instShut=()=>{try{return localStorage.getItem('hjInst')==='x'}catch(e){return S.instShut}};
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e});
+window.addEventListener('appinstalled',()=>{instEv=null;S.instDone=1;S.sheet=null;S.keepTop=1;draw();say('홈 화면에 추가했어요')});
+const instImg=n=>`<img src="/apple-touch-icon.png" alt="" width="${n}" height="${n}" class="insti" onerror="this.remove()">`;
+const instBar=()=>instOK()&&!instShut()?`<div class="pad" style="margin-top:20px"><div class="notib instb">${instImg(44)}<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">홈 화면에 추가하기</div><div class="t-cap">앱처럼 바로 열려요.</div></div><button class="tbtn" data-a="inst">추가</button><button class="instx" data-a="instx" aria-label="안내 닫기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>`:'';
+const instSheet=()=>{const st=INST_INAPP?[['주소를 복사해요',''],[`${INST_IOS?'사파리':'크롬이나 삼성 인터넷'}에 붙여넣어 열어요`,''],['첫 화면 맨 아래 「홈 화면에 추가」를 눌러요','']]
+  :INST_IOS?[[`공유 버튼을 눌러요 ${ic('share',18,'var(--ink)')}`,'안 보이면 ⋯ 버튼을 먼저 눌러요.'],['「홈 화면에 추가」를 골라요','목록을 아래로 내리면 있어요.'],['오른쪽 위 「추가」를 눌러요','']]
+  :[['브라우저 메뉴를 열어요','⋮ 또는 ≡ 모양이에요.'],['「홈 화면에 추가」를 골라요','삼성 인터넷은 「현재 페이지 추가」 → 「홈 화면」이에요.'],['「추가」나 「설치」를 눌러요','']];
+ return `<div class="pad"><div class="t-h">홈 화면에 추가하기</div><div class="t-sub" style="margin-top:4px;text-wrap:balance">${INST_INAPP?'이 앱 안에서는 추가할 수 없어요. 브라우저에서 열어 주세요.':'아이콘을 누르면 앱처럼 바로 열려요.'}</div>
+ <ol class="insto">${st.map(([t,d],i)=>`<li><span class="sn">${i+1}</span><div><div class="t-body" style="font-weight:600;color:var(--ink)">${t}</div>${d?`<div class="t-cap" style="margin-top:2px">${d}</div>`:''}</div></li>`).join('')}</ol>
+ ${INST_INAPP?`<button class="main" style="width:100%" data-a="instcopy">주소 복사하기</button>`:INST_IOS?'<div class="t-cap" style="text-wrap:pretty">찜과 비교함을 이어 보려면, 추가한 뒤 한 번 로그인해 주세요.</div>':''}</div>`};
+
 /* ════ 내 정보 (12-15 21:12 대표 「권장안(안 A)으로 · 화면 보면서 검토」) ════
    가입 = 카카오 · 네이버 간편가입(이메일 · 비밀번호 가입 없음). 계정 · 활동 · 알림 설정 · 로그아웃 · 회원 탈퇴를 한곳에 */
 const PROVN={kakao:'카카오',naver:'네이버',google:'구글'};
@@ -3376,7 +3400,7 @@ const meBody=pc=>{const u=S.user||{},pv=meProv(),fn=favItems().length,cn=Object.
  <div class="sgh" style="margin-top:22px">설정</div>
  <div class="srows">${meRow(bellIcon('var(--ink2)').replace('width="22" height="22"','width="20" height="20"'),'알림 설정','','sheet:noti')}<div class="srow" style="cursor:default"><span style="display:flex;align-items:center;gap:12px">${ic('memo',20,'var(--ink2)')}알림 받을 이메일</span><span class="t-sub" style="color:var(--sub)">${u.mailAsked||u.email?'저장돼 있어요':'모여구매 참여 때 받아요'}</span></div></div>
  <div class="sgh" style="margin-top:22px">안내</div>
- <div class="srows">${meRow('info','서비스 소개','','info:about')}${meRow('list','이용약관','','info:terms')}${meRow('list','개인정보처리방침','','info:privacy')}</div>
+ <div class="srows">${instOK()?meRow('home','홈 화면에 추가','','inst'):''}${meRow('info','서비스 소개','','info:about')}${meRow('list','이용약관','','info:terms')}${meRow('list','개인정보처리방침','','info:privacy')}</div>
  <div style="display:flex;gap:22px;justify-content:center;margin-top:28px"><button class="plink" style="color:var(--ink2);font-size:14px" data-a="logout">로그아웃</button><button class="plink" style="color:var(--sub);font-size:14px" data-a="sheet:leave">회원 탈퇴</button></div>
  <div class="t-cap" style="text-align:center;margin-top:10px">로그아웃해도 찜과 비교함은 이 기기에 남아요.</div>`};
 const meTop=()=>`<div class="top"><button class="ib" data-a="meback" aria-label="뒤로">${ic('back',22,'var(--ink)')}</button><div style="flex:1;font-size:17px;font-weight:700;letter-spacing:-.02em">내 정보</div></div>`;
@@ -4274,6 +4298,10 @@ document.addEventListener('click',e=>{
    S.user.mailAsked=true;const [id]=S.pendJoin||[];S.pendJoin=null;S.sheet=null;if(id)S.joins[id]=true;S.keepTop=1;draw();say(id?`참여했어요. ${dWhen(dealOf(id))} 브랜드에 제안해요`:'저장했어요');break}   // 이메일 값은 프로토에 저장하지 않음(물어봤다는 표시만)
   case'age14':S.age14=!S.age14;S.keepTop=1;draw();break;
   case'close':S.sheet=null;S.pendJoin=null;S.keepTop=1;draw();break;
+  /* 홈 화면에 추가 — 설치 창은 한 번만 쓸 수 있어 쓰고 나면 버림(닫은 뒤 다시 누르면 순서 안내) */
+  case'inst':if(instEv){const ev=instEv;instEv=null;ev.prompt();break}S.toast=null;S.sheet='inst';S.keepTop=1;draw();break;
+  case'instx':S.instShut=true;try{localStorage.setItem('hjInst','x')}catch(e){}S.keepTop=1;draw();break;
+  case'instcopy':{const no=()=>say('복사하지 못했어요. 주소창에 hugijisu.com을 적어 주세요');try{navigator.clipboard.writeText('https://hugijisu.com/').then(()=>say('주소를 복사했어요'),no)}catch(e){no()}break}
   case'view':S.view=v;S.mega=null;S.act=null;S.crowXs={};S.resetTop=1;draw();break;
   case'mega':S.mega=S.mega===v?null:v;S.cq='';S.keepTop=1;draw();break;
   case'megax':S.mega=null;S.cq='';S.keepTop=1;draw();break;   // 대분류 펼친 판 접기(대표 12-20 18:51)
