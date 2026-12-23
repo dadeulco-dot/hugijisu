@@ -6,12 +6,12 @@
 <script>/* 12-15 대표: 아이폰(사파리 · 크롬 모두 같은 엔진)에서 두 번 눌러 커지는 것이 touch-action · 손 뗌 막기로도 안 멈춤 → 아이폰 · 아이패드에만 최대 배율 1. iOS 는 이 값이 있어도 두 손가락 확대는 됨(접근성) · 안드로이드는 그대로 둠(두 손가락 확대까지 막히므로) */
 if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){const m=document.querySelector('meta[name=viewport]');m.content+=',maximum-scale=1'}</script>
 <meta name="theme-color" content="#FFFFFF" />
-<title>후기지수 - 육아용품·주방용품 후기 비교</title>
-<meta name="description" content="공식 네이버스토어 리뷰를 읽고 숫자 하나로 보여드려요. 별점이 비슷한 젖병, 물티슈, 프라이팬도 후기지수로 비교해 보세요." />
+<title>후기지수 - 육아용품·주방용품 후기 비교, 아쉬운 점까지</title>
+<meta name="description" content="추천 글만 보고 고르기 어려우셨나요? 젖병, 물티슈, 프라이팬의 좋은 점과 아쉬운 점을 후기에서 찾아 비교해 드려요." />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="후기지수" />
-<meta property="og:title" content="별점은 거의 같은데, 후기는 달랐어요" />
-<meta property="og:description" content="공식 네이버스토어 리뷰를 읽고 숫자 하나로 보여드려요." />
+<meta property="og:title" content="별점 4.8, 다 같은 4.8이 아니었어요" />
+<meta property="og:description" content="젖병부터 프라이팬까지, 좋은 점과 아쉬운 점을 비교해 보세요." />
 <meta property="og:image" content="https://hugijisu.com/og.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
@@ -54,6 +54,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 .num{font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:normal}
 .vb{display:inline-block;width:1px;height:.8em;background:var(--faint);margin:0 .55em;vertical-align:-.02em}   /* 정보 사이 구분 — 가운뎃점 나열 대신 */
 .hstat{margin-top:12px}
+@media (max-width:374px){.hstat .vb{margin:0 4px}}   /* 360px: 5px 모자라 「읽은 후기」가 세로줄을 달고 둘째 줄로 내려감(12-23) */
+@media (max-width:359px){.hstat .vb:last-of-type{display:none}.hstat span:last-child{display:block}}
 /* 홈 맨 아래 · 서비스 소개 · 약관 (2026-12-05) */
 .sfoot{margin-top:28px;padding:20px 0 30px;border-top:.5px solid var(--line)}
 .sflinks{display:flex;flex-wrap:wrap;column-gap:18px}
@@ -1148,7 +1150,7 @@ button.opstile:hover{border-color:var(--ink2)}
 </style>
 </head>
 <body>
-<div class="phone" id="app"><main class="pre"><p class="preb">후기지수</p><h1>별점은 거의 같은데,<br>후기는 달랐어요</h1><p>공식 네이버스토어 리뷰를 읽고 숫자 하나로 보여드려요.</p><p>젖병, 물티슈, 카시트, 프라이팬, 텀블러까지 육아용품과 주방용품을 후기지수로 비교해 보세요.</p></main></div>
+<div class="phone" id="app"><main class="pre"><p class="preb">후기지수</p><h1>별점은 거의 같은데,<br>후기는 달랐어요</h1><p>젖병, 물티슈, 프라이팬의 좋은 점과 아쉬운 점을 후기에서 찾아 비교해 드려요.</p><p>브랜드의 공식 네이버스토어 리뷰를 읽고, 육아용품과 주방용품의 후기지수를 보여드려요.</p></main></div>
 <script>/* 첫 화면 주소에서만 — 제품 · 목록 주소로 들어오면 첫 화면 글이 잠깐 보이지 않게 비움(그리면 위 글은 사라짐) */
 if(RegExp('[?&](p|story|list|all|brand|q|deal|info|compare|ids|v)=').test(location.search))document.getElementById('app').textContent=''</script>
 <script src="aff.js"></script>   <!-- 쇼핑 커넥트 제휴 링크(공식 스토어 주소 → 제휴 링크) · 비어 있으면 지금과 같음 -->
@@ -2547,7 +2549,7 @@ const heroPair=()=>{const p=heroPick();if(!p)return '';
 const heroStats=st=>{const xs=ALL();return [['브랜드',new Set(xs.map(x=>x.brand)).size,'곳'],['제품',xs.length,'종'],['읽은 후기',st.found,'건']]
  .map(([t,v,u])=>`<span style="white-space:nowrap">${t} <b style="color:var(--ink)">${nf(v)}${u}</b></span>`).join('<i class="vb" aria-hidden="true"></i>')};
 const heroText=st=>`<h1 class="t-title" style="font-size:26px">별점은 거의 같은데,<br>후기는 달랐어요</h1>
- <div class="t-sub num" style="margin-top:8px">공식 네이버스토어 리뷰를 읽고 숫자 하나로 보여드려요.</div>
+ <div class="t-sub num" style="margin-top:8px">브랜드의 공식 네이버스토어 리뷰를 읽고 숫자 하나로 보여드려요.</div>
  <div class="t-sub num hstat"${S.real&&!allIn5()&&!lifeFail?' style="visibility:hidden"':''}>${heroStats(st)}</div>
  <button class="more" data-a="sheet:method">후기지수는 어떻게 만드나요 ${ic('chev',14,'var(--brand)',2.2)}</button>`;
 const domSeg=dom=>`<div class="dseg" role="tablist">${DOMS().map(d=>`<button role="tab" aria-selected="${d===dom}" class="${d===dom?'on':''}" data-a="hdom:${d}">${d}</button>`).join('')}</div>`;
@@ -2799,7 +2801,7 @@ const aboutBody=()=>{const fp=allIn('프라이팬').filter(x=>x.real&&!isThin(x)
  return `<div class="abt">
  <section class="abt-hero"><div class="abt-logo">${logoMark(64)}</div>
   <h1 class="abt-h1">별점 말고, 후기지수</h1>
-  <p class="abt-lead">공식 네이버스토어 리뷰를 하나하나 읽고, 제품마다 숫자 하나로 보여 드려요.</p></section>
+  <p class="abt-lead">브랜드의 공식 네이버스토어 리뷰를 하나하나 읽고, 제품마다 숫자 하나로 보여 드려요.</p></section>
 
  <section class="abt-sec"><h2 class="abt-h2">이름에 담은 두 가지 뜻</h2>
   <div class="abt-read" aria-hidden="true">${[...'후기지수'].map(c=>`<span>${c}</span>`).join('')}</div>
