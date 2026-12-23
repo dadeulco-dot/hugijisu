@@ -2732,7 +2732,7 @@ const homeBody=()=>{const h=homeParts(),sub=rankSub(),back=backUser(h);
  <div style="margin-top:14px">${heroPair()}</div></div>
  ${back?resumeSec(h)+instBar():''}${!back&&h.I.has&&entryOnlyU()?forYouSec(h.I):''}<div class="pad">
  <div style="margin-top:20px">${domSeg(h.dom)}</div>
- ${midTiles(h.dom)}</div>
+ ${midTiles(h.dom)}</div>${back?'':instBar()}
  ${pdom(h.dom)?pendHome(h.dom,false)+homeMoa(false):` ${h.gaps.length?`<section class="hsec"><div class="pad"><div class="t-h">별점만 보면 놓치는 이야기</div>
   <div class="t-sub" style="margin-top:2px">별점은 4.5 이상인데 후기지수는 75점 아래인 제품이에요.</div>
   <div style="margin-top:10px">${h.gaps.map(gapCard).join('')}</div></div></section>`:''}
@@ -3369,7 +3369,7 @@ const notiScreen=()=>`<div class="scr" id="scr"><div class="pad" style="padding-
  ${LIVE?'':'<div class="foot"><div class="t-cap">안내: 알림 내용은 찜, 요청, 브랜드 알림에 맞춘 가상 예시예요</div></div>'}</div>`;
 /* ════ 홈 화면에 앱 아이콘 추가 (12-23 대표 14:14) ════
    안드로이드 크롬 · 삼성 인터넷은 브라우저의 설치 창을 바로 띄움. 아이폰은 브라우저가 단추로 여는 것을 막아 순서를 보여 줌. 카카오톡 · 네이버 앱 안에서는 추가가 안 돼 브라우저로 여는 법을 보여 줌
-   보이는 곳: 다시 온 분의 첫 화면(닫으면 다시 안 나옴) · 내 정보 · 바닥 링크. PC 와 이미 앱으로 연 분께는 안 보임 */
+   보이는 곳: 첫 화면(다시 온 분은 「이어 보기」 아래 · 처음 온 분은 카테고리 아래 — 대표 12-23 16:00 · 닫으면 다시 안 나옴) · 내 정보 · 바닥 링크. PC 와 이미 앱으로 연 분께는 안 보임 */
 let instEv=null;
 const INST_IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const INST_INAPP=/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|DaumApps/i.test(navigator.userAgent);
@@ -3380,7 +3380,7 @@ window.addEventListener('appinstalled',()=>{instEv=null;S.instDone=1;try{localSt
 const instImg=n=>`<img src="/apple-touch-icon.png" alt="" width="${n}" height="${n}" class="insti" onerror="this.remove()">`;
 const instBar=()=>instOK()&&!instShut()?`<div class="pad" style="margin-top:20px"><div class="notib instb">${instImg(44)}<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">홈 화면에 추가하기</div><div class="t-cap">앱처럼 바로 열려요.</div></div><button class="tbtn" data-a="inst">추가</button><button class="instx" data-a="instx" aria-label="안내 닫기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>`:'';
 const instSheet=()=>{const st=INST_INAPP?[['주소를 복사해요',''],[`${INST_IOS?'사파리':'크롬이나 삼성 인터넷'}에 붙여넣어 열어요`,''],['첫 화면 맨 아래 「홈 화면에 추가」를 눌러요','']]
-  :INST_IOS?[[`공유 버튼을 눌러요 ${ic('share',18,'var(--ink)')}`,'안 보이면 ⋯ 버튼을 먼저 눌러요.'],['「홈 화면에 추가」를 골라요','목록을 아래로 내리면 있어요.'],['오른쪽 위 「추가」를 눌러요','']]
+  :INST_IOS?[[`공유 버튼을 눌러요 ${ic('share',18,'var(--ink)')}`,/CriOS/.test(navigator.userAgent)?'주소창 옆에 있어요.':'안 보이면 ⋯ 버튼을 먼저 눌러요.'],['「더 보기」를 눌러요','없으면 목록을 아래로 내려요.'],['「홈 화면에 추가」를 골라요',''],['오른쪽 위 「추가」를 눌러요','']]
   :[['브라우저 메뉴를 열어요','⋮ 또는 ≡ 모양이에요.'],['「홈 화면에 추가」를 골라요','삼성 인터넷은 「현재 페이지 추가」 → 「홈 화면」이에요.'],['「추가」나 「설치」를 눌러요','']];
  return `<div class="pad"><div class="t-h">홈 화면에 추가하기</div><div class="t-sub" style="margin-top:4px;text-wrap:balance">${INST_INAPP?'이 앱 안에서는 추가할 수 없어요. 브라우저에서 열어 주세요.':'아이콘을 누르면 앱처럼 바로 열려요.'}</div>
  <ol class="insto">${st.map(([t,d],i)=>`<li><span class="sn">${i+1}</span><div><div class="t-body" style="font-weight:600;color:var(--ink)">${t}</div>${d?`<div class="t-cap" style="margin-top:2px">${d}</div>`:''}</div></li>`).join('')}</ol>
