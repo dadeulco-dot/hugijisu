@@ -6,7 +6,19 @@
 <script>/* 12-15 대표: 아이폰(사파리 · 크롬 모두 같은 엔진)에서 두 번 눌러 커지는 것이 touch-action · 손 뗌 막기로도 안 멈춤 → 아이폰 · 아이패드에만 최대 배율 1. iOS 는 이 값이 있어도 두 손가락 확대는 됨(접근성) · 안드로이드는 그대로 둠(두 손가락 확대까지 막히므로) */
 if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){const m=document.querySelector('meta[name=viewport]');m.content+=',maximum-scale=1'}</script>
 <meta name="theme-color" content="#FFFFFF" />
-<title>후기지수 · HUGIJISU</title>
+<title>후기지수 - 육아용품·주방용품 후기 비교</title>
+<meta name="description" content="공식 네이버스토어 리뷰를 읽고 숫자 하나로 보여드려요. 별점이 비슷한 젖병, 물티슈, 프라이팬도 후기지수로 비교해 보세요." />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="후기지수" />
+<meta property="og:title" content="별점은 거의 같은데, 후기는 달랐어요" />
+<meta property="og:description" content="공식 네이버스토어 리뷰를 읽고 숫자 하나로 보여드려요." />
+<meta property="og:image" content="https://hugijisu.com/og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"후기지수","alternateName":["HUGIJISU","hugijisu.com"],"url":"https://hugijisu.com/"}</script>
+<script>/* 12-23: 검색에는 hugijisu.com 만 — 프로토 · dev 주소는 막음 */
+if(!/^(www\.)?hugijisu\.com$/.test(location.hostname)){const m=document.createElement('meta');m.name='robots';m.content='noindex';document.head.appendChild(m)}</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 <style>
 /* ── 토큰 ─────────────────────────────────────────────
@@ -104,6 +116,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 .phone{width:100%;max-width:390px;height:min(844px,calc(100dvh - 40px));background:var(--surface);border-radius:30px;
  overflow:hidden;display:flex;flex-direction:column;position:relative;box-shadow:0 0 0 .5px var(--line),0 24px 60px -18px rgba(0,0,0,.22)}
 /* 데이터를 읽는 동안 빈 휴대폰 틀이 PC 에 잠깐 보이던 것(대표 12-16 14:53) — 그리기 전에는 틀을 감추고, PC 폭이면 바탕도 화면 색으로 */
+/* 12-23: 데이터를 읽는 동안 · 자바스크립트를 못 읽는 검색 로봇에게 보이는 첫 화면 글 */
+#app:has(>.pre){max-width:none;height:100dvh;border-radius:0;box-shadow:none;justify-content:center}body:has(#app>.pre){background:var(--surface);padding:0}
+.pre{padding:0 24px;text-align:center;color:var(--ink)}.pre h1{font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.35;margin:10px 0 0}.pre p{font-size:14px;color:var(--sub);margin:12px auto 0;max-width:340px;text-wrap:balance;word-break:keep-all}.pre .prer{margin-top:20px}.pre .preb{font-size:15px;font-weight:700;color:var(--brand)}
 #app:empty{visibility:hidden}@media (min-width:1024px){body:not(.pcmode):has(#app:empty){background:var(--surface)}}
 @media (max-width:520px){body{padding:0;background:var(--surface)}.phone{max-width:none;height:100dvh;border-radius:0;box-shadow:none}
  /* 아이폰 상단(상태 막대)을 누르면 iOS 는 창만 맨 위로 올림 → 창을 1px 스크롤되게 두고 화면은 붙여 둠(아래 ttArm) */
@@ -1133,7 +1148,9 @@ button.opstile:hover{border-color:var(--ink2)}
 </style>
 </head>
 <body>
-<div class="phone" id="app"></div>
+<div class="phone" id="app"><main class="pre"><p class="preb">후기지수</p><h1>별점은 거의 같은데,<br>후기는 달랐어요</h1><p>공식 네이버스토어 리뷰를 읽고 숫자 하나로 보여드려요.</p><p>젖병, 물티슈, 카시트, 프라이팬, 텀블러까지 육아용품과 주방용품을 후기지수로 비교해 보세요.</p></main></div>
+<script>/* 첫 화면 주소에서만 — 제품 · 목록 주소로 들어오면 첫 화면 글이 잠깐 보이지 않게 비움(그리면 위 글은 사라짐) */
+if(RegExp('[?&](p|story|list|all|brand|q|deal|info|compare|ids|v)=').test(location.search))document.getElementById('app').textContent=''</script>
 <script src="aff.js"></script>   <!-- 쇼핑 커넥트 제휴 링크(공식 스토어 주소 → 제휴 링크) · 비어 있으면 지금과 같음 -->
 <script src="real-baby.js"></script>
 <script src="real-rf-baby.js"></script>   <!-- 12-19 ㉢: 첫 화면(육아)에 쓰는 것만 처음에 받음 — 주방 · 생활은 realMore 가 첫 화면 뒤에 받음 -->
@@ -4153,7 +4170,11 @@ const saveY=()=>{if(ROUTE_WAIT)return;try{sessionStorage.setItem('hjY',JSON.stri
 addEventListener('pagehide',saveY);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveY()});
 window.addEventListener('popstate',e=>{if(!e.state)return;const{_y,...st}=e.state;Object.assign(S,st,{sheet:null,mega:null,sOpen:false,resetTop:1});navPop=true;draw();
  setY(_y||0);requestAnimationFrame(()=>setY(_y||0))});   // 그림 · 글꼴이 늦게 자리를 잡아도 한 번 더 맞춤
-function draw(){INT_=null;queueMicrotask(()=>INT_=null);if(S.toast&&toastAt!==S.screen+'|'+S.pid){S.toast=null;clearTimeout(toastT)}navY=scrY();
+// 12-23: 실제 화면에서 첫 데이터 파일을 못 받으면(인터넷 끊김 · 파일을 2MB 까지만 읽는 구글 로봇) 샘플 제품이 보이던 것 → 첫 화면 글과 「다시 열기」만
+const PRE0=document.querySelector('.pre')?.outerHTML||'<main class="pre"><p class="preb">후기지수</p><p>화면을 불러오지 못했어요.</p></main>';
+const noData=()=>LIVE&&S.real&&!(window.RK2&&window.RFP_baby);
+function draw(){if(noData()){const a=document.getElementById('app');if(!a.querySelector('.prer'))a.innerHTML=PRE0.replace('</main>','<button class="tbtn prer" onclick="location.reload()">다시 열기</button></main>');return}
+ INT_=null;queueMicrotask(()=>INT_=null);if(S.toast&&toastAt!==S.screen+'|'+S.pid){S.toast=null;clearTimeout(toastT)}navY=scrY();
  // PC 에는 카테고리 화면이 따로 없음(펼침 메뉴가 대신함) — 모바일에서 PC 로 바꾸면 원래 화면으로
  if(S.screen==='cats'&&S.view==='pc'){if(S.prev)Object.assign(S,S.prev);else S.screen='home';S.prev=null;S.mega=S.cdom}
  const p=pOf(S.pid),app=document.getElementById('app'),list=S.screen==='list';
