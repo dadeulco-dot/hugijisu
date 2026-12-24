@@ -23,9 +23,9 @@ if(!/^(www\.)?hugijisu\.com$/.test(location.hostname)){const m=document.createEl
 <style>
 /* ── 토큰 ─────────────────────────────────────────────
    글자색은 흰 배경 대비 4.5:1 이상만 씁니다 (--faint 는 선·막대 전용)
-   --sub #5F5F65 약 6.3:1 · --meta #6E6E75 약 5.1:1 · --tiny #737379 약 4.7:1 */
+   --sub #5F5F65 약 6.3:1 · --meta #6E6E75 약 5.1:1 · --tiny #6C6C72 약 5.3:1(옅은 회색 바탕에서도 4.5 이상 · 전체 검수 12-24) */
 :root{
- --ink:#1B1B1D; --ink2:#3A3A3D; --sub:#5F5F65; --meta:#6E6E75; --tiny:#737379; --faint:#C9C9CF;
+ --ink:#1B1B1D; --ink2:#3A3A3D; --sub:#5F5F65; --meta:#6E6E75; --tiny:#6C6C72; --faint:#C9C9CF;
  --surface:#FFFFFF; --surface2:#F4F5F7; --line:#E8EAED; --line2:#F0F1F3;
  --brand:#0A5F49; --brandBg:#E6F2ED; --accent:#C2410C; --accentBg:#FDEEE6; --mid:#855A00; --midHi:#E8A800; --midBg:#FFF4D1;
  --good:#0A5F49; --bad:#9A9AA0; --badBg:#EFF0F2; --star:#E8A33D;
@@ -1523,7 +1523,11 @@ const PROMO=/적립|증정|사은품|단독|N배송|N도착|이벤트|EVENT|특�
 // 스토어 이름에 붙은 출고 · 재입고 · 배송 예정 안내는 날짜가 지나면 틀린 말이라 뺌(대표 12-24). 「컬러 랜덤 발송」 · 소비기한은 살 때 필요한 말이라 남김
 const tidyName=n=>{const t=n.replace(/\s*(?:[\[(【]([^\[\]()【】]*)[\])】]|★([^★]*)★)\s*/g,(m,a,b)=>/^(?!.*랜덤).*(출고|발송|입고|배송\s*예정|순차|예약\s*(구매|판매))|^\s*(사전)?예약\s*$/.test(a??b)?' ':m).replace(/[\[【]([^\]】]*)[\]】]\s*/g,(m,i)=>PROMO.test(i)?'':m).replace(/\s*\+\s*(증정품|사은품|GIFT\b[^,]*)$/i,'').replace(/^(NEW|BEST)\s+/,'').replace(/\s{2,}/g,' ').trim().replace(/([A-Za-z0-9])-(?=[A-Za-z0-9])/g,'$1-\u2060');return t||n};   // 「UV-C」가 「UV-」 / 「C」로 갈리지 않게(낱말 이음표 · 검색은 normC 가 뺌)
 const dispBrand=(lab,name)=>DIST[lab]?DIST[lab].find(([,re])=>re.test(name))[0]:lab.replace(/\s*\((공식 유통[^)]*|다시 보기)\)$/,'');
-const realItems=()=>REAL||(REAL=[window.RK,window.RK2,window.RK3].filter(Boolean).flatMap(D=>D.r.map(([pno,s,b,name,price,rate,cnt,st,img,f])=>{const sub=D.subs[s],{dom,mid}=midOf(sub);return {id:'k'+pno,full:0,real:1,dom,mid,sub,brand:dispBrand(D.brands[b],name),name:tidyName(name),price,pno,
+// 화면 이름 다듬기(전체 검수 12-24): 브랜드 줄 바로 아래라 맨 앞 「[브랜드]」는 겹침 · 「N배송)」 머리말 · 같은 낱말 두 번
+const nzB=x=>x.replace(/[\s\u2060·\-_.()]/g,'').toLowerCase();
+const nameOf=(n,b)=>{let t=tidyName(n).replace(/^N배송\)\s*/,'').replace(/^(\S+)\s+\1(?=\s)/,'$1');const m=t.match(/^[\[(【]([^\])】]*)[\])】]\s*(?=\S)/);
+ if(m){const bb=nzB(b),ps=m[1].split(/[\/|,]/).map(nzB).filter(Boolean);if(ps.length&&ps.every(p=>p.length>=2&&bb.includes(p)))t=t.slice(m[0].length)}return t};
+const realItems=()=>REAL||(REAL=[window.RK,window.RK2,window.RK3].filter(Boolean).flatMap(D=>D.r.map(([pno,s,b,name,price,rate,cnt,st,img,f])=>{const sub=D.subs[s],{dom,mid}=midOf(sub);return {id:'k'+pno,full:0,real:1,dom,mid,sub,brand:dispBrand(D.brands[b],name),name:nameOf(name,dispBrand(D.brands[b],name)),price,pno,
   url:`https://brand.naver.com/${D.stores[st]}/products/${pno}`,img:img?D.img+img:'',gly:MID_GLY[mid]||'jar',tint:'gray',
   n:0,evalN:0,probN:0,month:0,nv:{r:rate/100,c:cnt,chk:D.day.slice(5)},cs:{},pro:'',con:'',st:f&1||cnt>=100?'pend':'few',soldout:!!(f&2)}})).filter(x=>x.dom!=='뷰티'));   // 12-13 뷰티 제외
 // 실제로 분석한 제품(12-13: 주방 661 · 육아 96) — 목록의 그 제품(id 'k'+상품번호)을 숫자가 있는 상세 제품으로 바꿈. 후기 많은 순. real-frypan.js 가 없으면 예전 파일럿 10개
@@ -1922,7 +1926,7 @@ const pcPend=p=>pcProto()+pcGnb(p)+`<div class="wrap">
    ${pendFoot(p)}</main></div></div>`+pcTray(p);
 // 리뷰가 많은 ○○ 제품 — 모든 대분류 홈에(대표 12-16 10:35 · 분석된 대분류는 「모아보니 만족인 제품」 아래)
 const mostXs=(dom,pc)=>ALL().filter(x=>midOf(x.sub).dom===dom).sort((a,b)=>b.nv.c-a.nv.c).slice(0,pc?12:8);   // PC 는 6칸 두 줄을 꽉 채움(대표 12-16 10:42)
-const mostBody=(dom,xs,pad,big)=>`<div class="${pad}" style="margin-top:22px"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div ${big?'class="t-h"':'style="font-size:15px;font-weight:700"'}>리뷰가 많은 ${dom}</div>${scopeN(dom)?`<button data-a="allr:${dom}" style="display:flex;align-items:center;gap:2px;font-size:14px;font-weight:700;color:var(--brand);white-space:nowrap">더 보기${ic('chev',15,'var(--brand)',2.2)}</button>`:''}</div><div class="${big?'t-sub':'t-cap'}" style="margin-top:2px">${big?'네이버 리뷰 수가 많은 순이에요.':'네이버 별점과 리뷰 수로 먼저 보여드려요.'}</div></div>
+const mostBody=(dom,xs,pad,big)=>`<div class="${pad}" style="margin-top:22px"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div ${big?'class="t-h"':'style="font-size:15px;font-weight:700"'}>리뷰가 많은 ${dom}</div>${scopeN(dom)?`<button data-a="allr:${dom}" style="display:flex;align-items:center;gap:2px;min-height:36px;font-size:14px;font-weight:700;color:var(--brand);white-space:nowrap">더 보기${ic('chev',15,'var(--brand)',2.2)}</button>`:''}</div><div class="${big?'t-sub':'t-cap'}" style="margin-top:2px">${big?'네이버 리뷰 수가 많은 순이에요.':'네이버 별점과 리뷰 수로 먼저 보여드려요.'}</div></div>
  <div class="hs most">${xs.map(x=>miniCard(x,`별점 ${fr(x.nv.r)} · 리뷰 ${nf(x.nv.c)}건`)).join('')}</div>`;
 const mostSec=(dom,pc)=>{const xs=mostXs(dom,pc);return xs.length?`<section class="${pc?'':'hsec'}" style="${pc?'margin-top:44px':''}">${mostBody(dom,xs,pc?'':'pad',true).replace('style="margin-top:22px"','')}</section>`:''};
 const pendHome=(dom,pc)=>{const od=pendOrder(dom),xs=mostXs(dom,pc),pad=pc?'':'pad';
@@ -2210,7 +2214,7 @@ const keyLine=(x,key)=>{if(lite(x)){const t=liteTop(x,'+')[0];return `모은 후
 
 const NW=t=>`<span style="white-space:nowrap">${t}</span>`;   // 「궁중팬·웍」 같은 이름이 가운뎃점에서 줄바꿈되지 않게
 const distBar=items=>{const pn=items.filter(pend).length;items=items.filter(x=>!pend(x));const cnt=LABS.map(l=>[l,items.filter(x=>labOf(x)===l).length]).filter(x=>x[1]);   // 막대는 분석을 마친 제품만
- return (pn?`<div class="t-cap" style="margin-top:12px;margin-bottom:-8px">분석을 마친 <b class="num" style="color:var(--ink2)">${nf(items.length)}종</b> · 분석 전 ${nf(pn)}종</div>`:'')+`<div class="bar" style="height:8px;margin-top:14px" role="img" aria-label="${cnt.map(([l,n])=>l+' '+n+'개').join(', ')}">${cnt.map(([l,n])=>`<i style="width:${n/items.length*100}%;background:${LDOT(l)}"></i>`).join('')}</div>
+ return (pn?`<div class="t-cap" style="margin-top:12px;margin-bottom:-8px">분석을 마친 <b class="num" style="color:var(--ink2)">${nf(items.length)}종</b> · 분석 전 ${nf(pn)}종</div>`:'')+`<div class="bar" style="height:8px;margin-top:14px" role="img" aria-label="${cnt.map(([l,n])=>l+' '+n+'개').join(', ')||'제품 없음'}">${cnt.map(([l,n])=>`<i style="width:${n/items.length*100}%;background:${LDOT(l)}"></i>`).join('')}</div>
  <div class="dleg">${cnt.map(([l,n])=>`<span><span class="dot" style="background:${LDOT(l)}"></span>${l} <b class="num">${n}</b></span>`).join('')}</div>`};
 
 const favBtn=(x,s=22)=>{const f=!!S.fav[x.id];return `<button class="ib2" data-a="fav:${x.id}" aria-pressed="${f}" aria-label="${x.name} 찜">${ic('heart',s,f?'var(--brand)':'var(--meta)',1.8,f?'var(--brand)':'none')}</button>`};
@@ -2528,11 +2532,14 @@ const homeParts=()=>{const dom=effDom(),I=interest(),st=readStats(),favs=Object.
    shortcut: 짝 검수는 사람이 봄(12-15 32짝 중 18짝 통과) — 다시 계산 뒤 새 짝은 기획이 보고 더함 */
 const HERO_DR=0.1,HERO_DI=15,HERO_OK=['만족','괜찮음'],HERO_YES=new Set(["k11601361656|k5195454465", "k10649885216|k12390046257", "k346729058|k6849879772", "k10244774931|k5333747488", "k10353663272|k6770938336", "k10408545968|k8436626803", "k10571367962|k12925088768", "k10709233458|k9465238740", "k10968458496|k12595464680", "k11048117906|k5569763340", "k11288543834|k6974021880", "k11716805545|k4988393853", "k12012272118|k6007058975", "k12313835446|k8888408148", "k12390046257|k12391042875", "k4764001503|k4780678405", "k4810413385|k6550360093", "k5195454465|k8681496893", "k5242951489|k7587830609", "k5255708024|k8231836037", "k6780748738|k8626559391"]);
 // 홈 비교 카드 짝: 다른 브랜드끼리만(대표 12-20 00:30 — 같은 브랜드 짝 3개를 다른 브랜드 짝으로: 쿠쿠 vs 쿠첸 6인용 밥솥 · 더블하트 vs 그린맘 PPSU 젖병 · 네이쳐러브메레 vs 호호에미 젖병세정제)
-const heroPairOf=sub=>{const xs=allIn(sub).filter(x=>!isThin(x)&&x.nv);let best=null;
+const heroPairOf0=sub=>{const xs=allIn(sub).filter(x=>!isThin(x)&&x.nv);let best=null;
  xs.forEach((a,i)=>xs.slice(i+1).forEach(b=>{const d=Math.abs(idxR(rateX(a))-idxR(rateX(b)));
   const lo=idxR(rateX(a))>=idxR(rateX(b))?b:a;
   if(a.brand!==b.brand&&Math.abs(a.nv.r-b.nv.r)<=HERO_DR+1e-9&&d>=HERO_DI&&(!(a.real&&b.real)||HERO_OK.includes(labOf(lo))&&HERO_YES.has([a.id,b.id].sort().join('|'))&&cmpRows([a,b],sub).some(r=>r.k&&!r.small))&&(!best||d>best.d))best={sub,d,a:idxR(rateX(a))>=idxR(rateX(b))?a:b,b:idxR(rateX(a))>=idxR(rateX(b))?b:a}}));
  return best};
+let HPC=null;   // 짝 고르기는 홈을 그릴 때마다 0.13초(느린 휴대폰 0.5초) — 데이터가 바뀔 때만 다시 고름(전체 검수 12-24)
+const heroPairOf=sub=>{const k=pIx();if(!HPC||HPC.k!==k||HPC.m!==MINIS.length||HPC.mo!==S.month)HPC={k,m:MINIS.length,mo:S.month,v:new Map()};
+ if(!HPC.v.has(sub))HPC.v.set(sub,heroPairOf0(sub));return HPC.v.get(sub)};
 const heroPairs=()=>{const all=lsubs().map(heroPairOf).filter(Boolean),like=S.pOff?[]:[S.lastSub,...S.recentSubs,...Object.keys(S.fav).filter(k=>S.fav[k]).map(k=>(itemOf(k)||{}).sub)].filter(Boolean);
  const like0=all.filter(p=>like.includes(p.sub)).sort((x,y)=>like.indexOf(x.sub)-like.indexOf(y.sub)),d0=effDom();
  // 12-13: 관심 기록이 없으면 첫 화면 대분류(처음엔 육아 — 1차 타깃)의 짝부터. 새로고침마다 그 안에서 순서만 바뀜
@@ -4121,7 +4128,8 @@ const opsPage=()=>`<div class="opshead"><div class="wrap opshw"><b>후기지수 
 
 /* ── 프로토타입 전용 ‘샘플’ 버튼 — 실제 서비스에는 없음 ──
    보기 어려운 상태(다시 온 사람 · 빈 비교함 · 표본 부족 상세 등)를 바로 열기 위한 바로가기 */
-const protoFab=()=>{if(S.sheet)return '';   // 창이 열려 있으면 숨김 — 창의 버튼을 가리지 않게
+const protoFab=()=>{if(S.sheet||LIVE)return '';   // 실제 사이트에는 안 보이는 단추 — 그릴 때마다 샘플 검사를 돌리지 않음(전체 검수 12-24)
+
  const E=validateAll(),wide=window.innerWidth>=PCW;
  const grp=(t,items)=>`<div class="pfg"><div class="pft">${t}</div>${items.map(([l,a,on])=>`<button class="pfi ${on?'on':''}" data-a="${a}">${l}</button>`).join('')}</div>`;
  const panel=S.protoOpen?`<div class="pfp" role="dialog" aria-label="프로토타입 바로가기">
