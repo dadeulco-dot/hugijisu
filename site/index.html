@@ -4205,11 +4205,11 @@ function routeActs(){const q=new URLSearchParams(location.search),g=k=>q.get(k);
  if(g('p'))return ['open:'+g('p'),...(g('story')?['story:'+g('story')]:[])];
  for(const [k,a] of [['list','list'],['all','all'],['brand','brand'],['q','search'],['deal','deal'],['info','info'],['compare','compare']])if(g(k))return [a+':'+g(k)+(k==='compare'&&g('ids')?'#'+g('ids'):'')];
  return RVS.includes(g('v'))&&!(g('v')==='cats'&&S.view==='pc')?[g('v')]:[]}
-let ROUTING=0,ROUTE_WAIT=null,ROUTE_ST=null;
+let ROUTING=0,ROUTE_WAIT=null,ROUTE_ST=null,HOLD=0;   // HOLD: 받은 링크의 화면이 아직 안 온 데이터(주방 · 생활)를 기다리는 동안 홈을 그리지 않음(대표 12-24 22:44)
 const fireA=a=>{const b=document.createElement('button');b.dataset.a=a;b.hidden=true;document.body.appendChild(b);b.click();b.remove()};
 function routeRun(acts){ROUTING=1;try{while(acts.length){const before=navId();fireA(acts[0]);
-  if(navId()===before){if(lifeHold||(S.real&&!allIn5())){lifeHold=null;ROUTE_WAIT=acts;return}acts=[];say('찾을 수 없는 화면이에요 · 홈으로 이동했어요');break}acts=acts.slice(1)}
-  ROUTE_WAIT=null;const st=ROUTE_ST;ROUTE_ST=null;
+  if(navId()===before){if(lifeHold||(S.real&&!allIn5())){lifeHold=null;ROUTE_WAIT=acts;S.toast=null;paintToast();return}acts=[];if(HOLD){HOLD=0;draw()}say('찾을 수 없는 화면이에요 · 홈으로 이동했어요');break}acts=acts.slice(1)}
+  ROUTE_WAIT=null;HOLD=0;const st=ROUTE_ST;ROUTE_ST=null;
   let sy=null;try{const o=JSON.parse(sessionStorage.getItem('hjY')||'null');if(o&&o.id===navId())sy=o.y;sessionStorage.removeItem('hjY')}catch(e){}
   if(st&&st.screen===S.screen&&navId(st)===navId()){let {_y,...r}=st;if(sy!=null)_y=sy;Object.assign(S,r,{sheet:null,mega:null,sOpen:false});S.keepTop=1;draw();setY(_y||0);requestAnimationFrame(()=>setY(_y||0))}else if(sy){S.keepTop=1;draw();setY(sy);requestAnimationFrame(()=>setY(sy))}   // 새로고침: 정렬 · 필터 · 쪽 · 보던 위치까지
  }finally{ROUTING=0}navSync()}
@@ -4237,7 +4237,7 @@ window.addEventListener('popstate',e=>{if(!e.state)return;const{_y,...st}=e.stat
 const PRE0=document.querySelector('.pre')?.outerHTML||'<main class="pre"><p class="preb">후기지수</p><p>화면을 불러오지 못했어요.</p></main>';
 const noData=()=>LIVE&&S.real&&!(window.RK2&&window.RFP_baby);
 let shPrev=null,toPrev=null;const motionIn=()=>{const v=document.querySelector('.veil'),t=document.querySelector('.toast');if(v&&shPrev!==S.sheet)v.classList.add('in');shPrev=v?S.sheet:null;if(t&&toPrev!==S.toast)t.classList.add('in');toPrev=t?S.toast:null};
-function draw(){if(noData()){const a=document.getElementById('app');if(!a.querySelector('.prer'))a.innerHTML=PRE0.replace('</main>','<button class="tbtn prer" onclick="location.reload()">다시 열기</button></main>');return}
+function draw(){if(HOLD&&!ROUTING&&!lifeFail&&!noData())return;if(noData()){const a=document.getElementById('app');if(!a.querySelector('.prer'))a.innerHTML=PRE0.replace('</main>','<button class="tbtn prer" onclick="location.reload()">다시 열기</button></main>');return}
  INT_=null;queueMicrotask(()=>INT_=null);if(S.toast&&toastAt!==S.screen+'|'+S.pid){S.toast=null;clearTimeout(toastT)}navY=scrY();
  // PC 에는 카테고리 화면이 따로 없음(펼침 메뉴가 대신함) — 모바일에서 PC 로 바꾸면 원래 화면으로
  if(S.screen==='cats'&&S.view==='pc'){if(S.prev)Object.assign(S,S.prev);else S.screen='home';S.prev=null;S.mega=S.cdom}
@@ -4555,7 +4555,7 @@ window.addEventListener('resize',()=>{if(window.innerWidth<PCW&&S.view==='pc'){S
 setInterval(()=>{S.phI++;document.querySelectorAll('[data-ph]').forEach(e=>e.textContent=PH[S.phI%PH.length])},2800);
 setMode(!/[?&]sample\b/.test(location.search));   // 주소에 ?sample 이면 설계 예시(가짜 제품)
 {const q=new URLSearchParams(location.search),ok=v=>['a','b'].includes(v)?v:0;const okb=v=>['a','b','c','d'].includes(v)?v:0;S.dv=q.get('dv')==='0'?0:ok(q.get('dv'))||'b';S.bv=q.get('bv')==='0'?0:okb(q.get('bv'))||'c';}   // ?p=f1 : 그 제품 상세로 바로(시안 비교 링크용)   // 12-08 확정: 상세 B · 라벨 C(점수 링 + 아이콘 배지). 비교용으로 ?dv=0|a · ?bv=0|a|b|d — 후기 데이터가 다 모이면 사용성 시험 뒤 다시 손봄
-{const acts=routeActs();ROUTE_ST=history.state&&history.state.screen?history.state:null;if(acts.length){ROUTING=1;draw();ROUTING=0;navLast='ROUTE';routeRun(acts)}else{ROUTE_ST=null;draw()}}   // 12-21: 새로고침 · 받은 링크 → 그 화면
+{const acts=routeActs();ROUTE_ST=history.state&&history.state.screen?history.state:null;if(acts.length){const app=document.getElementById('app'),keep=app.innerHTML;ROUTING=1;draw();ROUTING=0;navLast='ROUTE';routeRun(acts);if(ROUTE_WAIT){HOLD=1;app.innerHTML=keep||'<main class="pre"><p class="preb">후기지수</p></main>';setTimeout(()=>{if(HOLD){HOLD=0;draw()}},10000)}}   /* 10초가 지나도 데이터가 안 오면 홈이라도 보여 줌(오면 그 화면으로 넘어감) */else{ROUTE_ST=null;draw()}}   // 12-21: 새로고침 · 받은 링크 → 그 화면
 if(S.real)realMore();
 </script>
 </body>
