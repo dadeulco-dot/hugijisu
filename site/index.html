@@ -1869,7 +1869,7 @@ const moaLine=p=>{const d=activeDealFor(p.id);
 const moaCard=p=>{const d=activeDealFor(p.id);if(!d)return '';const c=dCount(d),j=myJoin(d),open=canBuy(d),L=dLeft(d);
  const [h,sub,b]=open?[`모여구매 할인이 시작됐어요 · ${offOf(d,dDealPrice(d))}% 할인`,`할인가 ${won(dDealPrice(d))} · 브랜드 공식 스토어에서`,'모여구매 보기']
   :d.state==='proposing'?['브랜드 답변을 기다리고 있어요',`${nf(c)}명이 모였어요`,'모여구매 보기']
-  :[c?`${nf(c)}명 참여 중`:'첫 참여자를 기다려요',L?`${nf(L)}명 더 모이면 브랜드에 제안해요`:'다 모였어요 · 브랜드에 제안해요',j?'참여 중':'참여하기'];
+  :[c?`${nf(c)}명 참여 중`:'첫 참여자가 되어 보세요',L?`${nf(L)}명 더 모이면 브랜드에 제안해요`:'다 모였어요 · 브랜드에 제안해요',j?'참여 중':'참여하기'];
  return `<div class="moacard"><span class="mci">${ic('moa',20,'var(--brand)')}</span><div class="mcb"><div class="mck">모여구매</div><div class="mct">${h}</div><div class="mcs">${sub}</div></div><button class="mcbtn ${j&&!open?'on':''}" data-a="deal:${d.id}">${b}</button></div>`};
 /* ── 후기 분석 중 (런칭 첫 모습 · 2026-12-07 대표 결정) — 분석 전 제품은 라벨 · 후기지수 없이 네이버 별점 · 리뷰 수 · 가격만 ── */
 const pdom=dom=>S.launch&&!S.real&&PEND_DOMS.includes(dom)||prepD(dom);
@@ -2411,11 +2411,16 @@ function cmpRows(items,sub){const rows=[];
  rows.push({g:'한 달 써 본 뒤',label:'한 달 써 본 후기',cells:items.map(x=>cell(`<span class="num">${nf(x.month)}건</span>`))});
  return rows}
 // 요약 — 차이가 가장 큰 후기 카테고리 하나 (같은 데이터면 늘 같은 문장)
+// 공유 주소: 실제 사이트의 제품 · 종류 화면은 /p/번호 · /c/종류 — 카카오톡 미리보기에 제품 이름이 나옴(서버가 그 주소에만 제목을 넣음 · 전체 검수 12-24)
+const shareUrl=(host,origin)=>{const real=/(^|\.)hugijisu\.com$/.test(host),x=S.screen==='detail'&&itemOf(S.pid);
+ if(real&&x&&x.pno)return origin+'/p/'+x.pno;if(real&&S.screen==='list'&&S.lsub)return origin+'/c/'+encodeURIComponent(S.lsub);return new URL(urlOf(),location.href).href};
+// 같은 브랜드를 둘 이상 담으면 브랜드만으로는 어느 제품인지 모름 → 이름 앞 두 낱말을 붙임(정기 검수 12-24)
+const cmpTag=(x,items)=>items.filter(y=>y.brand===x.brand).length<2?x.brand:x.brand+' '+x.name.split(/\s+/).filter(w=>nzB(w)!==nzB(x.brand)&&!/^[\[(【]/.test(w)).slice(0,2).join(' ');
 function cmpSummary(items,sub){const all=cmpRows(items,sub).filter(r=>r.k),rows=all.filter(r=>!r.small).sort((a,b)=>b.spread-a.spread);
  if(!rows.length)return all.some(r=>r.two)?{h:'후기 카테고리별 점수가 비슷해요',d:'5점 이상 차이 나는 카테고리가 없어요.'}   // 12-15: 차이가 작은데 「후기가 적어」라고 잘못 말하던 것
   :{h:'후기가 적어 아직 비교할 수 없어요',d:'두 제품 모두 후기가 30건 넘게 모인 카테고리가 있어야 비교할 수 있어요.'};
  const r=rows[0],c=tplOf(sub).find(c=>c.k===r.k),two=items.length===2;
- const vs=items.map(x=>okK(x,c.k)?`${x.brand} ${scr(x.cs[c.k][1],x.cs[c.k][0])}점`:null).filter(Boolean).join(' · ');
+ const vs=items.map(x=>okK(x,c.k)?`${cmpTag(x,items)} ${scr(x.cs[c.k][1],x.cs[c.k][0])}점`:null).filter(Boolean).join(' · ');
  return {h:`${two?'두 제품이 가장 다른 점은':'차이가 가장 큰 항목은'} ${qtag(c.name)}${J(c.name,'이에요','예요')}`,d:vs}}
 
 const cmpPairOf=items=>{let p=(S.cpair||[]).filter(id=>items.some(x=>x.id===id));
@@ -2450,7 +2455,7 @@ const cmpBody=sub=>{const all=cmpList({sub});
  return `<div class="scr" id="scr">${subSwitch(sub)}
  <div class="pad" style="padding-top:14px"><h1 class="t-title">${sub} 비교</h1></div>
  ${all.length>2?`<div class="pad" style="padding-top:14px"><div class="t-cap" style="margin-bottom:6px">담은 ${all.length}개 중 2개를 골라 비교해요</div>
-  <div class="fchips">${all.map(x=>`<button class="chip ${S.cpair.includes(x.id)?'on':''}" data-a="cpick:${x.id}">${x.brand}</button>`).join('')}</div></div>`:''}
+  <div class="fchips">${all.map(x=>`<button class="chip ${S.cpair.includes(x.id)?'on':''}" data-a="cpick:${x.id}">${cmpTag(x,all)}</button>`).join('')}</div></div>`:''}
  <div class="chead">${pair.map(x=>`<div class="chc">
   <button class="cx" data-a="rmcmp:${x.id}" aria-label="${x.name} 비교함에서 빼기"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--meta)" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <button data-a="open:${x.id}" style="display:block;text-align:left">${thumb(x,48,48)}<div class="t-cap" style="color:var(--sub);margin-top:6px">${x.brand}</div><div class="chn">${x.name}</div></button></div>`).join('')}</div>
@@ -3555,7 +3560,7 @@ function dStatus(d){const p=dDealPrice(d),c=dCount(d),j=myJoin(d);
  return {one:'이번엔 성사되지 않았어요',two:`${d.why}. 사람이 다시 모이면 다시 제안해요.`}}
 const dSt=d=>['done','failed'].includes(d.state)||(d.state==='open'&&!canBuy(d))?'past':d.state==='proposing'?'talking':d.state;
 const MSTATES=[['gathering','사람을 모으는 중'],['talking','브랜드 답변 기다림'],['open','지금 살 수 있어요'],['past','지난 모여구매']];
-const MSORTS=[['hot','참여 많은 순'],['idx','후기지수 높은 순'],['rv','리뷰 많은 순'],['near','제안에 가까운 순'],['end','곧 끝나는 순'],['off','할인율 높은 순 (할인 중)'],['price','소비자가 낮은 순'],['priceD','소비자가 높은 순'],['new','최신순']];
+const MSORTS=[['hot','참여 많은 순'],['idx','후기지수 높은 순'],['rv','리뷰 많은 순'],['near','제안에 가까운 순'],['end','곧 끝나는 순'],['off','할인율 높은 순 (할인 중)'],['price','가격 낮은 순'],['priceD','가격 높은 순'],['new','최신순']];
 const dSoon=d=>d.state==='gathering'&&!dReached(d)&&dLeft(d)<=needOf(d)*.2;   // 제안 인원까지 20% 안쪽
 const nearKey=d=>d.state!=='gathering'?1e9:dReached(d)?0:dLeft(d)/needOf(d);
 const mfOk=d=>{const f=S.mf,x=dItem(d);if(pend(x))return false;return f.states.includes(dSt(d))&&(f.pmin==null||x.price>=f.pmin)&&(f.pmax==null||x.price<=f.pmax)&&(!f.off||dOff(d)>=f.off)
@@ -4330,7 +4335,7 @@ document.addEventListener('click',e=>{
   case'freset':S.f={good:false,pmin:null,pmax:null,brands:[]};S.keepTop=1;draw();break;
   /* 비교 */
   // 공유 단추가 알림만 띄우고 아무것도 복사하지 않았음(전체 검수 12-24) — 휴대폰은 공유 창(카카오톡 등), 없으면 주소 복사
-  case'share':{const u=new URL(urlOf(),location.href).href,no=()=>say('복사하지 못했어요. 주소창의 주소를 복사해 주세요'),ok=()=>say('링크를 복사했어요');
+  case'share':{const u=shareUrl(location.hostname,location.origin),no=()=>say('복사하지 못했어요. 주소창의 주소를 복사해 주세요'),ok=()=>say('링크를 복사했어요');
    if(navigator.share){navigator.share({title:document.title,url:u}).catch(()=>{});break}
    const old=()=>{const t=document.createElement('textarea');t.value=u;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();let r=false;try{r=document.execCommand('copy')}catch(e){}t.remove();r?ok():no()};
    try{navigator.clipboard.writeText(u).then(ok,old)}catch(e){old()}break}
