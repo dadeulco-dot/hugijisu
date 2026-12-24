@@ -4241,6 +4241,7 @@ let shPrev=null,toPrev=null;const motionIn=()=>{const v=document.querySelector('
 function draw(){if(HOLD&&!ROUTING&&!lifeFail&&!noData())return;if(noData()){const a=document.getElementById('app');if(!a.querySelector('.prer'))a.innerHTML=PRE0.replace('</main>','<button class="tbtn prer" onclick="location.reload()">다시 열기</button></main>');return}
  INT_=null;queueMicrotask(()=>INT_=null);if(S.toast&&toastAt!==S.screen+'|'+S.pid){S.toast=null;clearTimeout(toastT)}navY=scrY();
  // PC 에는 카테고리 화면이 따로 없음(펼침 메뉴가 대신함) — 모바일에서 PC 로 바꾸면 원래 화면으로
+ if(S.screen==='console'&&/^(www\.)?hugijisu\.com$/.test(location.hostname))S.screen='home';   // 설계용 콘솔(가상 숫자)은 실제 사이트에서 열리지 않게(개발 12-25)
  if(S.screen==='cats'&&S.view==='pc'){if(S.prev)Object.assign(S,S.prev);else S.screen='home';S.prev=null;S.mega=S.cdom}
  const p=pOf(S.pid),app=document.getElementById('app'),list=S.screen==='list';
  // 최근 본 소분류 — 빈 비교함에서 어느 목록으로 안내할지 정할 때 씀
