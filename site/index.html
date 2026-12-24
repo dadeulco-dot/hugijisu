@@ -35,15 +35,16 @@ if(!/^(www\.)?hugijisu\.com$/.test(location.hostname)){const m=document.createEl
  --ok:#1F5FBF; --okHi:#4C8BEA; --okBg:#EAF2FD;   /* 「괜찮음」 파랑 — 초록 「만족」과 헷갈리지 않게(12-13 대표) */
 }
 @media (prefers-color-scheme:dark){:root{
- --ink:#F3F3F5; --ink2:#DEDEE2; --sub:#B6B6BE; --meta:#A6A6AE; --tiny:#9C9CA4; --faint:#4A4A52;
- --surface:#18181B; --surface2:#232327; --line:#2E2E33; --line2:#29292E;
+ --ink:#F5F5F7; --ink2:#E4E4E8; --sub:#C6C6CD; --meta:#B6B6BE; --tiny:#ADADB5; --faint:#5A5A62;
+ --surface:#18181B; --surface2:#27272C; --line:#3C3C43; --line2:#313137;
  --brand:#4CC39F; --brandBg:#16362D; --accent:#E8A176; --accentBg:#3A2820; --mid:#F0C552; --midHi:#E0AE2B; --midBg:#3A3014;
- --good:#4CC39F; --bad:#7C7C84; --badBg:#2A2A2F; --star:#F0B85A;
+ --good:#4CC39F; --bad:#8E8E96; --badBg:#2F2F35; --star:#F0B85A;
  --page:#0E0E10; --veil:rgba(0,0,0,.6);
  --tGreen:#1E2D28; --tSand:#2D2923; --tGray:#26262A;
  --lite:#B3B6E0; --liteBg:#26273B;
  --ok:#8DB8FF; --okHi:#6EA2F5; --okBg:#17263D;
 }}
+@media (prefers-color-scheme:dark){#app img{filter:brightness(.9)}}   /* 흰 바탕 제품 그림이 어두운 화면에서 눈부시지 않게(12-24) */
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
 body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
@@ -3552,14 +3553,14 @@ const activeDealFor=pid=>S.moaOn?DEALS.find(d=>d.pid===pid&&(['gathering','propo
 // 상태 문구 — ① 지금 무슨 일이 · ② 내가 하면 어떻게
 function dStatus(d){const p=dDealPrice(d),c=dCount(d),j=myJoin(d);
  if(dPaused(d))return {one:'새 모집을 잠시 멈췄어요',two:'후기지수가 ‘만족’ 아래로 내려갔어요. 다시 ‘만족’이 되면 알려드려요.'};
- if(d.state==='gathering')return {one:'사람을 모으는 중이에요',two:(d.byReq?`‘의견 갈림’ 제품이지만 ${nf(d.byReq)}명이 요청해서 모으기 시작했어요. `:'')+(j?`참여 중이에요. ${dWhen(d)} 브랜드에 모여구매 할인을 제안해요. 성사되지 않을 수도 있어요. 할인이 시작되면 먼저 알려드려요.`:`${dWhen(d)} 브랜드에 모여구매 할인을 제안해요. 성사되지 않을 수도 있어요. 참여해도 꼭 사야 하는 건 아니에요.`)};
+ if(d.state==='gathering')return {one:'모으는 중이에요',two:(d.byReq?`‘의견 갈림’ 제품이지만 ${nf(d.byReq)}명이 요청해서 모으기 시작했어요. `:'')+(j?`참여 중이에요. ${dWhen(d)} 브랜드에 모여구매 할인을 제안해요. 성사되지 않을 수도 있어요. 할인이 시작되면 먼저 알려드려요.`:`${dWhen(d)} 브랜드에 모여구매 할인을 제안해요. 성사되지 않을 수도 있어요. 참여해도 꼭 사야 하는 건 아니에요.`)};
  if(d.state==='proposing')return {one:`${nf(c)}명이 모여 브랜드에 할인을 제안했어요`,two:j?'할인이 시작되면 먼저 알려드려요.':'할인이 시작되면 누구나 살 수 있어요. 할인 알림은 참여하신 분께 먼저 가요.'};
  if(d.state==='open')return canBuy(d)?{one:`${won(p)}에 할인 중이에요 (${offOf(d,p)}% 할인)`,two:`${dProof(d).join('. ')}. ${endText(d)}까지 누구나 살 수 있어요. 수량이 다 팔리면 일찍 끝날 수 있어요.`}
   :{one:`${won(p)} 할인이 끝났어요`,two:dProof(d).join('. ')+'.'};
  if(d.state==='done')return {one:`${won(p)}에 할인했어요 (${offOf(d,p)}% 할인)`,two:`${dProof(d).join('. ')}. ${nf(c)}명이 참여했어요.`};
  return {one:'이번엔 성사되지 않았어요',two:`${d.why}. 사람이 다시 모이면 다시 제안해요.`}}
 const dSt=d=>['done','failed'].includes(d.state)||(d.state==='open'&&!canBuy(d))?'past':d.state==='proposing'?'talking':d.state;
-const MSTATES=[['gathering','사람을 모으는 중'],['talking','브랜드 답변 기다림'],['open','지금 살 수 있어요'],['past','지난 모여구매']];
+const MSTATES=[['gathering','모으는 중'],['talking','제안 중'],['open','지금 살 수 있어요'],['past','지난 모여구매']];
 const MSORTS=[['hot','참여 많은 순'],['idx','후기지수 높은 순'],['rv','리뷰 많은 순'],['near','제안에 가까운 순'],['end','곧 끝나는 순'],['off','할인율 높은 순 (할인 중)'],['price','가격 낮은 순'],['priceD','가격 높은 순'],['new','최신순']];
 const dSoon=d=>d.state==='gathering'&&!dReached(d)&&dLeft(d)<=needOf(d)*.2;   // 제안 인원까지 20% 안쪽
 const nearKey=d=>d.state!=='gathering'?1e9:dReached(d)?0:dLeft(d)/needOf(d);
@@ -3752,7 +3753,7 @@ const mcard=d=>{const x=dItem(d),L=labOf(x);let price,prog='';
   price=`<span class="mpk">할인가</span><span class="mpw mtbd">할인 시작 때 공개</span>`;
   prog=`<div class="mbar"><i style="width:${Math.max(c?4:0,Math.min(100,c/N*100))}%"></i></div><div class="mcnt num">${c===0?'<b>첫 참여자가 되어 보세요</b>':r?`<b>${nf(c)}명</b> 모였어요`:`<b>${nf(c)}명</b> 참여 중`}</div><div class="mgo num">${r?`${dU(d)} 마감 · 그 뒤 브랜드에 제안`:`${nf(N)}명이 모이면 브랜드에 제안`}</div>`}
  else if(d.state==='failed')price=`<span class="mpk"></span><span class="t-sub">이번엔 성사되지 않았어요</span>`;
- else if(d.state==='proposing'){price=`<span class="mpk">할인가</span><span class="mpw mtbd">브랜드 답변 기다림</span>`;prog=`<div class="mcnt num"><b>${nf(dCount(d))}명</b>이 모였어요</div>`}
+ else if(d.state==='proposing'){price=`<span class="mpk">할인가</span><span class="mpw mtbd">제안 중</span>`;prog=`<div class="mcnt num"><b>${nf(dCount(d))}명</b>이 모였어요</div>`}
  else{const p=dDealPrice(d);
   price=mpRow('할인가',offOf(d,p),p);prog=canBuy(d)?`<div class="mcnt num"><b>${endText(d)}</b>까지</div>`:`<div class="mcnt num">${nf(dCount(d))}명이 참여했어요</div>`}
  return `<button class="mcard" data-a="deal:${d.id}"><div class="mimg">${thumb(x,160,160,'thumb mth')}${mBadge(d)}${canBuy(d)?ddayEl(d,'onimg left'):''}</div>
@@ -3787,7 +3788,7 @@ const moaRow=d=>{const x=dItem(d),c=dCount(d),N=needOf(d),r=dReached(d),p=dDealP
 const moaMine=()=>{const js=joinedDeals();
  if(!js.length)return `<div style="padding:34px 4px;text-align:center"><div class="t-h">아직 참여한 모여구매가 없어요</div><div class="t-sub" style="margin-top:6px">‘참여하기’를 누르면 여기에 모여요.</div>
   <button class="tbtn" style="margin-top:14px" data-a="moalive">진행 중인 모여구매 보기</button></div>`;
- const groups=[['지금 살 수 있어요',js.filter(canBuy)],['사람을 모으는 중',js.filter(d=>d.state==='gathering')],['브랜드 답변 기다림',js.filter(d=>d.state==='proposing')],['지난 모여구매',js.filter(d=>dSt(d)==='past')]];
+ const groups=[['지금 살 수 있어요',js.filter(canBuy)],['모으는 중',js.filter(d=>d.state==='gathering')],['제안 중',js.filter(d=>d.state==='proposing')],['지난 모여구매',js.filter(d=>dSt(d)==='past')]];
  return groups.filter(g=>g[1].length).map(([t,xs])=>`<section class="fgrp"><div class="fgh"><span><b>${t}</b> <span class="num" style="color:var(--meta)">${xs.length}</span></span></div>${xs.map(moaRow).join('')}</section>`).join('')};
 // 찜 탭 위의 두 칸 전환 — 모여구매가 열려 있을 때만 · 열린 참여 제품이 있으면 점
 const favSegOn=()=>S.moaOn;
@@ -3837,7 +3838,7 @@ function dStatusBox(d){const c=dCount(d),j=myJoin(d),p=dDealPrice(d),N=needOf(d)
  const row=(k,v,cls)=>`<div class="srw"><span class="sk">${k}</span><span class="sv ${cls||''}">${v}</span></div>`;
  let title,tag='',rows=[],note='',tone='';
  if(dPaused(d)){title='새 모집을 잠시 멈췄어요';tone='mute';note=`후기지수가 ‘만족’ 아래로 내려갔어요. 다시 ${LB('만족')}이 되면 알려드려요.`}
- else if(d.state==='gathering'){title='사람을 모으는 중이에요';tag=j?'참여 중':'';
+ else if(d.state==='gathering'){title='모으는 중이에요';tag=j?'참여 중':'';
   rows=[row('모집 마감',dU(d)?`${d.until}까지`:`${nf(N)}명이 모이면 14일 뒤`),row('지금 인원',c?`<span><b class="num">${nf(c)}명</b>${r?` · ${nf(N)}명 넘음`:''}</span>`:'<span>아직 없어요. 첫 참여자가 되어 보세요</span>'),
    ...(j?[row('함께 모으기',`<button class="tbtn" data-a="share">${r?'많이 모일수록 더 싸게 · 링크 보내기':`${nf(N-c)}명만 더 모이면 제안 · 링크 보내기`}</button>`)]:[]),
    ...(d.byReq?[row('모으는 이유',`<span><b class="num">${nf(d.byReq)}명</b>이 요청해서 모으기 시작했어요 (지금 라벨 ‘${labOf(dItem(d))}’)</span>`)]:[])];
@@ -4108,7 +4109,7 @@ function opsStats(){const w=OPS_WEEKS[OPS_WEEKS.length-1],f=P.reduce((a,p)=>a+p.
 /* 모여구매 현황 — 진행 상황과 돈이 되는 숫자를 한 화면에 */
 function opsMstat(){const ds=DEALS,hit=ds.filter(d=>d.state!=='gathering'||dReached(d)),ok=ds.filter(d=>['open','done'].includes(d.state)),ans=ds.filter(d=>['open','done','failed'].includes(d.state));
  const joins=ds.reduce((a,d)=>a+dCount(d),0),sold=ok.reduce((a,d)=>a+opsSold(d),0),gmv=ok.reduce((a,d)=>a+opsSold(d)*dDealPrice(d),0),okJoin=ok.reduce((a,d)=>a+dCount(d),0);
- const stN={gathering:'모으는 중',proposing:'브랜드 답변 기다림',open:'열림',done:'지난 (성사)',failed:'성사 안 됨'};
+ const stN={gathering:'모으는 중',proposing:'제안 중',open:'열림',done:'지난 (성사)',failed:'성사 안 됨'};
  const want=opsCands().filter(x=>opsCheck(x).ok).sort((a,b)=>opsJjim(b)-opsJjim(a)).slice(0,5);
  return `<div class="opstiles">${opsStat('참여',nf(joins)+'명','모든 모여구매 합')}${opsStat('제안 인원 도달률',pct(hit.length,ds.length)+'%',`모든 ${ds.length}건 중 ${hit.length}건`)}
   ${opsStat('성사율',pct(ok.length,ans.length)+'%',`브랜드 답을 받은 ${ans.length}건 중 ${ok.length}건`)}${opsStat('구매',nf(sold)+'개',`성사된 참여 ${nf(okJoin)}명 대비 ${pct(sold,okJoin)}%`)}</div>
