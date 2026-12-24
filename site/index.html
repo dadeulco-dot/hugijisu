@@ -1676,7 +1676,7 @@ const protoBar=()=>'';   // 예전 맨 위 샘플 띠 — 2026-09-30 ‘샘플�
 const topBar=()=>`<div class="top"><button class="ib" data-a="dback" aria-label="뒤로">${ic('back',22,'var(--ink)')}</button>
  <button class="sbox" data-a="search">${ic('search',18,'var(--meta)')}<span>제품·브랜드 검색</span></button>
  <button class="ib" data-a="home" aria-label="홈으로">${ic('home',22,'var(--ink)')}</button>
- <button class="ib" data-a="say:링크를 복사했어요" aria-label="공유">${ic('share',21,'var(--ink)')}</button></div>`;
+ <button class="ib" data-a="share" aria-label="공유">${ic('share',21,'var(--ink)')}</button></div>`;
 
 const header=p=>`<div class="pad">
  <div class="crumb"><button data-a="catsx:${p.dom}">${p.dom}</button><span aria-hidden="true">›</span>
@@ -2234,7 +2234,7 @@ const lcard=(x,key,wsub)=>{const L=labOf(x);return `<div class="lcard">
 
 const listTop=sub=>`<div class="top"><button class="ib" data-a="${S.lPrev?'lback':'cats:'+midOf(sub).mid}" aria-label="${S.lPrev?'뒤로':midOf(sub).mid+' 카테고리로'}">${ic('back',22,'var(--ink)')}</button>
  <button class="sbox" data-a="search">${ic('search',18,'var(--meta)')}<span>제품·브랜드 검색</span></button>
- <button class="ib" data-a="say:링크를 복사했어요" aria-label="공유">${ic('share',21,'var(--ink)')}</button></div>`;
+ <button class="ib" data-a="share" aria-label="공유">${ic('share',21,'var(--ink)')}</button></div>`;
 
 const listBody=sub=>{const all=allIn(sub),key=lkey(sub),items=sortItems(filt(all),key),{dom,mid}=midOf(sub);
  const pn=items.filter(pend),ap=allPend(sub),ord=items,vis=S.showThin?ord:ord.filter(x=>secOf(x)!=='thin');pgFor(JSON.stringify(['l',sub,key,S.f,S.showSold]));
@@ -2337,7 +2337,7 @@ const AREV='리뷰 많은 순';   // 전체보기 「리뷰 많은 순」(대표
 const aCur=gs=>S.agrp===AREV?{l:AREV,c:'네이버 리뷰 수가 많은 순이에요',xs:gs.flatMap(g=>g.xs).sort((a,b)=>b.nv.c-a.nv.c)}:gs.find(g=>g.l===S.agrp);
 const allTop=()=>`<div class="top"><button class="ib" data-a="${S.agrp&&S.agrp!==AREV?'agrp:':S.aPrev?'aback':'cats:'+S.ascope}" aria-label="${S.agrp&&S.agrp!==AREV?S.ascope+' 전체보기로':S.aPrev?'뒤로':S.ascope+' 카테고리로'}">${ic('back',22,'var(--ink)')}</button>
  <button class="sbox" data-a="search">${ic('search',18,'var(--meta)')}<span>제품·브랜드 검색</span></button>
- <button class="ib" data-a="say:링크를 복사했어요" aria-label="공유">${ic('share',21,'var(--ink)')}</button></div>`;
+ <button class="ib" data-a="share" aria-label="공유">${ic('share',21,'var(--ink)')}</button></div>`;
 const allBody=()=>{const sc=S.ascope,dom=aDom(sc),gs=allGroups(sc),n=gs.reduce((a,g)=>a+g.xs.length,0),g=aCur(gs);pgFor(JSON.stringify(['a',sc,S.agrp,S.showSold,S.f]));
  return `<div class="scr" id="scr">
  <div class="pad"><div class="crumb"><button data-a="${TAX[sc]?'catsx:'+dom:'all:'+dom}">${dom}</button>${TAX[sc]?'':`<span aria-hidden="true">›</span><button data-a="catsx:${sc}"><b>${sc}</b></button>`}</div></div>
@@ -3707,7 +3707,7 @@ const moaBody=()=>{if(S.moaSeg==='mine')return `<div class="scr" id="scr"><div c
   ${xs.length?`<div class="mgrid2">${mShow(xs).map(mcard).join('')}</div>${mMore(xs)}`:mEmpty()}`}</div>
  <div class="foot"><div class="t-cap">찾는 제품은 제품 화면 <span style="white-space:nowrap">맨 아래에서</span> 요청할 수 있어요. <button class="plink" data-a="search">제품 찾기</button></div><div class="t-cap" style="margin-top:6px">${FEE1}</div>${BRAND_ASK}${S.real?'':'<div class="t-cap" style="margin-top:6px">안내: 실제 프라이팬을 뺀 제품과 참여 인원은 가상이에요</div>'}${siteFoot()}</div></div>`};
 const dealTop=()=>`<div class="top"><button class="ib" data-a="dealback" aria-label="뒤로">${ic('back',22,'var(--ink)')}</button>
- <div style="flex:1;font-size:17px;font-weight:700;letter-spacing:-.02em">모여구매</div><button class="ib" data-a="say:링크를 복사했어요" aria-label="공유">${ic('share',21,'var(--ink)')}</button></div>`;
+ <div style="flex:1;font-size:17px;font-weight:700;letter-spacing:-.02em">모여구매</div><button class="ib" data-a="share" aria-label="공유">${ic('share',21,'var(--ink)')}</button></div>`;
 const dealBody=()=>{const d=dealOf(S.did),q=dealParts(d,false);return `<div class="scr" id="scr"><div class="pad" style="padding-top:12px">${q.img}${q.title}${q.status}${q.proof}${q.rev}${q.chart}${q.how}${q.related}</div>
  <div class="foot"><div class="t-cap">${FEE1}</div>${BRAND_ASK}${S.real?'':'<div class="t-cap" style="margin-top:6px">안내: 모여구매 제품과 숫자는 모두 가상이에요</div>'}${siteFoot()}</div></div><div class="bottom">${mDealBar(d)}</div>`};
 // 모바일 아래 막대 — 모으는 중이면 참여 인원을 버튼 옆에 (내리며 읽는 동안에도 보이게)
@@ -3809,7 +3809,7 @@ const joinCard=d=>{const c=dCount(d),N=needOf(d),r=dReached(d),j=myJoin(d),wk=dW
  <div class="mjgoal">
   <div class="mjg"><span class="mji">${ic('tag',18,'var(--brand)',2)}</span><div><b>모이면 브랜드에 모여구매 할인을 제안해요</b><p>${bySent('할인가와 기간은 브랜드가 정해요. 할인이 시작되면 먼저 알려드려요.')}</p></div></div>
   <div class="mjg"><span class="mji">${ic('moa',18,'var(--brand)',2)}</span><div><b>${nf(N)}명이 모여야 제안할 수 있어요</b><p>많이 모일수록 할인 <span class="nw">가능성이 높아져요.</span></p></div></div></div>
- <div>${j?`<div class="mjshare"><span style="font-size:14px;font-weight:600;color:var(--ink2)">함께 모으면 더 빨리 제안해요</span><button class="tbtn" data-a="say:링크를 복사했어요. 함께 살 분께 보내 보세요">${ic('share',16,'var(--ink2)')}링크 보내기</button></div>
+ <div>${j?`<div class="mjshare"><span style="font-size:14px;font-weight:600;color:var(--ink2)">함께 모으면 더 빨리 제안해요</span><button class="tbtn" data-a="share">${ic('share',16,'var(--ink2)')}링크 보내기</button></div>
    <div class="mjnote">${bySent('할인이 시작되면 먼저 알려드려요. 성사되지 않을 수도 있어요.')}</div>`
   :`<ul class="mjsafe">${['무료로 참여','안 사도 돼요','언제든 취소'].map(t=>`<li>${ic('check',15,'var(--brand)',2.6)}${t}</li>`).join('')}</ul>
    <div class="mjnote">${bySent('성사되지 않을 수도 있어요. 할인이 시작되면 참여하신 분께 먼저 알려드려요.')}</div>`}</div></div>`};
@@ -3832,7 +3832,7 @@ function dStatusBox(d){const c=dCount(d),j=myJoin(d),p=dDealPrice(d),N=needOf(d)
  if(dPaused(d)){title='새 모집을 잠시 멈췄어요';tone='mute';note=`후기지수가 ‘만족’ 아래로 내려갔어요. 다시 ${LB('만족')}이 되면 알려드려요.`}
  else if(d.state==='gathering'){title='사람을 모으는 중이에요';tag=j?'참여 중':'';
   rows=[row('모집 마감',dU(d)?`${d.until}까지`:`${nf(N)}명이 모이면 14일 뒤`),row('지금 인원',c?`<span><b class="num">${nf(c)}명</b>${r?` · ${nf(N)}명 넘음`:''}</span>`:'<span>아직 없어요. 첫 참여자가 되어 보세요</span>'),
-   ...(j?[row('함께 모으기',`<button class="tbtn" data-a="say:링크를 복사했어요. 함께 살 분께 보내 보세요">${r?'많이 모일수록 더 싸게 · 링크 보내기':`${nf(N-c)}명만 더 모이면 제안 · 링크 보내기`}</button>`)]:[]),
+   ...(j?[row('함께 모으기',`<button class="tbtn" data-a="share">${r?'많이 모일수록 더 싸게 · 링크 보내기':`${nf(N-c)}명만 더 모이면 제안 · 링크 보내기`}</button>`)]:[]),
    ...(d.byReq?[row('모으는 이유',`<span><b class="num">${nf(d.byReq)}명</b>이 요청해서 모으기 시작했어요 (지금 라벨 ‘${labOf(dItem(d))}’)</span>`)]:[])];
   note='모이면 브랜드에 모여구매 할인을 제안해요. 성사되지 않을 수도 있어요. '+(j?'할인이 시작되면 참여하신 분께 먼저 알려드려요.':'참여해도 꼭 사야 하는 건 아니에요.')}
  else if(d.state==='proposing'){title='브랜드 답변을 기다리고 있어요';tag=j?'참여 중':'';
@@ -4327,6 +4327,11 @@ document.addEventListener('click',e=>{
   case'fbrand':S.f.brands=S.f.brands.includes(v)?S.f.brands.filter(b=>b!==v):[...S.f.brands,v];S.keepTop=1;draw();break;
   case'freset':S.f={good:false,pmin:null,pmax:null,brands:[]};S.keepTop=1;draw();break;
   /* 비교 */
+  // 공유 단추가 알림만 띄우고 아무것도 복사하지 않았음(전체 검수 12-24) — 휴대폰은 공유 창(카카오톡 등), 없으면 주소 복사
+  case'share':{const u=new URL(urlOf(),location.href).href,no=()=>say('복사하지 못했어요. 주소창의 주소를 복사해 주세요'),ok=()=>say('링크를 복사했어요');
+   if(navigator.share){navigator.share({title:document.title,url:u}).catch(()=>{});break}
+   const old=()=>{const t=document.createElement('textarea');t.value=u;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();let r=false;try{r=document.execCommand('copy')}catch(e){}t.remove();r?ok():no()};
+   try{navigator.clipboard.writeText(u).then(ok,old)}catch(e){old()}break}
   case'cmpshare':{const u=new URL(urlOf(),location.href).href;try{navigator.clipboard.writeText(u).catch(()=>{})}catch(e){}say('비교 링크를 복사했어요. 받는 분은 로그인 없이 같은 표를 봐요');break}
   case'compare':{const [cv,cids]=(v||'').split('#');if(cids){const xs=cids.split(',').slice(0,4).map(itemOf);if((xs.some(x=>!x)||!P.some(p=>p.sub===cv))&&(lifeHold||S.real&&!allIn5()))break;   // 받은 링크: 목록이 다 오기 전이면 기다렸다 다시(routeRun)
     let n=0;xs.forEach(x=>{if(x&&x.sub===cv&&!S.cmp[x.id]&&Object.keys(S.cmp).filter(k=>(itemOf(k)||{}).sub===cv).length<4){S.cmp[x.id]=1;n++}});if(n)S.cpair=xs.filter(Boolean).slice(0,2).map(x=>x.id),S.shareIn=n}
