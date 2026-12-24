@@ -2268,7 +2268,7 @@ const listBody=sub=>{const all=allIn(sub),key=lkey(sub),items=sortItems(filt(all
   ${distBar(all)}${howLink}</div>`}
  ${ap?'':` <div class="ksec"><div class="pad"><div style="font-size:16px;font-weight:700;letter-spacing:-.02em">무엇이 가장 중요하세요?</div></div>
   <div class="cwrap"><div class="carr l"><button data-a="cscroll:-1" aria-label="앞으로">${ic('back',18,'var(--ink2)',2.2)}</button></div>
-  <div class="crow" data-key="krow">${tplOf(sub).map(c=>`<button class="chip ${key==='cat:'+c.k?'on':''}" data-a="kcat:${c.k}">${c.time?ic('clock',13,key==='cat:'+c.k?'#fff':'var(--sub)',2.2):''}${c.name}</button>`).join('')}</div>
+  <div class="crow" data-key="krow">${kcOf(sub,key).map(c=>`<button class="chip ${key==='cat:'+c.k?'on':''}" data-a="kcat:${c.k}">${c.time?ic('clock',13,key==='cat:'+c.k?'#fff':'var(--sub)',2.2):''}${c.name.replace(/\(.*\)$/,'')}</button>`).join('')}</div>
   <div class="carr r"><button data-a="cscroll:1" aria-label="뒤로">${ic('chev',18,'var(--ink2)',2.2)}</button></div></div></div>`}
  <div class="ltool pad"><button class="tbtn" data-a="sheet:sort" style="flex:1;min-width:0">${ic('list',17,'var(--ink2)',2)}<span>${sortName(sub,key)}</span></button>
   <button class="tbtn" data-a="sheet:filter" style="flex-shrink:0;${filtN()?'color:var(--brand);border-color:var(--brand)':''}">필터${filtN()?` <b class="num">${filtN()}</b>`:''}</button></div>
@@ -2320,7 +2320,7 @@ const pcList=sub=>{const all=allIn(sub),key=lkey(sub),items=sortItems(filt(all),
   <div style="max-width:560px">${pendNote(sub)}</div>`:`  <h1 class="t-title">${sub} ${nf(all.length)}종</h1>
   <div style="max-width:560px">${distBar(all)}${howLink}</div>
   <div style="margin-top:26px;font-size:17px;font-weight:700;letter-spacing:-.02em">무엇이 가장 중요하세요?</div>
-  <div class="kwrap">${tplOf(sub).map(c=>`<button class="chip ${key==='cat:'+c.k?'on':''}" data-a="kcat:${c.k}">${c.time?ic('clock',13,key==='cat:'+c.k?'#fff':'var(--sub)',2.2):''}${c.name}</button>`).join('')}</div>`}
+  <div class="kwrap">${kcOf(sub,key).map(c=>`<button class="chip ${key==='cat:'+c.k?'on':''}" data-a="kcat:${c.k}">${c.time?ic('clock',13,key==='cat:'+c.k?'#fff':'var(--sub)',2.2):''}${c.name.replace(/\(.*\)$/,'')}</button>`).join('')}</div>`}
   <div class="sortrow" id="c-lstart" style="scroll-margin-top:90px"><label class="t-sub" for="lsel">정렬</label>
    <select id="lsel" class="lsel" data-change="lsort">${key.startsWith('cat:')?`<option value="${key}" selected>${sortName(sub,key)}</option>`:''}${SORTS(sub).map(([k,t])=>`<option value="${k}" ${key===k?'selected':''}>${t}</option>`).join('')}</select>
    <span class="t-sub num" style="margin-left:auto">${nf(items.length)}종${filtN()?` · 전체 ${nf(all.length)}종 중`:''}${soldNote(soldN(all))}</span></div>
@@ -2406,6 +2406,8 @@ const cmpSubs=()=>[...new Set(Object.keys(S.cmp).map(itemOf).filter(Boolean).map
 const pickCsub=pref=>{const subs=cmpSubs();return subs.includes(pref)?pref:(subs[0]||pref)};
 const DIFF_MIN=.05;   // 5%p 넘게 차이 나는 줄만 먼저 보여줌
 const okK=(x,k)=>!isThin(x)&&x.cs[k]&&x.cs[k][0]>=30;
+// 「무엇이 가장 중요하세요?」 칩 — 그 종류에서 점수가 나온 제품이 하나도 없는 항목은 숨김(분유포트의 「통증·열」 · 유모차의 「착용(아기띠·힙시트)」 — 운영 12-24). 여러 종류가 함께 쓰는 기준표의 괄호 설명은 칩에서 뺌
+const kcOf=(sub,key)=>{const xs=allIn(sub);return tplOf(sub).filter(c=>key==='cat:'+c.k||xs.some(x=>x.cs&&okK(x,c.k)))};
 // 줄 정의 — 모바일(두 개)과 PC(최대 네 개)가 같은 줄을 씀
 function cmpRows(items,sub){const rows=[];
  const cell=(h,sub2='')=>`<div class="cv">${h}</div>${sub2?`<div class="t-cap num">${sub2}</div>`:''}`;
