@@ -126,6 +126,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 #app:has(>.pre){max-width:none;height:100dvh;border-radius:0;box-shadow:none;justify-content:center}body:has(#app>.pre){background:var(--surface);padding:0}
 /* 첫 글은 휴대폰 기본 글꼴 — 글꼴 265KB 를 제품 데이터와 동시에 받아 약한 망에서 1.2초 늦어졌음(개발 12-23 실측) */
 .pre{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;padding:0 24px;text-align:center;color:var(--ink)}.pre h1{font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.35;margin:10px 0 0}.pre p{font-size:14px;color:var(--sub);margin:12px auto 0;max-width:340px;text-wrap:balance;word-break:keep-all}.pre .prer{margin-top:20px}.pre .preb{font-size:15px;font-weight:700;color:var(--brand)}
+/* 12-24 대표: 새로고침할 때마다 첫 글이 번쩍 보임 → 1.5초 넘게 걸릴 때만 보임(「다시 열기」가 있으면 바로) */
+.pre:not(:has(.prer)){animation:prein .3s 1.5s backwards}@keyframes prein{from{opacity:0}}
 #app:empty{visibility:hidden}@media (min-width:1024px){body:not(.pcmode):has(#app:empty){background:var(--surface)}}
 @media (max-width:520px){body{padding:0;background:var(--surface)}.phone{max-width:none;height:100dvh;border-radius:0;box-shadow:none}
  /* 아이폰 상단(상태 막대)을 누르면 iOS 는 창만 맨 위로 올림 → 창을 1px 스크롤되게 두고 화면은 붙여 둠(아래 ttArm) */
