@@ -326,6 +326,7 @@ button,[role=tab]{-webkit-user-select:none;user-select:none;-webkit-touch-callou
 .sbox{min-width:0;white-space:nowrap;overflow:hidden}   /* 폭 320 에서 안내 글이 두 줄로 접히지 않게 */
 @media (prefers-reduced-motion:no-preference){.veil.in{animation:vin .2s ease-out}.veil.in .sheet{animation:shin .24s cubic-bezier(.32,.72,0,1)}.toast.in{animation:tin .2s ease-out}}
 @keyframes vin{from{opacity:0}}@keyframes shin{from{transform:translateY(24px)}}@keyframes tin{from{opacity:0}}
+@media (max-width:520px){.phone{padding-top:env(safe-area-inset-top,0px)}.phone .proto{padding-top:6px}}   /* 홈 화면 아이콘으로 열면(standalone) 머리가 노치 아래로 들어가지 않게 — 브라우저 탭에서는 0 */
 
 .toast .tact{display:inline-block;margin-left:10px;min-height:32px;font-size:14px;font-weight:700;color:inherit;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .toast{position:absolute;left:16px;right:16px;bottom:84px;z-index:30;background:var(--ink);color:var(--surface);border-radius:12px;padding:13px 15px;font-size:14px;line-height:1.5}
