@@ -11,7 +11,7 @@ if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="후기지수" />
 <meta property="og:title" content="별점 4.8, 다 같은 4.8이 아니었어요" />
-<meta property="og:description" content="젖병부터 프라이팬까지, 좋은 점과 아쉬운 점을 비교해 보세요." />
+<meta property="og:description" content="육아용품부터 주방용품까지, 좋은 점과 아쉬운 점을 비교해 보세요." />
 <meta property="og:image" content="https://hugijisu.com/og.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
@@ -1520,7 +1520,8 @@ let REAL=null,REALSUBS=new Set(),REALTOP=[];   // REALTOP: 리뷰가 많은 소�
 const DIST={'엔픽스(공식 유통 7개 브랜드)':[['줄즈',/줄즈|JOOLZ/i],['레카로',/레카로|RECARO/i],['카오스',/카오스|KAOS/i],['원더폴드',/원더폴드|WONDERFOLD/i],['ABC디자인',/ABC ?디자인|ABC ?DESIGN/i],['타프토이즈',/타프토이즈|TAF ?TOYS/i],['큐블',/큐블/],['엔픽스',/./]]};
 // 12-22 검수 「제품명 판촉 문구」: 네이버 상품명의 [적립 · 증정 · 단독 · 이벤트 …] 같은 판촉 괄호와 「+ 증정품」 꼬리만 뺌 — 용량 · 구성 · 1+1 같은 제품 정보는 그대로
 const PROMO=/적립|증정|사은품|단독|N배송|N도착|이벤트|EVENT|특가|할인|쿠폰|1등|[Pp]ick|필수템|클리어런스|무료|한정|런칭|행사|세일|SALE|핫딜|BEST|베스트|추천|인기|신상|NEW|선물|기획전|모음전|오늘출발|당일|빠른배송|공식|정품/;
-const tidyName=n=>{const t=n.replace(/[\[【]([^\]】]*)[\]】]\s*/g,(m,i)=>PROMO.test(i)?'':m).replace(/\s*\+\s*(증정품|사은품|GIFT\b[^,]*)$/i,'').replace(/^(NEW|BEST)\s+/,'').replace(/\s{2,}/g,' ').trim().replace(/([A-Za-z0-9])-(?=[A-Za-z0-9])/g,'$1-\u2060');return t||n};   // 「UV-C」가 「UV-」 / 「C」로 갈리지 않게(낱말 이음표 · 검색은 normC 가 뺌)
+// 스토어 이름에 붙은 출고 · 재입고 · 배송 예정 안내는 날짜가 지나면 틀린 말이라 뺌(대표 12-24). 「컬러 랜덤 발송」 · 소비기한은 살 때 필요한 말이라 남김
+const tidyName=n=>{const t=n.replace(/\s*(?:[\[(【]([^\[\]()【】]*)[\])】]|★([^★]*)★)\s*/g,(m,a,b)=>/^(?!.*랜덤).*(출고|발송|입고|배송\s*예정|순차|예약\s*(구매|판매))|^\s*(사전)?예약\s*$/.test(a??b)?' ':m).replace(/[\[【]([^\]】]*)[\]】]\s*/g,(m,i)=>PROMO.test(i)?'':m).replace(/\s*\+\s*(증정품|사은품|GIFT\b[^,]*)$/i,'').replace(/^(NEW|BEST)\s+/,'').replace(/\s{2,}/g,' ').trim().replace(/([A-Za-z0-9])-(?=[A-Za-z0-9])/g,'$1-\u2060');return t||n};   // 「UV-C」가 「UV-」 / 「C」로 갈리지 않게(낱말 이음표 · 검색은 normC 가 뺌)
 const dispBrand=(lab,name)=>DIST[lab]?DIST[lab].find(([,re])=>re.test(name))[0]:lab.replace(/\s*\((공식 유통[^)]*|다시 보기)\)$/,'');
 const realItems=()=>REAL||(REAL=[window.RK,window.RK2,window.RK3].filter(Boolean).flatMap(D=>D.r.map(([pno,s,b,name,price,rate,cnt,st,img,f])=>{const sub=D.subs[s],{dom,mid}=midOf(sub);return {id:'k'+pno,full:0,real:1,dom,mid,sub,brand:dispBrand(D.brands[b],name),name:tidyName(name),price,pno,
   url:`https://brand.naver.com/${D.stores[st]}/products/${pno}`,img:img?D.img+img:'',gly:MID_GLY[mid]||'jar',tint:'gray',
