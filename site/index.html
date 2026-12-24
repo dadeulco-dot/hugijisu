@@ -1527,7 +1527,9 @@ const dispBrand=(lab,name)=>DIST[lab]?DIST[lab].find(([,re])=>re.test(name))[0]:
 const nzB=x=>x.replace(/[\s\u2060·\-_.()]/g,'').toLowerCase();
 const nameOf=(n,b)=>{let t=tidyName(n).replace(/^N배송\)\s*/,'').replace(/^(\S+)\s+\1(?=\s)/,'$1');const m=t.match(/^[\[(【]([^\])】]*)[\])】]\s*(?=\S)/);
  if(m){const bb=nzB(b),ps=m[1].split(/[\/|,]/).map(nzB).filter(Boolean);if(ps.length&&ps.every(p=>p.length>=2&&bb.includes(p)))t=t.slice(m[0].length)}const o=t.match(/^[\[(【]([^\])】]*)[\])】]$/);return o?o[1]:t};   // 이름이 홍보 말뿐이라 괄호만 남으면 괄호 안 글
-const realItems=()=>REAL||(REAL=[window.RK,window.RK2,window.RK3].filter(Boolean).flatMap(D=>D.r.map(([pno,s,b,name,price,rate,cnt,st,img,f])=>{const sub=D.subs[s],{dom,mid}=midOf(sub);return {id:'k'+pno,full:0,real:1,dom,mid,sub,brand:dispBrand(D.brands[b],name),name:nameOf(name,dispBrand(D.brands[b],name)),price,pno,
+// 중고 · 리퍼 제품은 목록에서 뺌(대표 12-24 17:15) — 새 제품과 후기 · 가격을 견줄 수 없음. 드리퍼 · 슬리퍼 · 초중고는 아님
+const usedName=n=>/[\[(【★][^\])】★]*(중고|리퍼)[^\])】★]*[\])】★]|(^|\s)(리퍼브?|중고)(\s|$|상품|제품|S\b)/.test(n.replace(/드리퍼|슬리퍼|스트리퍼|그리퍼|플리퍼|초중고|중고등|중고생/g,''));
+const realItems=()=>REAL||(REAL=[window.RK,window.RK2,window.RK3].filter(Boolean).flatMap(D=>D.r.filter(r=>!usedName(r[3])).map(([pno,s,b,name,price,rate,cnt,st,img,f])=>{const sub=D.subs[s],{dom,mid}=midOf(sub);return {id:'k'+pno,full:0,real:1,dom,mid,sub,brand:dispBrand(D.brands[b],name),name:nameOf(name,dispBrand(D.brands[b],name)),price,pno,
   url:`https://brand.naver.com/${D.stores[st]}/products/${pno}`,img:img?D.img+img:'',gly:MID_GLY[mid]||'jar',tint:'gray',
   n:0,evalN:0,probN:0,month:0,nv:{r:rate/100,c:cnt,chk:D.day.slice(5)},cs:{},pro:'',con:'',st:f&1||cnt>=100?'pend':'few',soldout:!!(f&2)}})).filter(x=>x.dom!=='뷰티'));   // 12-13 뷰티 제외
 // 실제로 분석한 제품(12-13: 주방 661 · 육아 96) — 목록의 그 제품(id 'k'+상품번호)을 숫자가 있는 상세 제품으로 바꿈. 후기 많은 순. real-frypan.js 가 없으면 예전 파일럿 10개
@@ -1847,7 +1849,7 @@ const howBlock=p=>{const L=LAB(p),r=rateOf(p),max=Math.max(...p.exclWhy.map(x=>x
    :bySent(`${p.ph?`제품 이야기를 한 후기 ${nf(p.evalN)}건 중 문제만 말한 후기가 ${nf(p.probN-p.ph)}건, 좋은 점과 함께 아쉬움을 말한 후기가 ${nf(p.ph)}건이에요. 함께 말한 후기를 반만 문제로 보면 <b class="num">${(r*100).toFixed(1)}%</b>예요.`:`제품 이야기를 한 후기 ${nf(p.evalN)}건 중 문제를 말한 후기가 ${nf(p.probN)}건, <b class="num">${(r*100).toFixed(1)}%</b>예요.`} 그래서 후기지수는 <b class="num">${idxR(r)}</b>이고, ${idxR(r)>=85?'85 이상':idxR(r)>=75?'75 이상 85 미만':idxR(r)>=65?'65 이상 75 미만':'65 미만'}이라 ${Q(L)}${J(L,'이에요','예요')}.`)}</div>
  <div class="t-cap" style="margin-top:4px">오래 써야 아는 이야기는 한 달 써 본 후기만 봤어요.</div>
  </details>
- <div class="hwl"><button class="more" data-a="sheet:method">기준표 전체 보기 ${ic('chev',14,'var(--brand)',2.2)}</button><button class="more" data-a="info:review">후기 수집 · 처리 기준 ${ic('chev',14,'var(--brand)',2.2)}</button></div>
+ <div class="hwl"><button class="more" data-a="sheet:method">기준표 전체 보기 ${ic('chev',14,'var(--brand)',2.2)}</button><button class="more" data-a="info:review">후기 수집 · 처리 기준 ${ic('chev',14,'var(--brand)',2.2)}</button><button class="more rvl" data-a="report">정보가 다르면 알려 주세요</button></div>
  </section>`};
 
 const siblings=p=>{const items=sortItems(allIn(p.sub).filter(x=>x.id!==p.id),'default').slice(0,6).map(x=>({...x,L:labOf(x)}));
@@ -2122,7 +2124,7 @@ const pcHow=p=>{const L=LAB(p),r=rateOf(p),max=Math.max(...p.exclWhy.map(x=>x[1]
   <div class="t-body" style="margin-top:6px;color:var(--ink2)">${L==='표본 부족'?'제품 이야기가 50건이 안 돼서 아직 계산하지 않았어요. 후기가 적으면 몇 건만 더 들어와도 숫자가 크게 달라져요.'
    :bySent(`${p.ph?`제품 이야기를 한 후기 ${nf(p.evalN)}건 중 문제만 말한 후기가 ${nf(p.probN-p.ph)}건, 좋은 점과 함께 아쉬움을 말한 후기가 ${nf(p.ph)}건이에요. 함께 말한 후기를 반만 문제로 보면 <b class="num">${(r*100).toFixed(1)}%</b>예요.`:`제품 이야기를 한 후기 ${nf(p.evalN)}건 중 문제를 말한 후기가 ${nf(p.probN)}건, <b class="num">${(r*100).toFixed(1)}%</b>예요.`} 그래서 후기지수는 <b class="num">${idxR(r)}</b>이고, ${idxR(r)>=85?'85 이상':idxR(r)>=75?'75 이상 85 미만':idxR(r)>=65?'65 이상 75 미만':'65 미만'}이라 ${Q(L)}${J(L,'이에요','예요')}.`)}</div>
   <div class="t-cap" style="margin-top:4px">오래 써야 아는 이야기는 한 달 써 본 후기만 봤어요.</div>
-  <div class="hwl"><button class="more" data-a="sheet:method">기준표 전체 보기 ${ic('chev',14,'var(--brand)',2.2)}</button><button class="more" data-a="info:review">후기 수집 · 처리 기준 ${ic('chev',14,'var(--brand)',2.2)}</button></div></div>
+  <div class="hwl"><button class="more" data-a="sheet:method">기준표 전체 보기 ${ic('chev',14,'var(--brand)',2.2)}</button><button class="more" data-a="info:review">후기 수집 · 처리 기준 ${ic('chev',14,'var(--brand)',2.2)}</button><button class="more rvl" data-a="report">정보가 다르면 알려 주세요</button></div></div>
  <div><div style="font-size:16px;font-weight:700">제외한 이유</div>
   <div style="margin-top:4px">${p.exclWhy.map(([t,c])=>`<div class="why" style="font-size:14px"><div style="flex:1;min-width:0;padding-right:14px"><div>${t}</div>
    <div class="w" style="width:${Math.max(4,c/max*100)}%"></div></div><span class="num" style="color:var(--sub)">${nf(c)}건</span></div>`).join('')}</div></div></div></section>`};
@@ -4332,6 +4334,7 @@ document.addEventListener('click',e=>{
    if(navigator.share){navigator.share({title:document.title,url:u}).catch(()=>{});break}
    const old=()=>{const t=document.createElement('textarea');t.value=u;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();let r=false;try{r=document.execCommand('copy')}catch(e){}t.remove();r?ok():no()};
    try{navigator.clipboard.writeText(u).then(ok,old)}catch(e){old()}break}
+  case'report':{const m='help@hugijisu.com',no=()=>say(m+' 으로 알려 주세요');try{navigator.clipboard.writeText(m).then(()=>say('메일 주소를 복사했어요 · '+m),no)}catch(e){no()}break}   // 메일 앱을 바로 열지 않음(모여구매 제휴 문의와 같은 방식)
   case'cmpshare':{const u=new URL(urlOf(),location.href).href;try{navigator.clipboard.writeText(u).catch(()=>{})}catch(e){}say('비교 링크를 복사했어요. 받는 분은 로그인 없이 같은 표를 봐요');break}
   case'compare':{const [cv,cids]=(v||'').split('#');if(cids){const xs=cids.split(',').slice(0,4).map(itemOf);if((xs.some(x=>!x)||!P.some(p=>p.sub===cv))&&(lifeHold||S.real&&!allIn5()))break;   // 받은 링크: 목록이 다 오기 전이면 기다렸다 다시(routeRun)
     let n=0;xs.forEach(x=>{if(x&&x.sub===cv&&!S.cmp[x.id]&&Object.keys(S.cmp).filter(k=>(itemOf(k)||{}).sub===cv).length<4){S.cmp[x.id]=1;n++}});if(n)S.cpair=xs.filter(Boolean).slice(0,2).map(x=>x.id),S.shareIn=n}
