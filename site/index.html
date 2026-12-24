@@ -451,9 +451,10 @@ body.pcmode{display:block;padding:0;background:var(--surface)}
 .srow{width:100%;min-height:52px;display:flex;align-items:center;justify-content:space-between;border-bottom:.5px solid var(--line);font-size:15px}
 .sh2{font-size:14px;font-weight:700;margin-top:18px;margin-bottom:8px}
 .fchips{display:flex;flex-wrap:wrap;gap:6px}
+.fchips.one{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.fchips.one::-webkit-scrollbar{display:none}   /* PC 에서도 한 줄(하나만 둘째 줄로 떨어지지 않게) */
 /* PC 목록 */
 .rng{padding:2px 0 0;user-select:none}
-.rvals{display:flex;gap:8px;align-items:baseline;font-size:16px;font-weight:700;letter-spacing:-.02em;margin-bottom:6px}
+.rvals{display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline;font-size:16px;font-weight:700;letter-spacing:-.02em;margin-bottom:6px}
 .rtrack{position:relative;height:36px}
 .rtrack::before{content:"";position:absolute;left:14px;right:14px;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:var(--line)}
 .rfill{position:absolute;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:var(--brand)}
@@ -497,6 +498,7 @@ body.pcmode{display:block;padding:0;background:var(--surface)}
 .cx{position:absolute;top:-6px;right:-8px;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;z-index:1}
 .cx:hover{background:var(--surface2)}
 .csum{margin-top:14px;background:var(--surface2);border-radius:14px;padding:14px 16px}
+.csum .qtag{background:var(--surface)}   /* 회색 칸 안에서는 낱말 칸이 바탕에 묻혀 띄어쓰기가 틀린 것처럼 보임 */
 .cgh{font-size:13px;font-weight:700;color:var(--sub);padding-top:22px;padding-bottom:4px;letter-spacing:-.01em}
 .crw{padding:10px 20px 12px;border-bottom:.5px solid var(--line2)}
 .cbig{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:10px;background:var(--brandBg);color:var(--brand);font-size:11.5px;font-weight:700;margin-left:4px;white-space:nowrap}   /* 12-15 대표: 차이가 큰 줄 — 모두 보이면서 어디가 다른지 */
@@ -512,9 +514,9 @@ body.pcmode{display:block;padding:0;background:var(--surface)}
 .pcg{margin-top:18px;border:1px solid var(--line);border-radius:16px}
 .pcgh,.pcgr{display:grid;grid-template-columns:var(--cols);align-items:start}
 .pcgh{position:sticky;top:68px;z-index:6;background:var(--surface);border-bottom:1px solid var(--line);border-radius:16px 18px 0 0}
-.pcgr{border-bottom:1px solid var(--line2)}
+.pcgr{border-bottom:1px solid var(--line2);align-items:stretch}   /* 빈 칸도 세로 선이 줄 높이만큼 이어지게 */
 .pcgr:last-child{border-bottom:0}
-.pcgl{padding:16px 18px;font-size:15px;color:var(--ink2);display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.pcgl{padding:16px 18px;font-size:15px;color:var(--ink2);display:flex;flex-wrap:wrap;align-items:center;align-content:flex-start;gap:4px}
 .pcgl .t-cap{flex-basis:100%}
 .pcgc{padding:16px 18px;position:relative;min-width:0;border-left:1px solid var(--line2)}
 .pcgh .pcgc{padding:18px 30px 16px 18px}
@@ -2067,7 +2069,7 @@ const pcGnb=p=>{const cn=Object.keys(S.cmp).length,fn=Object.values(S.fav).filte
  return `<header class="gnb"><div class="wrap">
  <button class="logo" data-a="home" aria-label="후기지수 홈">${logoMark(36)}</button>
  <nav class="menu">${DOMS().map(d=>`<button class="${S.mega===d?'on':''}" data-a="mega:${d}" aria-expanded="${S.mega===d}">${d}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`).join('')}<span class="mdiv" aria-hidden="true"></span><button class="${['brand','brands'].includes(S.screen)?'on':''}" data-a="brands">브랜드</button></nav>
- <div class="gsw" data-sroot><label class="gsearch">${ic('search',19,'var(--meta)')}<input data-sq type="search" enterkeyhint="search" autocomplete="off" value="${escA(S.q)}" placeholder="${innerWidth<1400?'제품, 브랜드':'제품, 브랜드, 카테고리'}" aria-label="제품, 브랜드, 카테고리 검색"></label>
+ <div class="gsw" data-sroot><label class="gsearch">${ic('search',19,'var(--meta)')}<input data-sq type="search" enterkeyhint="search" autocomplete="off" value="${escA(S.screen==='search'||S.sOpen?S.q:(S.q=''))}" placeholder="${innerWidth<1400?'제품, 브랜드':'제품, 브랜드, 카테고리'}" aria-label="제품, 브랜드, 카테고리 검색"></label>
   ${S.sOpen?`<div class="sdrop" data-sres>${S.q.trim()?sugHTML(S.q):preHTML()}</div>`:''}</div>
  <div class="gright">${S.moaOn?`<button class="gbtn ${['moa','deal'].includes(S.screen)?'on':''}" data-a="moa">${ic('moa',20,'var(--ink2)')}모여구매</button>`:''}<button class="gbtn" data-a="compare:${p.sub||''}">${ic('cmpi',20,'var(--ink2)')}비교함${cn?`<span class="n num">${cn}</span>`:''}</button>
   <button class="gbtn" data-a="favs">${ic('heart',20,'var(--ink2)')}찜${fn?`<span class="n num">${fn}</span>`:''}</button>
@@ -2973,7 +2975,7 @@ function openCats(v){const isDom=!!TAX[v],isMid=!isDom&&Object.values(TAX).some(
 const rpos=(v,lo,hi)=>hi>lo?(v-lo)/(hi-lo):0;
 const rangeUI=xs=>{const [lo,hi,open]=priceBounds(xs);return rangeBox(lo,hi,S.f.pmin??lo,S.f.pmax??hi,'list',open)};
 // 가격 범위 막대 부품 — scope: list(리뷰 목록) · moa(모여구매)
-const rvTxt=(v,hi,open)=>open&&v>=hi?won(hi)+' 이상':won(v);
+const rvTxt=(v,hi,open)=>open&&v>=hi?won(hi)+'\u00a0이상':won(v);
 const rangeBox=(lo,hi,a,b,scope,open)=>{const pa=rpos(a,lo,hi),pb=rpos(b,lo,hi);
  return `<div class="rng" data-scope="${scope}" data-lo="${lo}" data-hi="${hi}" data-open="${open?1:0}">
  <div class="rvals"><span class="num" data-rv="a">${won(a)}</span><span aria-hidden="true">~</span><span class="num" data-rv="b">${rvTxt(b,hi,open)}</span></div>
@@ -3608,7 +3610,7 @@ const moaBounds=()=>{const ps=DEALS.map(dPrice);return [Math.floor(Math.min(...p
 const mcatRows=()=>{const doms=mDoms(),c=S.mcat;
  const row=(items,on,act,all,allAct)=>`<div class="cwrap"><div class="crow" data-key="m${act}" style="padding-top:8px;padding-bottom:0">${all?`<button class="chip ${!on?'on':''}" data-a="${allAct}">${all}</button>`:''}${items.map(([v,n])=>`<button class="chip ${on===v?'on':''}" data-a="${act}:${escA(v)}">${v} <span class="num" style="opacity:.82">${n}</span></button>`).join('')}</div></div>`;
  const br=S.mby==='brand',cur=br?'브랜드':(c.dom||'전체');
- return `<div class="mtabs" role="tablist">${[...['전체',...doms].map(d=>[d,'mdom:'+d]),['브랜드','mby:brand']].map(([d,a])=>`<button role="tab" aria-selected="${cur===d}" class="${cur===d?'on':''}" data-a="${a}">${d}</button>`).join('')}
+ return `<div class="mtabs"><span role="tablist" style="display:contents">${[...['전체',...doms].map(d=>[d,'mdom:'+d]),['브랜드','mby:brand']].map(([d,a])=>`<button role="tab" aria-selected="${cur===d}" class="${cur===d?'on':''}" data-a="${a}">${d}</button>`).join('')}</span>
   <button class="mall" data-a="sheet:mcats" aria-label="카테고리 전체 보기">${ic('grid',18,'var(--ink2)')}</button></div>
  ${br&&!S.mbrand?`<div class="pad" style="padding-top:10px">${mbSearch(false)}${mbDomChips()}</div>`:''}
  ${!br&&c.dom?row(mMids(c.dom).map(m=>[m,mCount('mid',m)]),c.mid,'mmid',`${c.dom} 전체`,'mdom:'+c.dom):''}
