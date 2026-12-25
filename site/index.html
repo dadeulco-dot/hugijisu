@@ -698,7 +698,7 @@ body.pcmode .pfab{left:20px;bottom:100px}
 .srow2{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:6px 0;border-bottom:.5px solid var(--line2);font-size:15px}
 .srow2 .thumb{border-radius:10px}
 .sall{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;font-size:15px;font-weight:600;color:var(--brand);margin-top:6px}
-.subcard{display:flex;align-items:center;gap:12px;width:100%;border:1px solid var(--brand);background:var(--brandBg);border-radius:16px;padding:14px 16px;margin-top:10px}
+.subcard{display:flex;align-items:center;gap:12px;width:100%;border:1px solid var(--brand);background:var(--brandBg);border-radius:14px;padding:10px 14px;margin-top:8px}   /* 종류 칸은 작게 · 네 칸 모두 같은 높이(이름은 한 줄 · 12-25 대표) */
 .snote{margin-top:12px;font-size:13px;color:var(--ink2);background:var(--surface2);border-radius:10px;padding:10px 12px}
 .reqb{background:var(--surface2);border-radius:16px;padding:18px;margin:14px 0 10px}
 .reqb.big{background:none;padding:18px 0 4px;margin-top:0}
@@ -1703,7 +1703,7 @@ const header=p=>`<div class="pad">
   <button data-a="list:${p.sub}"><b>${p.sub}</b></button></div>
  <div class="head">${thumb(p,76,76)}
   <div style="min-width:0;flex:1">${brandLink(p.brand)}
-   <div class="t-h" style="margin-top:1px">${p.name}</div>
+   <div class="t-h" role="heading" aria-level="1" style="margin-top:1px">${p.name}</div>
    <div style="margin-top:5px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap">
     <span class="num" style="font-size:17px;font-weight:700;letter-spacing:-.02em">${won(p.price)}</span>
     ${p.vol?`<span class="t-cap num">${unitPrice(p)}</span>`:''}</div></div></div></div>`;
@@ -1923,12 +1923,12 @@ const protoNote=(m=6)=>S.real?'':`<div class="t-cap" style="margin-top:${m}px">$
 const pendFoot=p=>`${moaLine(p)}<div class="foot">
  ${S.real?'':'<div class="t-cap" style="margin-bottom:8px">안내: ‘런칭 첫 모습’ — 육아용품은 후기 분석 전으로 보여요</div>'}${siteFoot()}</div>`;
 const pendStore=(p,sty)=>storeBtn(p,'rowbtn',sty,`<span style="display:flex;align-items:center;gap:10px">${ic('ext',18,'var(--ink2)')}<span class="t-body" style="font-weight:600">공식 네이버스토어에서 보기</span></span><span class="t-sub num">${won(p.price)}</span>`);
-const pendBody=p=>`<div class="scr" id="scr">${header(p)}${indexCard(p)}
+const pendBody=p=>`<div class="scr" id="scr" role="main">${header(p)}${indexCard(p)}
  ${priceChart(p)}${pendStore(p,'border-top:.5px solid var(--line);margin-top:14px')}
  ${siblings(p)}${pendFoot(p)}</div>`;
 const pcLeftPend=p=>{const f=!!S.fav[p.id];return `<aside class="pleft">
  <div class="phead">${thumb(p,112,112)}<div style="min-width:0;flex:1">${brandLink(p.brand)}
-  <div class="t-h" style="margin-top:2px">${p.name}</div>
+  <div class="t-h" role="heading" aria-level="1" style="margin-top:2px">${p.name}</div>
   <div style="margin-top:6px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><span class="num" style="font-size:20px;font-weight:700;letter-spacing:-.02em">${won(p.price)}</span>
   ${p.vol?`<span class="t-cap num">${unitPrice(p)}</span>`:''}</div></div></div>
  ${pendCard(p).replace('<div class="pad">','<div>')}
@@ -1965,7 +1965,7 @@ const footer=p=>`${moaLine(p)}<div class="foot">
  <div class="t-cap">후기 분류 기준 · 마지막으로 고친 날 ${p.tplDay||OPS_TPL_DAY}</div>
  <div class="t-cap" style="margin-top:8px">${p.real?`이 제품의 숫자는 공식 네이버스토어 실제 리뷰로 분석했어요(${p.anDay||'12.04 수집'})`:'안내: 프라이팬은 실제 후기로 분석했고, 다른 제품은 가상이에요'}</div>${siteFoot()}</div>`;
 
-const body=p=>pend(p)?pendBody(p):`<div class="scr" id="scr">
+const body=p=>pend(p)?pendBody(p):`<div class="scr" id="scr" role="main">
  ${header(p)}${indexCard(p)}${moaCard(p)}${carNote(p)}${highlights(p)}${safeCard(p)}${S.dv?catsCompact(p,S.dv==='b'):chipBar(p)+p.cats.filter(c=>c.m>0).map(c=>catBlock(p,c)).join('')}
  ${expBlock(p)}
  <button class="rowbtn" data-a="sheet:cons" style="border-top:.5px solid var(--line)"><span style="display:flex;align-items:center;gap:10px">${mk('-')}<span class="t-body" style="font-weight:700">아쉽다는 이야기만 모아보기</span></span>
@@ -2100,7 +2100,7 @@ const pcGnb=p=>{const cn=Object.keys(S.cmp).length,fn=Object.values(S.fav).filte
 const pcLeft=p=>{if(pend(p))return pcLeftPend(p);const thin=LAB(p)==='표본 부족',f=!!S.fav[p.id],c=!!S.cmp[p.id];
  return `<aside class="pleft">
  <div class="phead">${thumb(p,112,112)}<div style="min-width:0;flex:1">${brandLink(p.brand)}
-  <div class="t-h" style="margin-top:2px">${p.name}</div>
+  <div class="t-h" role="heading" aria-level="1" style="margin-top:2px">${p.name}</div>
   <div style="margin-top:6px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><span class="num" style="font-size:20px;font-weight:700;letter-spacing:-.02em">${won(p.price)}</span>
   ${p.vol?`<span class="t-cap num">${unitPrice(p)}</span>`:''}</div></div></div>
  ${indexCard(p).replace('<div class="pad">','<div>')}
@@ -2257,7 +2257,7 @@ const listTop=sub=>`<div class="top"><button class="ib" data-a="${S.lPrev?'lback
 
 const listBody=sub=>{const all=allIn(sub),key=lkey(sub),items=sortItems(filt(all),key),{dom,mid}=midOf(sub);
  const pn=items.filter(pend),ap=allPend(sub),ord=items,vis=S.showThin?ord:ord.filter(x=>secOf(x)!=='thin');pgFor(JSON.stringify(['l',sub,key,S.f,S.showSold]));
- return `<div class="scr" id="scr">
+ return `<div class="scr" id="scr" role="main">
  <div class="pad"><div class="crumb"><button data-a="catsx:${dom}">${dom}</button><span aria-hidden="true">›</span><button data-a="catsx:${mid}"><b>${mid}</b></button></div></div>
  <div class="cwrap"><div class="carr l"><button data-a="cscroll:-1" aria-label="앞으로">${ic('back',18,'var(--ink2)',2.2)}</button></div>
   <div class="crow" data-key="srow" style="padding-top:4px"><button class="chip" data-a="all:${mid}">전체보기</button>${sibSubs(sub).map(s=>`<button class="chip ${s===sub?'on':''}" data-a="${hasSub(s)?'list:'+s:'say:'+noSub(s)}">${s}</button>`).join('')}</div>
@@ -2358,7 +2358,7 @@ const allTop=()=>`<div class="top"><button class="ib" data-a="${S.agrp&&S.agrp!=
  <button class="sbox" data-a="search">${ic('search',18,'var(--meta)')}<span>제품·브랜드 검색</span></button>
  <button class="ib" data-a="share" aria-label="공유">${ic('share',21,'var(--ink)')}</button></div>`;
 const allBody=()=>{const sc=S.ascope,dom=aDom(sc),gs=allGroups(sc),n=gs.reduce((a,g)=>a+g.xs.length,0),g=aCur(gs);pgFor(JSON.stringify(['a',sc,S.agrp,S.showSold,S.f]));
- return `<div class="scr" id="scr">
+ return `<div class="scr" id="scr" role="main">
  <div class="pad"><div class="crumb"><button data-a="${TAX[sc]?'catsx:'+dom:'all:'+dom}">${dom}</button>${TAX[sc]?'':`<span aria-hidden="true">›</span><button data-a="catsx:${sc}"><b>${sc}</b></button>`}</div></div>
  <div class="cwrap"><div class="carr l"><button data-a="cscroll:-1" aria-label="앞으로">${ic('back',18,'var(--ink2)',2.2)}</button></div>
   <div class="crow" data-key="arow" style="padding-top:4px"><button class="chip on" data-a="${S.agrp?'agrp:':'say:지금 보고 계신 전체보기예요'}">전체보기</button>${aNav(sc).map(([t,a])=>`<button class="chip" data-a="${a}">${t}</button>`).join('')}</div>
@@ -2468,10 +2468,10 @@ const subSwitch=sub=>{const subs=cmpSubs();if(subs.length<2)return'';
 // 목록 · 상세에서 왔을 때만 뒤로 (탭으로 왔으면 다른 탭과 같은 모양)
 const cmpTop=sub=>rootTop('비교함',{back:S.cmpPrev?`<button class="ib" data-a="cmpback" aria-label="${S.cmpPrev.screen==='list'?S.cmpPrev.lsub+' 목록으로':'제품으로'}">${ic('back',22,'var(--ink)')}</button>`:'',extra:`<button class="ib" data-a="cmpshare" aria-label="비교 결과 공유">${ic('share',21,'var(--ink)')}</button>`});
 const cmpBody=sub=>{const all=cmpList({sub});
- if(all.length<2)return `<div class="scr" id="scr">${subSwitch(sub)}${cmpEmpty(sub,all)}</div>`;
+ if(all.length<2)return `<div class="scr" id="scr" role="main">${subSwitch(sub)}${cmpEmpty(sub,all)}</div>`;
  const pair=cmpPairOf(all),rows=cmpRows(pair,sub),sm=cmpSummary(pair,sub),hide=rows.filter(r=>r.k&&r.small).length;
  let g='';
- return `<div class="scr" id="scr">${subSwitch(sub)}
+ return `<div class="scr" id="scr" role="main">${subSwitch(sub)}
  <div class="pad" style="padding-top:14px"><h1 class="t-title">${sub} 비교</h1></div>
  ${all.length>2?`<div class="pad" style="padding-top:14px"><div class="t-cap" style="margin-bottom:6px">담은 ${all.length}개 중 2개를 골라 비교해요</div>
   <div class="fchips">${all.map(x=>`<button class="chip ${S.cpair.includes(x.id)?'on':''}" data-a="cpick:${x.id}">${cmpTag(x,all)}</button>`).join('')}</div></div>`:''}
@@ -2540,7 +2540,7 @@ const miniCard=(x,sub2)=>{const L=labOf(x);return `<button class="mini" data-a="
  <div class="t-cap" style="margin-top:8px;color:var(--sub)">${x.brand}</div><div class="nm">${x.name}</div>
  <div style="display:flex;align-items:center;gap:5px;margin-top:4px;font-size:12px;color:var(--ink2)"><span class="dot" style="background:${LDOT(L)}"></span>${L}</div>
  ${sub2?`<div class="t-cap" style="margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${sub2}</div>`:''}</button>`};
-const gapCard=x=>{const L=labOf(x),w=weakCat(x),v=idxR(rateX(x));return `<button class="gcard" data-a="open:${x.id}" aria-label="${x.brand} ${x.name} — 네이버 별점 ${fr(x.nv.r)}, 후기지수 ${v} ${L}">${thumb(x,64,64)}
+const gapCard=x=>{const L=labOf(x),w=weakCat(x),v=idxR(rateX(x));return `<button class="gcard" data-a="open:${x.id}">${thumb(x,64,64)}
  <div style="min-width:0;flex:1" aria-hidden="true"><div class="t-cap" style="color:var(--sub)">${x.brand}<i class="vb"></i>${x.sub}</div><div class="hnm">${x.name}</div>
   <div class="gst"><span>별점${ic('star',12,'var(--star)',1.2,'var(--star)')}<b class="num">${fr(x.nv.r)}</b></span><span style="margin-left:4px">후기지수<b class="num" style="font-size:16px">${v}</b></span>${lbadge(L)}</div>
   ${w?`<div class="gw">${qtag(w.name)} 점수가 <span style="white-space:nowrap"><b class="num">${scr(x.cs[w.k][1],x.cs[w.k][0])}점</b>으로 가장 낮아요</span></div>`:''}</div></button>`};
@@ -2763,7 +2763,7 @@ const rankWhy=(I,sub)=>S.pOff?`<div class="why2"><span>맞춤을 껐어요 · �
 /* 모바일 홈 */
 const homeTop=()=>`<div class="top rtop"><button class="logo" data-a="home" aria-label="후기지수 홈">${logoMark(40)}</button><div class="rti" style="margin-left:auto">${bellBtn()}${meBtn()}</div></div>`;
 const homeBody=()=>{const h=homeParts(),sub=rankSub(),back=backUser(h);
- return `<div class="scr" id="scr"><div class="pad" style="padding-top:12px">
+ return `<div class="scr" id="scr" role="main"><div class="pad" style="padding-top:12px">
  <button class="hsearch" data-a="search">${ic('search',20,'var(--meta)')}<span data-ph>${PH[S.phI%PH.length]}</span></button>
  <div style="margin-top:22px">${heroText(h.st)}</div>
  <div style="margin-top:14px">${heroPair()}</div></div>
@@ -2922,7 +2922,7 @@ const lglBody=k=>{const L=LGL[k];return `<article class="lgl"><h1 class="t-title
 const infoTitle=()=>({about:'서비스 소개',terms:'이용약관',privacy:'개인정보처리방침',review:'후기 수집 · 처리 기준'})[S.info]||'서비스 소개';
 const infoInner=()=>LGL[S.info]?lglBody(S.info):aboutBody();
 const infoTop=()=>`<div class="top"><button class="ib" data-a="infoback" aria-label="뒤로">${ic('back',22,'var(--ink)')}</button><div style="flex:1;font-size:17px;font-weight:700;letter-spacing:-.02em">${infoTitle()}</div></div>`;
-const infoScreen=()=>`<div class="scr" id="scr"><div class="pad" style="padding-top:${LGL[S.info]?18:8}px">${infoInner()}</div>${!LGL[S.info]?'':`<div class="pad">${siteFoot()}</div>`}</div>`;
+const infoScreen=()=>`<div class="scr" id="scr" role="main"><div class="pad" style="padding-top:${LGL[S.info]?18:8}px">${infoInner()}</div>${!LGL[S.info]?'':`<div class="pad">${siteFoot()}</div>`}</div>`;
 const pcInfo=()=>pcProto()+pcGnb({sub:null,mid:null})+`<div class="wrap" style="padding-bottom:60px">
  <div class="pcrumb"><button data-a="home" style="color:var(--meta)">홈</button><span aria-hidden="true">›</span><b>${infoTitle()}</b></div>
  <div class="${LGL[S.info]?'lgl-pc':'abt-pc'}">${infoInner()}</div>${siteFoot()}</div>`;
@@ -3107,8 +3107,8 @@ const resHTML=(q,pc)=>{const r=searchAll(q),hs=r.subs.filter(hasSub);pgFor(JSON.
   <div class="shd" style="margin-top:24px"><span>${S.real?'이런 종류는 어때요?':'지금 많이 찾는 말'}</span></div><div class="fchips">${(S.real?REALTOP:POPQ).slice(0,6).map(x=>`<button class="chip" data-a="sgo:${escA(x)}">${x}</button>`).join('')}</div></div>`;
  return `<div class="sblk">
  ${hs.map(s=>{const xs=allIn(s);return `<button class="subcard" data-a="list:${s}"><div style="min-width:0;flex:1;text-align:left"><div class="t-cap">${midOf(s).dom} › ${midOf(s).mid}</div>
-  <div style="font-size:17px;font-weight:700;letter-spacing:-.02em;margin-top:1px">${s} ${xs.length}종, 후기로 비교하기</div>
-  <div class="bar" style="height:6px;margin-top:8px;max-width:260px">${LABS.map(l=>[l,xs.filter(x=>labOf(x)===l).length]).filter(x=>x[1]).map(([l,n])=>`<i style="width:${n/xs.length*100}%;background:${LDOT(l)}"></i>`).join('')}</div></div>
+  <div style="font-size:15px;font-weight:700;letter-spacing:-.02em;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s} ${xs.length}종, 후기로 비교하기</div>
+  <div class="bar" style="height:4px;margin-top:6px;max-width:220px">${LABS.map(l=>[l,xs.filter(x=>labOf(x)===l).length]).filter(x=>x[1]).map(([l,n])=>`<i style="width:${n/xs.length*100}%;background:${LDOT(l)}"></i>`).join('')}</div></div>
   ${ic('chev',20,'var(--brand)',2.2)}</button>`}).join('')}
  ${r.brands.length?`<div class="fchips" style="margin-top:12px"><span class="t-cap" style="align-self:center">브랜드</span>${r.brands.map(b=>`<button class="chip" data-a="brand:${escA(b)}">${b}</button>`).join('')}</div>`:''}
  ${r.loose?(()=>{const miss=r.ts.filter(t=>!hs.some(s=>normC(s).includes(t)||t.includes(normC(s)))).join(' ');return `<div class="snote">‘${escA(miss)}’${J(miss,'과','와')} 맞는 제품은 없어서, ${hs.join(' · ')} 전체를 보여 드려요.</div>`})():''}
@@ -3120,7 +3120,7 @@ const resHTML=(q,pc)=>{const r=searchAll(q),hs=r.subs.filter(hasSub);pgFor(JSON.
 const searchTop=()=>`<div class="top"><button class="ib" data-a="sback" aria-label="뒤로">${ic('back',22,'var(--ink)')}</button>
  <label class="sfield">${ic('search',18,'var(--meta)')}<input data-sq type="search" enterkeyhint="search" autocomplete="off" value="${escA(S.q)}" placeholder="제품, 브랜드, 카테고리 검색" aria-label="검색어">
   <button class="sx" data-a="sclear" aria-label="검색어 지우기" ${S.q?'':'hidden'}>×</button></label></div>`;
-const searchBody=()=>`<div class="scr" id="scr" data-sroot><div data-sres>${S.q.trim()?(S.sqDone?resHTML(S.q):sugHTML(S.q)):preHTML()}</div>
+const searchBody=()=>`<div class="scr" id="scr" role="main" data-sroot><div data-sres>${S.q.trim()?(S.sqDone?resHTML(S.q):sugHTML(S.q)):preHTML()}</div>
  ${S.sqDone&&S.q.trim()?`<div class="foot">${siteFoot()}</div>`:S.real?'':`<div class="foot"><div class="t-cap">${protoTxt()}</div></div>`}</div>`;
 /* PC 검색 결과 */
 const pcSearch=()=>pcProto()+pcGnb({sub:null,mid:null})+`<div class="wrap" style="padding-bottom:140px">
@@ -3174,7 +3174,7 @@ const favBody=pc=>{const gs=favGroups(),n=favItems().length,news=favItems().filt
 
 /* 모바일 */
 const favTop=()=>rootTop(`찜${favSegOn()?'':` <span class="num" style="color:var(--meta);font-weight:500">${favItems().length}</span>`}`);
-const favScreen=()=>{const f=favBody(false),moa=favSeg()==='moa';return `<div class="scr" id="scr"><div class="pad" style="padding-top:14px">${f.noti}${favSegEl()}${moa?'':f.side}</div>
+const favScreen=()=>{const f=favBody(false),moa=favSeg()==='moa';return `<div class="scr" id="scr" role="main"><div class="pad" style="padding-top:14px">${f.noti}${favSegEl()}${moa?'':f.side}</div>
  <div class="pad">${moa?moaMine():f.main}</div>
  <div class="foot"><div class="t-cap">찜은 이 기기에 저장돼요. 로그인하면 다른 기기에서도 볼 수 있어요.</div>${LIVE?'':'<div class="t-cap" style="margin-top:6px">안내: 소식과 숫자는 모두 가상이에요</div>'}</div></div>`};
 /* PC */
@@ -3260,7 +3260,7 @@ const storyTop=()=>`<div class="top"><button class="ib" data-a="storyback" aria-
  <div style="flex:1;font-size:17px;font-weight:700;letter-spacing:-.02em">이 이야기만 자세히</div>
  <button class="ib" data-a="home" aria-label="홈으로">${ic('home',22,'var(--ink)')}</button></div>`;
 const storyBody=()=>{const p=byId(S.pid),s=storyParts(p,S.storyK);
- return `<div class="scr" id="scr"><div class="pad" style="padding-top:16px">${s.head}</div>
+ return `<div class="scr" id="scr" role="main"><div class="pad" style="padding-top:16px">${s.head}</div>
  <div class="pad">${s.month}${s.points}${s.cmp}</div>${s.foot}</div>`};
 const pcStory=()=>{const p=byId(S.pid),s=storyParts(p,S.storyK,true);
  return pcProto()+pcGnb({sub:p.sub,mid:p.mid})+`<div class="wrap" style="padding-bottom:120px">
@@ -3332,7 +3332,7 @@ const bSheet=()=>S.sheet==='bsort'?`<div class="pad"><div class="t-h">정렬</di
 const brandTop=t=>`<div class="top"><button class="ib" data-a="brandback" aria-label="뒤로">${ic('back',22,'var(--ink)')}</button>
  <div style="flex:1;font-size:17px;font-weight:700;letter-spacing:-.02em">${t}</div>
  <button class="ib" data-a="home" aria-label="홈으로">${ic('home',22,'var(--ink)')}</button></div>`;
-const brandBody=()=>{const s=brandParts(S.brand);return `<div class="scr" id="scr"><div class="pad" style="padding-top:16px">${s.head}</div>
+const brandBody=()=>{const s=brandParts(S.brand);return `<div class="scr" id="scr" role="main"><div class="pad" style="padding-top:16px">${s.head}</div>
  <div class="msticky">${bSubRow()}${bTools()}</div>
  <div class="pad">${bHead()}${bGrid(false)}</div><div class="pad" style="padding-top:18px"><button class="more" data-a="brands">다른 브랜드 둘러보기 ${ic('chev',14,'var(--brand)',2.2)}</button></div>
  <div class="foot">${siteFoot()}</div></div>`};
@@ -3350,7 +3350,7 @@ const brandIndex=pc=>{const all=allBrands(),d=S.bdom,bs=all.filter(b=>bN(b,d)),k
   ${bs.filter(b=>choKey(b)===k).map(b=>{const xs=bIn(b,d);return `<button class="srow2" data-a="brand:${escA(b)}"><span style="flex:1;min-width:0;text-align:left;display:flex;align-items:baseline;gap:8px;white-space:nowrap;overflow:hidden"><b style="font-weight:600;flex-shrink:0">${b}</b>
    <span class="t-cap" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0">${(u=>u.slice(0,2).join(', ')+(u.length>2?` 외 ${u.length-2}`:''))([...new Set(xs.map(x=>x.sub))])}</span></span><span class="t-cap num">${xs.length}종</span>${ic('chev',14,'var(--meta)',2)}</button>`}).join('')}</div></section>`).join('')}
  <div class="bidxpad" aria-hidden="true"></div>`};   // 맨 아래 여백 — 마지막 초성(ㅎ)을 눌러도 그 묶음이 화면 위로 올라오게
-const brandsBody=()=>`<div class="scr" id="scr"><div class="pad" style="padding-top:12px">${brandIndex(false)}</div>
+const brandsBody=()=>`<div class="scr" id="scr" role="main"><div class="pad" style="padding-top:12px">${brandIndex(false)}</div>
  ${S.real?'':`<div class="foot"><div class="t-cap">${protoTxt()}</div></div>`}</div>`;
 /* PC */
 // PC 에서 들어오기 전 화면으로 — 이름을 적어 어디로 돌아가는지 보이게
@@ -3402,7 +3402,7 @@ const notiBody=pc=>{const L=notiList(),u=L.filter(n=>!S.readNoti[n.id]).length;
    ${unread?'<span class="udot" aria-label="안 읽음"></span>':''}</button>`}).join('')}`).join('')}`};
 const notiTop=()=>`<div class="top"><button class="ib" data-a="notiback" aria-label="뒤로">${ic('back',22,'var(--ink)')}</button>
  <div style="flex:1;font-size:17px;font-weight:700;letter-spacing:-.02em">알림</div>${S.user?`<button class="ib" data-a="sheet:noti" aria-label="알림 설정"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.2M12 19.3v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/></svg></button>`:''}</div>`;
-const notiScreen=()=>`<div class="scr" id="scr"><div class="pad" style="padding-top:14px">${notiBody(false)}</div>
+const notiScreen=()=>`<div class="scr" id="scr" role="main"><div class="pad" style="padding-top:14px">${notiBody(false)}</div>
  ${LIVE?'':'<div class="foot"><div class="t-cap">안내: 알림 내용은 찜, 요청, 브랜드 알림에 맞춘 가상 예시예요</div></div>'}</div>`;
 /* ════ 홈 화면에 앱 아이콘 추가 (12-23 대표 14:14) ════
    안드로이드 크롬 · 삼성 인터넷은 브라우저의 설치 창을 바로 띄움. 아이폰은 브라우저가 단추로 여는 것을 막아 순서를 보여 줌. 카카오톡 · 네이버 앱 안에서는 추가가 안 돼 브라우저로 여는 법을 보여 줌
@@ -3441,7 +3441,7 @@ const meBody=pc=>{const u=S.user||{},pv=meProv(),fn=favItems().length,cn=Object.
  <div style="display:flex;gap:22px;justify-content:center;margin-top:28px"><button class="plink" style="color:var(--ink2);font-size:14px" data-a="logout">로그아웃</button><button class="plink" style="color:var(--sub);font-size:14px" data-a="sheet:leave">회원 탈퇴</button></div>
  <div class="t-cap" style="text-align:center;margin-top:10px">로그아웃해도 찜과 비교함은 이 기기에 남아요.</div>`};
 const meTop=()=>`<div class="top"><button class="ib" data-a="meback" aria-label="뒤로">${ic('back',22,'var(--ink)')}</button><div style="flex:1;font-size:17px;font-weight:700;letter-spacing:-.02em">내 정보</div></div>`;
-const meScreen=()=>`<div class="scr" id="scr"><div class="pad" style="padding-top:14px">${meBody(false)}</div></div>`;
+const meScreen=()=>`<div class="scr" id="scr" role="main"><div class="pad" style="padding-top:14px">${meBody(false)}</div></div>`;
 const pcMe=()=>pcProto()+pcGnb({sub:null,mid:null})+`<div class="wrap" style="padding-bottom:80px">
  <div class="pcrumb"><button data-a="home" style="color:var(--meta)">홈</button><span aria-hidden="true">›</span><b>내 정보</b></div>
  <h1 class="t-title">내 정보</h1><div style="max-width:560px;margin-top:14px">${meBody(true)}</div></div>`;
@@ -3721,10 +3721,10 @@ const BRAND_ASK=`<div class="t-cap" style="margin-top:6px">브랜드 제휴 문�
 const mShow=xs=>{const sig=JSON.stringify([S.mcat,S.msort,S.mf,S.mby,S.mbrand,S.mbmid]);if(S.mSig!==sig){S.mSig=sig;S.mN=60}return xs.slice(0,S.mN)};
 const mMore=xs=>xs.length>S.mN?`<button class="more" data-a="mmore" style="width:100%;margin-top:20px">더 보기 <span class="num" style="color:var(--sub)">${nf(S.mN)} / ${nf(xs.length)}</span></button>`:'';
 const moaTop=()=>S.moaSeg==='mine'?rootTop('내 참여',{back:`<button class="ib" data-a="moaseg:live" aria-label="모여구매로">${ic('back',22,'var(--ink)')}</button>`}):rootTop('모여구매');
-const moaBody=()=>{if(S.moaSeg==='mine')return `<div class="scr" id="scr"><div class="pad" style="padding-top:8px">${moaMine()}</div>
+const moaBody=()=>{if(S.moaSeg==='mine')return `<div class="scr" id="scr" role="main"><div class="pad" style="padding-top:8px">${moaMine()}</div>
  <div class="foot"><div class="t-cap">${FEE}</div></div></div>`;
  const xs=mList();
- return `<div class="scr" id="scr"><div class="pad" style="padding-top:10px"><div class="mintro"><span>후기가 좋은 제품, 모이면 브랜드에 할인을 제안해요</span>
+ return `<div class="scr" id="scr" role="main"><div class="pad" style="padding-top:10px"><div class="mintro"><span>후기가 좋은 제품, 모이면 브랜드에 할인을 제안해요</span>
   <span style="display:flex;gap:14px"><button class="plink" data-a="sheet:moahow">어떻게 진행되나요</button><button class="plink" data-a="moaseg:mine">내 참여${joinedDeals().length?` ${joinedDeals().length}`:''}</button></span></div>${buyBanner()}${moaOpenNow(false)}${moaHot(false)}</div>
  <div class="msticky">${mcatRows()}<div class="ltool pad" style="border-top:0;padding-top:10px">
   <button class="tbtn" data-a="sheet:msort" style="flex:1;min-width:0">${ic('list',17,'var(--ink2)',2)}<span>${MSORTS.find(m=>m[0]===S.msort)[1]}</span></button>
@@ -3734,7 +3734,7 @@ const moaBody=()=>{if(S.moaSeg==='mine')return `<div class="scr" id="scr"><div c
  <div class="foot"><div class="t-cap">찾는 제품은 제품 화면 <span style="white-space:nowrap">맨 아래에서</span> 요청할 수 있어요. <button class="plink" data-a="search">제품 찾기</button></div><div class="t-cap" style="margin-top:6px">${FEE1}</div>${BRAND_ASK}${S.real?'':'<div class="t-cap" style="margin-top:6px">안내: 실제 프라이팬을 뺀 제품과 참여 인원은 가상이에요</div>'}${siteFoot()}</div></div>`};
 const dealTop=()=>`<div class="top"><button class="ib" data-a="dealback" aria-label="뒤로">${ic('back',22,'var(--ink)')}</button>
  <div style="flex:1;font-size:17px;font-weight:700;letter-spacing:-.02em">모여구매</div><button class="ib" data-a="share" aria-label="공유">${ic('share',21,'var(--ink)')}</button></div>`;
-const dealBody=()=>{const d=dealOf(S.did),q=dealParts(d,false);return `<div class="scr" id="scr"><div class="pad" style="padding-top:12px">${q.img}${q.title}${q.status}${q.proof}${q.rev}${q.chart}${q.how}${q.related}</div>
+const dealBody=()=>{const d=dealOf(S.did),q=dealParts(d,false);return `<div class="scr" id="scr" role="main"><div class="pad" style="padding-top:12px">${q.img}${q.title}${q.status}${q.proof}${q.rev}${q.chart}${q.how}${q.related}</div>
  <div class="foot"><div class="t-cap">${FEE1}</div>${BRAND_ASK}${S.real?'':'<div class="t-cap" style="margin-top:6px">안내: 모여구매 제품과 숫자는 모두 가상이에요</div>'}${siteFoot()}</div></div><div class="bottom">${mDealBar(d)}</div>`};
 // 모바일 아래 막대 — 모으는 중이면 참여 인원을 버튼 옆에 (내리며 읽는 동안에도 보이게)
 const mDealBar=d=>{if(d.state!=='gathering'||dPaused(d)||myJoin(d))return dealBottom(d);const c=dCount(d),N=needOf(d),r=dReached(d);
@@ -4253,7 +4253,7 @@ function draw(){if(HOLD&&!ROUTING&&!lifeFail&&!noData())return;if(noData()){cons
   window.scrollTo(0,S.resetTop?0:y);S.keepTop=0;S.resetTop=0;fitLeft();bindChips();bindSwipe();focusQ();goAfterDraw();motionIn();navSync();return}
  document.body.classList.remove('pcmode');app.className='phone';
  const old=document.getElementById('scr');const top=old?old.scrollTop:0;
- app.innerHTML=protoFab()+(S.screen==='console'?`<div class="top"><div style="flex:1;font-size:17px;font-weight:700;padding-left:6px">운영 콘솔</div></div><div class="scr" id="scr"><div style="padding:60px 24px;text-align:center"><div class="t-h">운영 콘솔은 PC에서만 열려요</div><div class="t-sub" style="margin-top:6px">화면이 넓어야 후보 표와 브랜드 답변을 한눈에 볼 수 있어요.</div><button class="tbtn" style="margin-top:14px" data-a="home">서비스 화면으로</button></div></div>`:S.screen==='moa'?moaTop()+moaBody()+tabBar(null,'moa'):S.screen==='deal'?dealTop()+dealBody():S.screen==='noti'?notiTop()+notiScreen():S.screen==='me'?meTop()+meScreen():S.screen==='info'?infoTop()+infoScreen():S.screen==='brand'?brandTop('브랜드')+brandBody()+bCmpFloat():S.screen==='brands'?(S.brandsInTab?catsTop()+catSegEl('brand')+brandsBody()+tabBar(null,1):brandTop('브랜드 모아보기')+brandsBody()):S.screen==='story'?storyTop()+storyBody():S.screen==='favs'?favTop()+favScreen()+tabBar(null,3):S.screen==='search'?searchTop()+searchBody():S.screen==='cats'?catsTop()+catSegEl('cat')+catsBody()+tabBar(null,1):S.screen==='home'?homeTop()+homeBody()+tabBar(S.lastSub,0):S.screen==='compare'?cmpTop(S.csub)+cmpBody(S.csub)+tabBar(S.csub,2):S.screen==='all'?allTop()+allBody()+tabBar(null,1):list?listTop(S.lsub)+listBody(S.lsub)+tabBar(S.lsub):topBar()+body(p)+bottomBar(p))+sheet(p)+toast;
+ app.innerHTML=protoFab()+(S.screen==='console'?`<div class="top"><div style="flex:1;font-size:17px;font-weight:700;padding-left:6px">운영 콘솔</div></div><div class="scr" id="scr" role="main"><div style="padding:60px 24px;text-align:center"><div class="t-h">운영 콘솔은 PC에서만 열려요</div><div class="t-sub" style="margin-top:6px">화면이 넓어야 후보 표와 브랜드 답변을 한눈에 볼 수 있어요.</div><button class="tbtn" style="margin-top:14px" data-a="home">서비스 화면으로</button></div></div>`:S.screen==='moa'?moaTop()+moaBody()+tabBar(null,'moa'):S.screen==='deal'?dealTop()+dealBody():S.screen==='noti'?notiTop()+notiScreen():S.screen==='me'?meTop()+meScreen():S.screen==='info'?infoTop()+infoScreen():S.screen==='brand'?brandTop('브랜드')+brandBody()+bCmpFloat():S.screen==='brands'?(S.brandsInTab?catsTop()+catSegEl('brand')+brandsBody()+tabBar(null,1):brandTop('브랜드 모아보기')+brandsBody()):S.screen==='story'?storyTop()+storyBody():S.screen==='favs'?favTop()+favScreen()+tabBar(null,3):S.screen==='search'?searchTop()+searchBody():S.screen==='cats'?catsTop()+catSegEl('cat')+catsBody()+tabBar(null,1):S.screen==='home'?homeTop()+homeBody()+tabBar(S.lastSub,0):S.screen==='compare'?cmpTop(S.csub)+cmpBody(S.csub)+tabBar(S.csub,2):S.screen==='all'?allTop()+allBody()+tabBar(null,1):list?listTop(S.lsub)+listBody(S.lsub)+tabBar(S.lsub):topBar()+body(p)+bottomBar(p))+sheet(p)+toast;
  const sc=document.getElementById('scr');if(sc)sc.scrollTop=S.keepTop?top:(S.resetTop?0:top);S.keepTop=0;S.resetTop=0;bindChips();bindSwipe();bindCats();focusQ();goAfterDraw();motionIn();navSync();ttArm();bindVeil()}
 
 const goAll=(sc,grp,from)=>{S.aPrev=from||null;S.prev=null;S.cq='';S.screen='all';S.ascope=sc;S.agrp=grp||null;S.f={good:false,pmin:null,pmax:null,brands:[]};S.fbAll=false;S.sheet=null;S.mega=null;S.crowXs={};S.resetTop=1;draw()};
