@@ -2579,7 +2579,7 @@ const heroPairs=()=>{const all=lsubs().map(heroPairOf).filter(Boolean),like=S.pO
 const heroPick=()=>{const {mine,list,liked}=heroPairs();if(!list.length)return null;
  // 12-19 ㉢: 관심이 없을 때 첫 짝은 첫 화면 대분류(mine) 안에서 고름 — 주방 · 생활이 늦게 와 list 가 길어져도 첫 카드가 바뀌지 않게
  return list[((liked||!mine.length?0:S.heroN0%mine.length)+(liked||mine.length?S.heroN-S.heroN0:S.heroN))%list.length]};   // 관심사가 있으면 그 짝부터, 없으면 새로고침마다 다른 짝부터
-const heroShot=x=>`<div class="hpi">${x.img?`<img src="${x.img}" alt="" fetchpriority="high" referrerpolicy="no-referrer" onerror="this.remove()">`:`<div class="hpg" style="background:${TINT[x.tint]}"><svg width="60%" viewBox="0 0 100 86">${GLY[x.gly]}</svg></div>`}</div>`;
+const heroShot=x=>`<div class="hpi">${x.img?`<img src="${x.img}" alt="" loading="eager" fetchpriority="high" referrerpolicy="no-referrer" onerror="this.remove()">`:`<div class="hpg" style="background:${TINT[x.tint]}"><svg width="60%" viewBox="0 0 100 86">${GLY[x.gly]}</svg></div>`}</div>`;
 const heroCard=x=>{const L=labOf(x);return `<button class="hpc" data-a="open:${x.id}">
  ${heroShot(x)}<div class="t-cap hpb" aria-hidden="true">${x.brand}</div><div class="hnm" aria-hidden="true">${x.name}</div>
  <div class="hpr"><span>네이버 별점</span><b class="num">${fr(x.nv.r)}</b></div>
