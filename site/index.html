@@ -2532,7 +2532,8 @@ const THEMES_R={'육아용품':[['안 새는 기저귀','팬티 기저귀','leak
  '주방용품':[['오래가는 코팅','프라이팬','coat'],['설거지 쉬운 팬','프라이팬','wash'],['잘 드는 칼','식도·셰프나이프','cut'],['손잡이가 편한 냄비','편수냄비','grip']]};
 const MID2SUB={'조리팬':'프라이팬','냄비·솥':'편수냄비','목욕·스킨케어':'유아 로션·크림','수유·이유식':'젖병'};
 // 별점만 보면 놓치는 이야기 — 별점 4.5 이상인데 ‘의견 갈림’·‘아쉬움’ (코드가 뽑음)
-const gapItems=dom=>ALL().filter(x=>midOf(x.sub).dom===dom&&x.nv.r>=4.5&&['의견 갈림','아쉬움'].includes(labOf(x)))
+const GAP_NO=x=>midOf(x.sub).mid==='안전용품'||/카시트/.test(x.sub);   // 안전용품 · 카시트는 홈 이 칸에 안 올림 — 낮은 점수가 「안전하지 않다」로 읽힐 수 있음(대표 12-25 14:34 · 목록과 제품 화면은 그대로)
+const gapItems=dom=>ALL().filter(x=>midOf(x.sub).dom===dom&&x.nv.r>=4.5&&!GAP_NO(x)&&['의견 갈림','아쉬움'].includes(labOf(x)))
  .sort((a,b)=>rateX(b)-rateX(a));
 const weakCat=x=>tplOf(x.sub).filter(c=>okK(x,c.k)).sort((a,b)=>shareK(x,a.k)-shareK(x,b.k))[0];
 const PH=['인덕션 프라이팬','안 새는 빨대컵','가벼운 냄비','가벼운 유모차','코팅 오래가는 팬'];   // 12-13 뷰티 제외
