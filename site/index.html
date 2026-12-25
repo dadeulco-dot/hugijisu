@@ -1800,14 +1800,16 @@ const CSTATE=[['좋음','okc','var(--brand)','var(--brandBg)'],['괜찮음','okc
 const cstate=v=>CSTATE[v>=85?0:v>=75?1:v>=65?2:3];
 // 막대 색: 좋음 초록 · 괜찮음 파랑(제품 「괜찮음」과 같은 --okHi) · 갈림 노랑 · 아쉬움 옅은 회색(「아쉬움」 고리와 같은 색) · 무게 · 디자인도 같은 색 줄(후기지수에 넣음 — 2026-12-10 대표)
 const cbarCol=v=>cstate(v)[2].replace('--ok)','--okHi)').replace('--mid','--midHi').replace('--ink2','--bad');
-const catRow=(p,c)=>{const st=statOf(p,c),o=!!(S.copen||{})[c.k],small=st.m<10,sc=small||c.defect?null:scr(st.g,st.m),cst=sc===null?null:cstate(sc);
+// 이야기별 점수는 모든 화면에서 30건부터(대표 12-12 18:24 · 12-25 23:48) — 그 아래는 점수 · 등급 대신 건수
+const fewTx=st=>st.m?`좋다 ${st.g} · 아쉽다 ${st.b}`:'아직 없어요',FEW30='이야기가 30건 모이면 점수가 나와요';
+const catRow=(p,c)=>{const st=statOf(p,c),o=!!(S.copen||{})[c.k],small=st.m<30,sc=small||c.defect?null:scr(st.g,st.m),cst=sc===null?null:cstate(sc);
  const pts=c.pts.map(x=>[x[0],x[1],cnt(c,x)]).filter(x=>x[2]>0);
- const right=c.defect?`<span class="t-sub num">${st.b}건</span>`:small?`<span class="t-cap num">아직 적어요</span>`
+ const right=c.defect?`<span class="t-sub num">${st.b}건</span>`:small?`<span class="t-cap num" style="white-space:nowrap">${fewTx(st)}</span>`
   :`<span class="crbar" aria-hidden="true"><i style="width:${sc}%;background:${cbarCol(sc,!cst)}"></i></span><span class="crp num">${sc}<small>점</small></span>`;
- return `<div class="catr ${o?'on':''}" id="c-${c.k}"><button class="crh" data-a="copen:${c.k}" aria-expanded="${o}" aria-label="${c.name}${c.defect?` ${st.b}건`:small?' 아직 적어요':` ${sc}점`}${cst?' · '+cst[0]:''}">
+ return `<div class="catr ${o?'on':''}" id="c-${c.k}"><button class="crh" data-a="copen:${c.k}" aria-expanded="${o}" aria-label="${c.name}${c.defect?` ${st.b}건`:small?' '+fewTx(st):` ${sc}점`}${cst?' · '+cst[0]:''}">
   <span class="crn">${c.time&&S.dv!=='b'?ic('clock',15,'var(--sub)',2):''}${c.name}</span>${right}<span class="crt"${cst?` style="color:${cst[2]};background:${cst[3]};font-weight:700"`:''}>${cst?cst[0]:''}</span>${ic('chev',16,'var(--meta)',2.2)}</button>
   ${o?`<div class="crb"><div class="t-cap num">${st.bn} ${nf(st.base)}건 중 ${nf(st.m)}건이 이 이야기를 했어요${small||c.defect?'':` · 좋다 ${nf(st.g)}건 · 아쉽다 ${nf(st.b)}건`}</div>
-   ${small&&!c.defect?`<div class="t-cap num">좋다 ${st.g}건 · 아쉽다 ${st.b}건 — 아직 적어서 비율은 보여드리지 않아요</div>`:''}
+   ${small&&!c.defect?`<div class="t-cap">${FEW30}</div>`:''}
    <div style="margin-top:4px">${pts.map(x=>`<div class="pt">${mk(x[0])}<div class="tx t-body">${x[1]}</div><div class="ct num">${nf(x[2])}건</div></div>`).join('')||'<div class="t-sub" style="padding:8px 0">한 달 써 본 분의 이야기는 아직 없어요</div>'}</div>
    ${!small&&!c.defect?`<button class="more" data-a="story:${c.k}">이 이야기만 자세히 ${ic('chev',14,'var(--brand)',2.2)}</button>`:''}</div>`:''}</div>`};
 const catsCompact=(p,grouped)=>{const cs=p.cats.filter(c=>c.m>0),rows=xs=>`<div class="crows">${xs.map(c=>catRow(p,c)).join('')}</div>`;
@@ -1820,7 +1822,7 @@ const catsCompact=(p,grouped)=>{const cs=p.cats.filter(c=>c.m>0),rows=xs=>`<div 
  ${grouped?CGRP.map(([t,cap,f,i,k,when])=>{const xs=cs.filter(f);return xs.length?`<div class="cgbox ${k}"><div class="catg"><span class="cgi">${ic(i,17,'var(--ink2)',2)}</span><span><b>${t}</b><span class="t-cap num">${cap(p)}</span></span><span class="cgw">${when}</span></div>${rows(xs)}</div>`:''}).join(''):rows(cs)}
  </section>`};
 const catBlock=(p,c)=>{const st=statOf(p,c);
- const tier=!S.month&&!c.defect?tierOf(norm(p),c.k):null, small=st.m<10;
+ const tier=!S.month&&!c.defect?tierOf(norm(p),c.k):null, small=st.m<30;
  const pts=c.pts.map(x=>[x[0],x[1],cnt(c,x)]).filter(x=>x[2]>0);
  return `<section class="cat" id="c-${c.k}">
  <div class="chd"><div class="t-h" style="display:flex;align-items:center;gap:6px">${c.time?ic('clock',17,'var(--sub)',2):''}${c.name}</div>
@@ -1829,7 +1831,7 @@ const catBlock=(p,c)=>{const st=statOf(p,c);
  ${c.defect?`<div class="stat"><span class="t-num num" style="color:var(--ink2)">${st.b}건</span>
    <span class="t-sub">받자마자 문제를 말한 후기 · ${st.bn==='모은 후기'?'제품 이야기를 한 후기':'한 달 써 본 후기'}의 ${(()=>{const d=st.bn==='모은 후기'?p.evalN:p.month,v=pct(st.b,d);return st.b&&!v?'1% 미만':v+'%'})()}</span></div>`
  :small?`<div class="t-body" style="margin-top:10px;color:var(--ink2)">좋다 ${st.g}건 · 아쉽다 ${st.b}건</div>
-   <div class="t-cap">아직 적어서 비율은 보여드리지 않아요</div>`
+   <div class="t-cap">${FEW30}</div>`
  :`<div class="stat"><span class="t-num num" style="color:var(--brand)">${scr(st.g,st.m)}점</span>
    <span class="t-body num" style="color:var(--ink2)">좋다 ${nf(st.g)}건 · 아쉽다 ${nf(st.b)}건</span></div>
    <div class="bar" role="img" aria-label="좋다 ${pct(st.g,st.m)}퍼센트, 아쉽다 ${pct(st.b,st.m)}퍼센트"><i class="g" style="width:${st.g/st.m*100}%"></i><i class="b" style="width:${st.b/st.m*100}%"></i></div>`}
@@ -3239,8 +3241,8 @@ const storyParts=(p,k,pc)=>{const c=p.cats.find(x=>x.k===k),d=storyData(p,c),st=
  const head=`<div class="t-cap" style="color:var(--sub)">${p.brand} ${p.name}</div>
   <h1 class="t-title" style="display:flex;align-items:center;gap:6px;margin-top:2px">${c.time?ic('clock',20,'var(--sub)',2):''}${c.name}</h1>
   <div class="t-sub num" style="margin-top:4px">${S.month&&!c.time?'한 달 써 본 후기':d.bn} ${nf(S.month&&!c.time?p.month:d.base)}건 중 ${nf(st.m)}건이 이 이야기를 했어요</div>
-  <div class="stat" style="margin-top:12px"><span class="t-num num" style="color:var(--brand)">${scr(st.g,st.m)}점</span><span class="t-body num" style="color:var(--ink2)">좋다 ${nf(st.g)}건 · 아쉽다 ${nf(st.b)}건</span>
-   ${st.m<10?'':`<span class="tier" style="margin-left:auto">${cstate(scr(st.g,st.m))[0]}</span>`}</div>
+  <div class="stat" style="margin-top:12px">${st.m<30?'':`<span class="t-num num" style="color:var(--brand)">${scr(st.g,st.m)}점</span>`}<span class="t-body num" style="color:var(--ink2)">좋다 ${nf(st.g)}건 · 아쉽다 ${nf(st.b)}건</span>
+   ${st.m<30?'':`<span class="tier" style="margin-left:auto">${cstate(scr(st.g,st.m))[0]}</span>`}</div>
   <div class="bar" style="height:10px;border-radius:5px"><i class="g" style="width:${st.g/st.m*100}%"></i><i class="b" style="width:${st.b/st.m*100}%"></i></div>
   ${c.time?'':`<button class="mtog" style="width:100%;padding:14px 0 0" data-a="month" aria-pressed="${S.month}"><span>한 달 써 본 분 이야기만 보기 <span class="num" style="color:var(--meta)">(${p.month}건)</span></span><span class="sw ${S.month?'on':''}"><i></i></span></button>`}`;
  const points=`<section class="stsec"><div class="t-h">나온 이야기 전부</div>
