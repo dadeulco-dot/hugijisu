@@ -2436,8 +2436,15 @@ function cmpRows(items,sub){const rows=[];
  return rows}
 // 요약 — 차이가 가장 큰 후기 카테고리 하나 (같은 데이터면 늘 같은 문장)
 // 공유 주소: 실제 사이트의 제품 · 종류 화면은 /p/번호 · /c/종류 — 카카오톡 미리보기에 제품 이름이 나옴(서버가 그 주소에만 제목을 넣음 · 전체 검수 12-24)
+// 공유로 들어온 방문자를 따로 세려고 utm_source=share 를 붙임(대표 12-26 09:05) — 받는 쪽 화면이 열리면 live.js 가 주소에서 지움
+const shareTag=u=>{const x=new URL(u);x.searchParams.set('utm_source','share');return x.href};
 const shareUrl=(host,origin)=>{const real=/(^|\.)hugijisu\.com$/.test(host),x=S.screen==='detail'&&itemOf(S.pid);
- if(real&&x&&x.pno)return origin+'/p/'+x.pno;if(real&&S.screen==='list'&&S.lsub)return origin+'/c/'+encodeURIComponent(S.lsub);return new URL(urlOf(),location.href).href};
+ if(real&&x&&x.pno)return shareTag(origin+'/p/'+x.pno);if(real&&S.screen==='list'&&S.lsub)return shareTag(origin+'/c/'+encodeURIComponent(S.lsub));return shareTag(new URL(urlOf(),location.href).href)};
+// 보냈거나 복사한 것만 셈(공유 창을 열었다 닫은 것은 뺌) — live.js 가 이 신호를 받아 기록
+const shared=()=>document.dispatchEvent(new CustomEvent('hj-shared'));
+const copyLink=(u,msg)=>{const ok=()=>{shared();say(msg)},no=()=>say('복사하지 못했어요. 주소창의 주소를 복사해 주세요');
+ const old=()=>{const t=document.createElement('textarea');t.value=u;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();let r=false;try{r=document.execCommand('copy')}catch(e){}t.remove();r?ok():no()};
+ try{navigator.clipboard.writeText(u).then(ok,old)}catch(e){old()}};
 // 같은 브랜드를 둘 이상 담으면 브랜드만으로는 어느 제품인지 모름 → 이름 앞 두 낱말을 붙임(정기 검수 12-24)
 const cmpTag=(x,items)=>items.filter(y=>y.brand===x.brand).length<2?x.brand:x.brand+' '+x.name.split(/\s+/).filter(w=>nzB(w)!==nzB(x.brand)&&!/^[\[(【]/.test(w)).slice(0,2).join(' ');
 function cmpSummary(items,sub){const all=cmpRows(items,sub).filter(r=>r.k),rows=all.filter(r=>!r.small).sort((a,b)=>b.spread-a.spread);
@@ -4378,12 +4385,9 @@ document.addEventListener('click',e=>{
   case'freset':S.f={good:false,pmin:null,pmax:null,brands:[]};S.keepTop=1;draw();break;
   /* 비교 */
   // 공유 단추가 알림만 띄우고 아무것도 복사하지 않았음(전체 검수 12-24) — 휴대폰은 공유 창(카카오톡 등), 없으면 주소 복사
-  case'share':{const u=shareUrl(location.hostname,location.origin),no=()=>say('복사하지 못했어요. 주소창의 주소를 복사해 주세요'),ok=()=>say('링크를 복사했어요');
-   if(navigator.share){navigator.share({title:document.title,url:u}).catch(()=>{});break}
-   const old=()=>{const t=document.createElement('textarea');t.value=u;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();let r=false;try{r=document.execCommand('copy')}catch(e){}t.remove();r?ok():no()};
-   try{navigator.clipboard.writeText(u).then(ok,old)}catch(e){old()}break}
+  case'share':{const u=shareUrl(location.hostname,location.origin);if(navigator.share)navigator.share({title:document.title,url:u}).then(shared,()=>{});else copyLink(u,'링크를 복사했어요');break}
   case'report':{const m='help@hugijisu.com',no=()=>say(m+' 으로 알려 주세요');try{navigator.clipboard.writeText(m).then(()=>say('메일 주소를 복사했어요 · '+m),no)}catch(e){no()}break}   // 메일 앱을 바로 열지 않음(모여구매 제휴 문의와 같은 방식)
-  case'cmpshare':{const u=new URL(urlOf(),location.href).href;try{navigator.clipboard.writeText(u).catch(()=>{})}catch(e){}say('비교 링크를 복사했어요. 받는 분은 로그인 없이 같은 표를 봐요');break}
+  case'cmpshare':copyLink(shareUrl(location.hostname,location.origin),'비교 링크를 복사했어요. 받는 분은 로그인 없이 같은 표를 봐요');break;
   case'compare':{const [cv,cids]=(v||'').split('#');if(cids){const xs=cids.split(',').slice(0,4).map(itemOf);if((xs.some(x=>!x)||!P.some(p=>p.sub===cv))&&(lifeHold||S.real&&!allIn5()))break;   // 받은 링크: 목록이 다 오기 전이면 기다렸다 다시(routeRun)
     let n=0;xs.forEach(x=>{if(x&&x.sub===cv&&!S.cmp[x.id]&&Object.keys(S.cmp).filter(k=>(itemOf(k)||{}).sub===cv).length<4){S.cmp[x.id]=1;n++}});if(n)S.cpair=xs.filter(Boolean).slice(0,2).map(x=>x.id),S.shareIn=n}
    if(S.screen!=='compare')S.cmpPrev=['list','detail'].includes(S.screen)?{screen:S.screen,pid:S.pid,lsub:S.lsub,lsort:S.lsort}:null;S.screen='compare';S.csub=pickCsub(cv||S.lastSub||null);S.sheet=null;S.mega=null;S.crowXs={};S.resetTop=1;draw();if(S.shareIn){say('공유받은 비교를 비교함에 담았어요');S.shareIn=0}break;}
