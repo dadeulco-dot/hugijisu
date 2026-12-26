@@ -1714,7 +1714,7 @@ const header=p=>`<div class="pad">
 const indexCard=p=>{if(pend(p))return pendCard(p);const L=LAB(p),thin=L==='표본 부족',bad=L==='아쉬움',split=L==='의견 갈림';
  const gap=(bad||split)&&p.nv.r>=4.5;
  const b=bestCat(p),w=worstCat(p),s=splitCat(p);
- const msg=thin?(p.real&&p.found===0?`최근 2년 안에 쓰인 리뷰가 없어 후기지수를 내지 않았어요.`:`제품 이야기를 한 후기가 50건 모이면 후기지수를 보여 드려요.`)
+ const msg=thin?(p.real&&p.found===0?`최근 2년 안에 쓰인 리뷰를 찾지 못해 후기지수를 내지 않았어요.`:`제품 이야기를 한 후기가 50건 모이면 후기지수를 보여 드려요.`)
   :!b?`항목별로는 아직 이야기가 적어요.`   // 30건 넘는 항목이 없음(후기가 적은 실제 제품 — 12-10)
   :split?`${Q(s.name)}에서 의견이 갈려요. ${scr(s.g,s.m)}점이에요.`
   :bad?`${Q(w.name)}에서 아쉽다는 이야기가 많아요. ${scr(w.g,w.m)}점이에요.`
