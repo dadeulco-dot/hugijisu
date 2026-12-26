@@ -3220,7 +3220,7 @@ const howTxt=r=>{const q=t=>`<span style="white-space:nowrap">‘${escA(t)}’</
 const sugHTML=q=>{const r=searchAll(q,true),items=r.loose?[]:r.items.slice(0,5);
  const row=(a,main,side)=>`<button class="srow2" data-a="${a}">${main}<span class="t-cap num" style="flex-shrink:0">${side||''}</span></button>`;
  return `<div class="sblk" style="padding-top:6px">
- ${r.fixed.length?howTxt({...r,loose:false,few:0}):''}
+ ${r.fixed.length&&(!S.real||allIn5()||lifeFail)?howTxt({...r,loose:false,few:0}):''}
  ${r.need?`<div class="sgh">바라는 점</div>${row('theme:'+r.need.sub+':'+r.need.k,`<span style="flex:1;min-width:0;text-align:left;font-weight:600">${r.need.sub} ‘${r.need.name}’ 평이 좋은 순</span>`,'')}`:''}
  ${r.subs.length?`<div class="sgh">카테고리</div>${r.subs.slice(0,4).map(s=>row(hasSub(s)?'list:'+s:'say:'+s+'은 아직 준비 중이에요',`<span style="flex:1;min-width:0;text-align:left"><b style="font-weight:600;${hasSub(s)?'':'color:var(--tiny)'}">${s}</b> <span class="t-cap">${midOf(s).dom} › ${midOf(s).mid}</span></span>`,hasSub(s)?nf(subCount(s))+'종':'준비 중')).join('')}`:''}
  ${r.brands.length?`<div class="sgh">브랜드</div>${r.brands.slice(0,3).map(b=>row('brand:'+escA(b),`<span style="flex:1;text-align:left;font-weight:600">${b}</span>`,ALL().filter(x=>x.brand===b).length+'종')).join('')}`:''}
@@ -3239,7 +3239,7 @@ const reqBlock=(q,big)=>{if(LIVE&&!big)return '';   // 12-19 개발 813: 요청�
   :`<button class="tbtn" style="margin-top:12px;background:var(--surface)" data-a="sreq:${escA(q)}">‘${escA(q)}’ 후기 모아주세요</button>`}</div>`};
 
 const resHTML=(q,pc)=>{const r=searchAll(q),hs=r.subs.filter(hasSub);pgFor(JSON.stringify(['s',q]));
- if(!r.items.length&&S.real&&!allIn5())return `<div class="sblk"><div class="t-sub" role="status" style="padding:32px 0;text-align:center">제품을 찾고 있어요</div></div>`;   // 주방 · 생활 목록을 받는 동안 「아직 후기를 모은 제품이 아니에요」가 잠깐 보이던 것(운영팀 12-26)
+ if((!r.items.length||r.loose||r.fixed.length)&&S.real&&!allIn5()&&!lifeFail)return `<div class="sblk"><div class="t-sub" role="status" style="padding:32px 0;text-align:center">제품을 찾고 있어요</div></div>`;   // 주방 · 생활 목록을 받는 동안 「아직 후기를 모은 제품이 아니에요」가 잠깐 보이던 것(운영팀 12-26)
  if(!r.items.length)return `<div class="sblk">${reqBlock(q,true)}
   ${r.subs.length?`<div class="shd" style="margin-top:24px"><span>이런 카테고리는 어때요?</span></div><div class="fchips">${r.subs.slice(0,6).map(s=>`<button class="chip" data-a="${hasSub(s)?'list:'+s:'say:'+s+'은 아직 준비 중이에요'}">${s}</button>`).join('')}</div>`:''}
   <div class="shd" style="margin-top:24px"><span>${S.real?'이런 종류는 어때요?':'지금 많이 찾는 말'}</span></div><div class="fchips">${(S.real?REALTOP.filter(x=>midOf(x).dom===DOMS()[0]):POPQ).slice(0,6).map(x=>`<button class="chip" data-a="${S.real?'list':'sgo'}:${escA(x)}">${x}</button>`).join('')}</div></div>`;
