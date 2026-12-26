@@ -1564,9 +1564,9 @@ function setMode(real){S.real=real;P.splice(0,P.length,...(real?(window.RF?rfIte
  S.moaOn=true;S.launch=real;S.pid=P[0].id;S.pg=1;S.pgSig=null;S.hdom=S.cdom='육아용품';realIdx(real);
  const all=[...DEALS,...DHIDE];DEALS.splice(0,DEALS.length,...all.filter(d=>dItem(d)));DHIDE=all.filter(d=>!dItem(d));if(real&&typeof autoMoa==='function')autoMoa()}   // 12-19 대표 16:54: 실제 「만족」 제품도 0명부터 모으는 중 · 12-15 개발 09:21: 실제 제품 화면에서 가짜 모여구매(제품 없음)를 열면 오류 → 제품이 없는 모여구매는 감춰 두고 샘플로 돌아가면 다시 꺼냄
 // 제품이 바뀌면 다시 셀 것들
-function realIdx(real){MIDX=null;MALL=null;MBY=null;ITXT=new Map();BNS=null;BDN=null;SCI={};AGC={};SCNT={};REALSUBS=new Set(real?MINIS.map(m=>m.sub):[]);
+function realIdx(real){MIDX=null;MALL=null;MBY=null;SIX=null;BNS=null;BDN=null;SCI={};AGC={};SCNT={};REALSUBS=new Set(real?MINIS.map(m=>m.sub):[]);
  if(real){const t={};MINIS.forEach(m=>t[m.sub]=(t[m.sub]||0)+m.nv.c);REALTOP=Object.keys(t).sort((a,b)=>t[b]-t[a])}
- (window.requestIdleCallback||setTimeout)(()=>{mAll().forEach(itemText);allBrands();bN('')})}
+ (window.requestIdleCallback||setTimeout)(()=>bN(''));warm()}
 // 12-13: 육아는 real-baby.js(육아만 · 1.6MB)로 처음부터 함께 받음 — 육아가 첫 화면(1차 타깃). 아래는 그 파일이 없을 때만
 let lifeHold=null,lifeFail=0,DOMK={};const domK=d=>DOMK[d]||(DOMK[d]=new Set([d,...TAX[d].flatMap(([m,ss])=>[m,...ss])]));
 // 아직 목록이 안 온 대분류(주방 real-kitchen.js · 생활 real-life.js)의 이름 · 중분류 · 소분류면 그 대분류 이름
@@ -2958,9 +2958,11 @@ const pcInfo=()=>pcProto()+pcGnb({sub:null,mid:null})+`<div class="wrap" style="
 // 카테고리 이름 찾기: 공백·가운뎃점 무시 · 흔한 다른 표기 · 초성
 const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
 const cho=t=>[...t].map(c=>{const n=c.charCodeAt(0)-0xAC00;return n>=0&&n<11172?CHO[Math.floor(n/588)]:c}).join('');
-const ALIAS=[['후라이펜','프라이팬'],['쇼파','소파'],['후라이','프라이'],['썬','선'],['냄비','냄비'],['쿠숀','쿠션'],['에센스','에센스'],['세럼','세럼']];
-const ALIASM=Object.fromEntries(ALIAS.filter(([a,b])=>a!==b)),ALIASR=new RegExp(Object.keys(ALIASM).join('|'),'g');   // 한 번에 바꿈(제품 6만 개를 다듬음)
-const normC=t=>t.replace(/[\s·\u2060]/g,'').replace(ALIASR,m=>ALIASM[m]);
+const ALIAS='후라이펜=프라이팬 후라이=프라이 쇼파=소파 썬=선 쿠숀=쿠션 프라이기=프라이어 에어후라이어=에어프라이어 후레쉬=프레쉬 스테인리스=스텐 스테인레스=스텐 스텐레스=스텐 스덴=스텐 스뎅=스텐 바베큐=바비큐 메이컵=메이크업 악세사리=액세서리 악세서리=액세서리 액세사리=액세서리 타올=타월 후크=훅 브러쉬=브러시 믹서기=믹서 블랜더=블렌더 블럭=블록 싸이벡스=사이벡스 베게=베개 배게=베개 배개=베개 휠터=필터 원터지=원터치 져=저 죠=조 쥬=주 쟈=자 귀저기=기저귀 범랑=법랑 포그네=포그내 애기=아기 삼푸=샴푸 크로셋=클로젯 쳐=처 쵸=초 츄=추 챠=차'.split(' ').map(x=>x.split('=')).filter(([a,b])=>a!==b);
+const ALIASM=Object.fromEntries(ALIAS),ALIASR=new RegExp(Object.keys(ALIASM).sort((a,b)=>b.length-a.length).join('|'),'g');   // 한 번에 바꿈(제품 6만 개를 다듬음)
+// 띄어쓰기 · 가운뎃점 · 괄호 같은 기호와 대문자를 무시하고 흔한 다른 표기를 하나로
+const normS=t=>t.toLowerCase().replace(/[·\u2060()\[\]_'"!~★*-]/g,'').replace(/&/g,'앤').replace(/(\d)(센치미터|센티미터|센치|센티|리터|미리)/g,(m,d,u)=>d+(u==='리터'?'l':u==='미리'?'ml':'cm')).replace(/(?<!오)렌지/g,'레인지').replace(/케익(?!스)/g,'케이크').replace(ALIASR,m=>ALIASM[m]);
+const normC=t=>normS(t.replace(/\s/g,''));
 function catMatches(q){const q0=q;q=normC(q.trim());if(!q)return[];const onlyCho=/^[ㄱ-ㅎ]+$/.test(q),out=[];
  Object.entries(TAX).filter(([dom])=>DOMS().includes(dom)).forEach(([dom,mids])=>mids.forEach(([mid,subs])=>subs.forEach(sub=>{const n=normC(sub),m=normC(mid);
   const hit=onlyCho?cho(n).includes(q):(n.includes(q)||m.includes(q));
@@ -3079,7 +3081,6 @@ window.addEventListener('resize',arrows);
    찾기 규칙: 공백 · 가운뎃점 무시 · 다른 표기 · 초성 · 여러 단어(모두 맞아야 함) */
 const POPQ=['젖병','인덕션 프라이팬','유모차','에어프라이어','기저귀','편수냄비','빨대컵','아기띠'];  // 가상
 const escA=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-const tokens=q=>q.trim().split(/\s+/).map(t=>normC(t)).map(t=>t.replace(/(추천|후기|순위|비교)$/,'')).filter(Boolean);
 // 많이 찾는 말 → 우리 종류(운영팀 12-26 점검 · 네이버 한 달 검색수 1,500 이상인 말 663개로 맞춤). 종류 이름과 달라 안내가 안 나오던 것
 const KID='(아기(?!띠)|유아|신생아|베이비|키즈|어린이)';
 const SYN=[['놀이매트','^(?!.*(침대|목욕|욕실|방수|쿨))('+KID+'|거실|바닥|롤|폴더|퍼즐|시공|셀프|층간소음|소음방지|접이식|pvc|놀이방|복도|베란다|플레이).*매트$|층간소음|매트시공'],
@@ -3092,29 +3093,106 @@ const SYN=[['놀이매트','^(?!.*(침대|목욕|욕실|방수|쿨))('+KID+'|거
  ['유아 소파',KID+'.*소파'],['밴드 기저귀','(신생아|아기)기저귀$|기저귀[1-4]단계'],['팬티 기저귀','아기기저귀$|기저귀[3-6]단계'],['비데 물티슈','비데티슈'],
  ['젖병소독기','젖병(세척기|살균기|건조기)|소독기$'],['분유포트','분유제조기'],['젖병·젖꼭지 세척솔','(젖병|젖꼭지|빨대).*(솔|브러시)$'],['쪽쪽이','공갈|노리개'],
  ['속싸개·스와들','스와들|속싸개|겉싸개'],['유모차 액세서리','유모차.*(라이너|커버|홀더|걸이|정리함|모기장)'],['유모차','^웨건|유모카'],['베이비룸','^(아기|유아)?(울타리|펜스)$'],['수유쿠션','역류방지'],['기저귀 가방','기저귀파우치'],
- ['범퍼침대','저상형?침대|범퍼가드'],['아기 침대','저상형?침대|(신생아|유아)침대$'],['아기띠·힙시트','포대기|슬링|아기캐리어'],['빨대컵','(아기|유아).*(물병|물컵)|스파우트|자기주도컵'],['바스타월·가운',KID+'.*(수건|타월|가운)'],['유아 책장·수납장',KID+'.*(수납장|옷장)|베이비장'],
- ['더치오븐','(무쇠|주물).*냄비|솥밥'],['전기쿠커·멀티쿠커','전기냄비'],['궁중팬·웍','웍$'],['무쇠팬','(무쇠|주물)(프라이)?팬'],['프라이팬','(스텐|코팅|소테|양면)팬'],['계란말이팬','에그팬'],['주전자','^(?!.*전기).*티포트'],['샤워기','샤워헤드'],['필터 샤워기·필터','샤워기?필터'],['주방세제','설거지(비누|세제)?$'],['세탁세제','(세탁기|빨래|중성|액체|캡슐)세제'],['전기포트','커피포트|전기(주전자|포터|티포트)']].map(([s,x])=>[s,new RegExp(x,'i')]);
-const POTS=['편수냄비','양수냄비','전골냄비'],GEN=/^(아기|유아|신생아|베이비|어린이|키즈)$/;
-const tokHit=(t,text)=>/^[ㄱ-ㅎ]+$/.test(t)?cho(text).includes(t):text.includes(t);
-let ITXT=new Map();   // 검색용 제품 글 — 글자를 칠 때마다 6만 개를 다시 다듬지 않게(제품이 바뀌면 realIdx 가 비움)
-const itemText=x=>{let t=ITXT.get(x.id);if(t===undefined)ITXT.set(x.id,t=normC(x.brand+x.name+x.sub+midOf(x.sub).mid));return t};
-function searchAll(q){const ts=tokens(q);if(!ts.length)return {subs:[],brands:[],items:[],loose:false,ts};
- const nq=ts.join(''),syn=ALLSUBS.length?SYN.filter(([s,x])=>x.test(nq)&&hasSub(s)).map(e=>e[0]):[],tn=ts.length>1?ts.filter(t=>!GEN.test(t)):ts;   // 「아기 로션」의 「아기」로 아기띠 · 아기 침대가 딸려 나오지 않게
- // 뷰티(12-13 뺌)처럼 우리가 안 다루는 대분류는 「준비 중」으로도 보이지 않게
- let subs=(S.real?ALLSUBS.filter(s=>DOMS().includes(midOf(s).dom)):ALLSUBS).filter(s=>{const n=normC(s);return tn.some(t=>tokHit(t,n)||(!syn.length&&t.length>=2&&(t.includes(n)||s.split('·').some(p=>(p=normC(p)).length>=3&&p!=='인덕션'&&t.includes(p)))))});
- // 검색어에 더 긴 카테고리 이름이 통째로 들어 있으면 그 안의 짧은 이름은 뺌 — ‘선크림’에 ‘크림’이 끼지 않게 (‘젖병’은 ‘젖병소독기’ 때문에 빠지지 않음)
- subs=subs.filter(s=>{const n=normC(s);return !subs.some(o=>o!==s&&normC(o).length>n.length&&normC(o).includes(n)&&ts.some(t=>t.includes(normC(o))))}).sort((a,b)=>hasSub(b)-hasSub(a));
- subs=[...syn,...subs.filter(s=>!syn.includes(s))];
- const brands=allBrands().filter(b=>ts.some(t=>tokHit(t,normC(b))));
- let items=ALL().filter(x=>ts.every(t=>tokHit(t,itemText(x)))),loose=false;
- // 표에 없는 말도, 찾은 제품이 한 종류에 몰려 있으면(셋 이상 · 70%) 그 종류로 안내. 브랜드 이름과 선물 · 준비물처럼 여러 종류에 걸친 말은 뺌
- if(!subs.length&&!brands.length&&items.length>2&&!/선물|준비물|용품|옷/.test(nq)){const c={};items.forEach(x=>c[x.sub]=(c[x.sub]||0)+1);const [k,n]=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];if(n>2&&n/items.length>=(/냄비/.test(nq)?.8:.7))subs=[k]}
+ ['범퍼침대','저상형?침대|범퍼가드'],['아기 침대','저상형?침대|(신생아|유아)침대$'],['아기띠·힙시트','포대기|슬링|(아기|등산).*캐리어'],['빨대컵','(아기|유아).*(물병|물컵)|스파우트|자기주도컵'],['바스타월·가운',KID+'.*(수건|타월|가운)'],['유아 책장·수납장',KID+'.*(수납장|옷장)|베이비장'],
+ ['더치오븐','(무쇠|주물).*냄비|솥밥'],['전기쿠커·멀티쿠커','전기냄비'],['궁중팬·웍','웍$'],['무쇠팬','(무쇠|주물)(프라이)?팬'],['프라이팬','(스텐|코팅|소테|양면)팬'],['계란말이팬','계란(말이)?(프라이)?팬|에그팬|사각팬'],['주전자','^(?!.*전기).*티포트'],['샤워기','샤워헤드'],['필터 샤워기·필터','샤워기?필터'],['주방세제','설거지(비누|세제)?$'],['세탁세제','(세탁기|빨래|중성|액체|캡슐)세제'],['전기포트','커피포트|전기(주전자|포터|티포트)']].map(([s,x])=>[s,new RegExp(x,'i')]);
+/* 찾는 차례(12-27 전체 점검 · 검사 tfind.py) ① 붙여 쓴 말을 아는 낱말로 나눔 「스토케유모차」 ② 같은 뜻 말 · 영문 브랜드 「philips」 ③ 하나도 없는 낱말만 자판 · 입력 중 · 오타 순으로 바로잡음
+   ④ 모두 맞는 제품 → 적으면 맞는 종류의 제품을 뒤에 붙임 → 하나도 없으면 맞은 낱말만으로 찾고 화면에 알림. 제품은 종류 이름 → 브랜드 · 제품 이름 → 중분류 순으로 가깝게 봄 */
+const BALI={'필립스 생활가전':'philips 필립스','필립스아벤트':'philips avent 아벤트 필립스','스토케':'stokke','싸이벡스':'cybex','르크루제':'lecreuset 르쿠르제 르크루세 르쿠르제','빌레로이앤보흐':'villeroy boch 빌보','로얄코펜하겐':'royalcopenhagen 로코','이딸라':'iittala 이탈라','휘슬러':'fissler','즈윌링':'zwilling 쌍둥이칼 헹켈','테팔':'tefal','드롱기':'delonghi','네스프레소':'nespresso','돌체구스토':'dolcegusto','발뮤다':'balmuda','스메그':'smeg','브레빌':'breville','키친에이드':'kitchenaid','바이타믹스':'vitamix','블렌텍':'blendtec','샤크닌자':'shark ninja 샤크 닌자','일렉트로룩스':'electrolux','파나소닉':'panasonic','샤오미':'xiaomi','로보락':'roborock','에코백스':'ecovacs 디봇','코렐브랜드':'corelle 코렐','글라스락':'glasslock','락앤락':'locknlock 락엔락 락앤롹','타파웨어':'tupperware','스탠리':'stanley','써모스':'thermos','스타벅스':'starbucks','조셉조셉':'josephjoseph','빅토리녹스':'victorinox','트라몬티나':'tramontina','비알레띠':'bialetti 비알레티','버미큘라':'vermicular','네오플램':'neoflam','해피콜':'happycall','휴롬':'hurom','쿠쿠전자':'cuckoo','쿠첸':'cuchen','한국도자기':'hankookchinaware','광주요':'kwangjuyo','오덴세':'odense','시라쿠스':'syracuse','마이센':'meissen','베르나르도':'bernardaud','사브르':'sabre','쿠자':'cuja','일리':'illy','크룹스':'krups','러셀홉스':'russellhobbs','보네이도':'vornado','벤타':'venta','다이치':'daiichi','조이':'joie','뉴나':'nuna','브라이텍스':'britax 브라이택스','레카로':'recaro','잉글레시나':'inglesina','부가부':'bugaboo','오르빗베이비':'orbit','실버크로스':'silvercross','에르고베이비':'ergobaby 에르고','베이비뵨':'babybjorn 베이비비욘','더블하트':'pigeon 피죤 doubleheart','닥터브라운':'drbrown','누크':'nuk','코니':'konny','페넬로페':'penelope','하기스':'huggies','팸퍼스':'pampers','마미포코':'mamypoko','보솜이':'bosomi','크리넥스':'kleenex','다우니':'downy','브레프':'bref','프로쉬':'frosch','에코버':'ecover','닥터브로너스':'drbronner','무스텔라':'mustela','세타필':'cetaphil','바이오더마':'bioderma','뉴트로지나':'neutrogena 아비노 aveeno','벨레다':'weleda','아토팜':'atopalm','피지오겔':'physiogel','레고':'lego','맥포머스':'magformers','무인양품':'muji 무지루시','모던하우스':'modernhouse','양키캔들':'yankeecandle','로라애슐리':'lauraashley','캠브로':'cambro','마와':'mawa','토이트론':'toytron','미미월드':'mimiworld','브랜든':'branden','오쿠':'ocoo','라쿠진':'lacuzin','베이비브레짜':'babybrezza 브레짜','베이비앙':'babyan','폴레드':'poled','와이업':'yup','줄즈':'joolz','타프토이즈':'taftoys','콕시클':'corkcicle','프랭클린':'franklin','스카치브라이트':'scotchbrite 3m','아스토니쉬':'astonish','스와들업':'swaddleup','원더폴드':'wonderfold','브라운 주방가전':'braun 브라운','보이러':'beurer','유한킴벌리':'yuhankimberly','YETI':'예티','WMF':'베엠에프 독일wmf','JURA':'유라','HAY':'헤이','PN풍년':'풍년 풍년밥솥','볼(WOLL)':'woll','자주(JAJU)':'jaju 자주'};
+// 같은 뜻 말 — 하나를 찾으면 나머지도 함께(제품 이름마다 쓰는 말이 달라서)
+const SAME=['숟가락 스푼 수저','포대기 처네 슬링','웨건 왜건','모기장 캐노피','블랭킷 담요','쓰레기통 휴지통','빨래통 빨래바구니 세탁바구니 빨래바스켓','빨래대 빨래건조대','돌돌이 테이프클리너 먼지제거롤러','식칼 부엌칼 식도 셰프나이프','국그릇 국대접 국공기','밥그릇 밥공기','커피포트 전기포트 무선포트 전기주전자 무선주전자 물끓이기','토스트기 토스터','와플기 와플메이커 와플팬','믹서 블렌더','원액기 착즙기 주서기 녹즙기','전자레인지찜기 전자레인지용찜기','다짐기 다지기 초퍼','물병 보틀','보냉병 보온병 텀블러','소쿠리 채반','뚝배기 돌솥','서큘레이터 써큘레이터 공기순환기','온수매트 온열매트','전기장판 전기요 전기매트','섬유탈취제 페브리즈','변기솔 변기청소솔 화장실솔','발매트 욕실매트 규조토매트','키친타올 키친타월','공갈젖꼭지 쪽쪽이 노리개젖꼭지','치발기 티더','사운드북 소리책','자석블럭 자석블록 맥포머스','블럭 블록','턱받이 빕','손수건 가제수건 거즈수건','아기체육관 짐볼매트 베이비짐','점퍼루 쏘서','선쿠션 선팩트','바디워시 바디클렌저 탑투토워시','기저귀쓰레기통 기저귀휴지통','빨대컵 스트로우컵','이유식큐브 이유식보관용기','안전문 베이비게이트','울타리 베이비룸 펜스','모서리보호대 코너가드 모서리가드','행어 행거','옷정리함 리빙박스 수납박스','욕실슬리퍼 화장실슬리퍼','수도꼭지 수전','녹물필터 필터샤워기','곰팡이제거제 곰팡이제거','하수구 배수구','싱크대 개수대','주전자 티포트','머그 머그컵 머그잔','와인잔 와인글라스','밀폐용기 반찬통 반찬용기 보관용기','양념통 양념병 소스통','가습기필터 가습필터','계란 달걀 에그','고기 삼겹살 스테이크','빨래 세탁','방석 쿠션','국산 국내생산 국내산 국내제작','회전형 회전 360도','방음 소음방지 층간소음','산모 임산부','기내용 기내반입','대형 특대형','백일 100일'];
+const SLANG={에프:'에어프라이어',로청:'로봇청소기',공청기:'공기청정기',식세기:'식기세척기',음쓰:'음식물쓰레기',음쓰통:'음식물쓰레기통',음처기:'음식물처리기',아벤트:'필립스아벤트',인덕션렌지:'전기레인지',하이라이트:'전기레인지',아기맘마의자:'하이체어',맘마의자:'하이체어',쪽쪽:'쪽쪽이',공젖:'쪽쪽이',역방쿠:'역류방지쿠션',아쿠아텍스타일:'규조토매트',문센가방:'기저귀가방',애착인형:'인형'};   // 줄임말 → 제 이름(반대로는 안 이어 줌 — 「에프」가 「에프킬라」에 걸리지 않게)
+const XV='매트 이불 베개 의자 식판 냄비 세트 선물 커버 리필 케이스 가방 장난감 청소기 소독기 세척기 건조기 살균기 매트리스 침대 책상 책장 수납장 정리함 거치대 받침대 뚜껑 스푼 포크 젓가락 물통 물병 텀블러 유리 실리콘 휴대용 접이식 대용량 미니 원목 나무 도자기 세라믹 무선 유선 인덕션 필터 헤드 호스 세제 세정제 클리너 스펀지 솔 욕실 주방 거실 화장실 옷장 신발장 냉장고 신생아용 어린이집 가정용 업소용 캠핑 여행 이유식 층간소음 방수 커트러리 그릇 식기 접시 컵 공룡 토끼 국민 어린이 유치원 초등학생 크림 로션 샴푸 바디워시 오일 스팀 전기 가스 압력 밥솥 전자레인지 기내반입 절충형 디럭스 쌍둥이 회전형 일회용 북유럽 1인용 2인용 4인용 홈세트 조명 쿠션 패드 턱받이 러그 포트 주걱 수유등 백일 출산 임신 돌 집들이 결혼 신혼'.split(' ');
+const FILL=/^(추천|후기|리뷰|순위|비교|가격|최저가|구매|할인|세일|종류|제품|상품|베스트|인기|인기있는|유명한|가성비|저렴한|싼|좋은|좋은거|괜찮은|제일|가장|요즘|어떤|어떤게|어느|뭐|뭐가|뭘|무슨|좋아요|좋을까|좋나요|살까|사야|사야해|할까|하나요|추천해줘|추천해주세요|찾아줘|알려줘|고르는법|고르기|사용법|필요한가요|언제|언제부터|몇개|브랜드|순위비교)$/,SUF=/(추천|후기|리뷰|순위|비교|가격|최저가|종류|브랜드|제품|고르는법|사용법|사용시기|시기|해결방법|방법|대여|렌탈|리스트|샘플|파는곳|매장|쇼핑몰)$/;
+// 「가벼운 유모차」처럼 바라는 점 → 그 종류의 「무엇이 가장 중요하세요?」 항목
+const NEEDS=[['가벼운|가볍고|가볍|초경량|경량|안무거운','무게'],['조용한|저소음|무소음|소음(없|적|이적)은?는?|시끄럽지않은','소음'],['안새는|새지않는|안새고|누수없는','샘|흡수|누수|밀폐'],['(세척|설거지|청소|씻기|닦기|관리)(이|가|하기|도)?(쉬운|편한|간편한|용이한)','세척|씻기|청소|관리'],['튼튼한|견고한|오래쓰는|오래가는|내구성좋은','튼튼|내구|오래'],['예쁜|이쁜|감성적인','디자인'],['순한|저자극|자극없는|민감한피부','자극|피부'],['안?눌어붙지?(않|는)는?|안붙는|안달라붙는','조리 성능'],['코팅(이)?(안벗겨지는|오래가는|좋은|튼튼한)|안벗겨지는','코팅'],['도톰한|두꺼운|두툼한','두께|원단'],['푹신한|폭신한|쿠션좋은','쿠션|촉감|두께'],['부드러운|보들보들한|보드라운','촉감|질감|두께'],['냄새(가)?(안나는|없는)|무취','냄새'],['안?미끄러(운|지지않는)|안미끄러지는','미끄럼|고정'],['보온(이)?(잘되는|좋은)|보냉(이)?(잘되는|좋은)','보온'],['흡수(가)?(잘되는|력좋은|빠른)','흡수'],['시원한|통기성좋은|땀안차는','통기|시원|온도'],['잘드는|잘잘리는|날카로운','절삭'],['거품(이)?(잘나는|많은)','거품'],['보습(이)?(좋은|잘되는|력좋은)|촉촉한','보습'],['(접기|조립|설치)(가)?(쉬운|편한|간편한)','주행|조립|설치'],['수압(이)?(쎈|센|좋은)|물줄기(가)?(쎈|센)','수압'],['잘무는|잘먹는|아기가좋아하는|아이가좋아하는','아이 반응|아기 반응']].map(([a,b])=>[new RegExp('('+a+')'),new RegExp(b)]);
+const MOD=/^(인덕션|이유식|스텐|유리|세라믹|실리콘|계란|무선|미니|대용량|휴대용|접이식|전기|방수|안전|바닥|층간소음|자동|디지털|나무|원목|소형|대형)$/;   // 뒤에 물건 이름이 오면 꾸미는 말
+const TRAP={크림:'아이스크림|생크림',매트:'매트리스',공기:'공기청정기|공기순환|공기정화',볼:'볼펜'};   // 다른 낱말 속에 끼어 있는 말
+const POTS=['편수냄비','양수냄비','전골냄비'],GEN=/^(아기|유아|신생아|베이비|어린이|키즈)$/,ONE=/^(컵|팬|볼|솥|칼|웍|잔|솔|책|채|통|문|띠)$/,isCho=t=>/^[ㄱ-ㅎ]+$/.test(t);
+// 종류 이름의 갈래(「유아 로션·크림」 → 로션 · 크림). 「젖병·젖꼭지 세척솔」의 「젖병」처럼 뒤의 말을 꾸미는 것은 갈래로 안 침
+const parts=s=>{const p=s.split('·'),l=p[p.length-1];return (p.length>1&&/ /.test(l)&&!/ /.test(p[0])||/^이유식 조리·/.test(s)?[l]:p).flatMap(p=>[normC(p),normC(p.replace(/^(유아|아기) /,''))])};
+const jamo=t=>[...t].map(c=>{const n=c.charCodeAt(0)-0xAC00;if(n<0||n>11171)return c;const D={ㅘ:'ㅗㅏ',ㅙ:'ㅗㅐ',ㅚ:'ㅗㅣ',ㅝ:'ㅜㅓ',ㅞ:'ㅜㅔ',ㅟ:'ㅜㅣ',ㅢ:'ㅡㅣ',ㄳ:'ㄱㅅ',ㄵ:'ㄴㅈ',ㄶ:'ㄴㅎ',ㄺ:'ㄹㄱ',ㄻ:'ㄹㅁ',ㄼ:'ㄹㅂ',ㄽ:'ㄹㅅ',ㄾ:'ㄹㅌ',ㄿ:'ㄹㅍ',ㅀ:'ㄹㅎ',ㅄ:'ㅂㅅ'},v='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ'[Math.floor(n%588/28)],j=['',...'ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ'][n%28];return CHO[Math.floor(n/588)]+(D[v]||v)+(D[j]||j)}).join('');
+// 한/영 자판을 안 바꾸고 친 말(wjwqud → 젖병)
+const KEY=Object.fromEntries([...'rRseEfaqQtTdwWczxvgkoiOjpuPhynbml'].map((c,i)=>[c,'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎㅏㅐㅑㅒㅓㅔㅕㅖㅗㅛㅜㅠㅡㅣ'[i]]));
+const keyKo=t=>{const V='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ',T=['',...'ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ'],W={ㅗㅏ:'ㅘ',ㅗㅐ:'ㅙ',ㅗㅣ:'ㅚ',ㅜㅓ:'ㅝ',ㅜㅔ:'ㅞ',ㅜㅣ:'ㅟ',ㅡㅣ:'ㅢ'},Q={ㄱㅅ:'ㄳ',ㄴㅈ:'ㄵ',ㄴㅎ:'ㄶ',ㄹㄱ:'ㄺ',ㄹㅁ:'ㄻ',ㄹㅂ:'ㄼ',ㅂㅅ:'ㅄ'};
+ const j=[...t].map(c=>KEY[c]||KEY[c.toLowerCase()]||c);let o='',i=0;const vow=c=>c&&V.includes(c);
+ while(i<j.length){if(!CHO.includes(j[i])||!vow(j[i+1]))return null;const c=j[i++];let v=j[i++];if(W[v+j[i]])v=W[v+j[i++]];let e='';if(j[i]&&!vow(j[i])&&!vow(j[i+1])){e=j[i++];if(j[i]&&!vow(j[i])&&!vow(j[i+1])&&Q[e+j[i]])e=Q[e+j[i++]]}o+=String.fromCharCode(0xAC00+CHO.indexOf(c)*588+V.indexOf(v)*28+Math.max(0,T.indexOf(e)))}return o};
+const jd=(a,b,m)=>{if(Math.abs(a.length-b.length)>m)return 9;let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let k=1;k<=b.length;k++)q[k]=Math.min(p[k]+1,q[k-1]+1,p[k-1]+(a[i-1]!==b[k-1]));p=q}return p[b.length]};
+// 검색용 제품 글 — 한 번 다듬어 두고 씀(글자를 칠 때마다 다시 다듬지 않게 · 제품이 바뀌면 realIdx 가 비움)
+let SIX=null;
+const NC=new Map(),nc=n=>{let v=NC.get(n);if(!v){const b=normS(n);NC.set(n,v=[b.replace(/\s/g,''),b])}return v};   // [붙여 쓴 것, 띄어 쓴 것]
+// 한가할 때 조금씩 미리 다듬어 둠(휴대폰에서 화면이 멈추지 않게) — 목록을 다 받은 뒤 한 번
+let warmN=0;const warm=(id=++warmN,i=0)=>(window.requestIdleCallback||setTimeout)(()=>{if(id!==warmN)return;const xs=mAll(),end=performance.now()+10;while(i<xs.length&&performance.now()<end)nc(xs[i++].name);if(i<xs.length)return warm(id,i);if(S.real&&!allIn5())return;sIdx();warmN===id&&(window.requestIdleCallback||setTimeout)(()=>id===warmN&&sFreq())});
+const sIdx=()=>{if(SIX)return SIX;const xs=ALL(),doms=DOMS(),subs=(S.real?ALLSUBS.filter(s=>doms.includes(midOf(s).dom)):ALLSUBS),sn=new Map(ALLSUBS.map(s=>[s,{n:normC(s),p:parts(s),m:midOf(s).mid.split('·').map(normC),kid:midOf(s).dom==='육아용품'}])),
+  slug={};xs.forEach(x=>{const m=/naver\.com\/([a-z][a-z0-9_-]{2,})\//.exec(x.url||'');if(m)(slug[x.brand]=slug[x.brand]||new Set()).add(normC(m[1]).replace(/(official|store|shop|mall|korea|kr)$/,''))});   // 스토어 주소의 영문 이름(brand.naver.com/finnilo)도 브랜드 이름으로
+ const bn=new Map(allBrands().map(b=>[b,[normC(b),...(BALI[b]||'').split(' ').map(normC),...(slug[b]&&slug[b].size<4?slug[b]:[])].filter(Boolean).join('|')]));
+ const bw=[...bn.values()].flatMap(v=>v.split('|')).filter(w=>w.length>1&&/^[가-힣]/.test(w)),sw=subs.flatMap(s=>[normC(s),...parts(s),...s.split(/[ ·]/).map(normC)]),
+  voc=[...new Set([...bw,...sw,...XV.map(normC),...SAME.flatMap(l=>l.split(' ').map(normC)),'아기','유아','신생아','베이비','키즈'])].filter(w=>w.length>1).sort((a,b)=>b.length-a.length);
+ return SIX={xs,subs,sn,bn,voc,vset:new Set(voc),vre:new RegExp('('+voc.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')'),N:xs.map(x=>nc(x.name)[0]),N2:xs.map(x=>nc(x.name)[1]),hit:new Map(),same:SAME.map(l=>l.split(' ').map(normC)),freq:null}};
+// 제품 이름에 자주 나오는 낱말(열 번 넘게) — 붙여 쓴 말을 나누고 오타를 바로잡을 때
+const sFreq=()=>{const I=sIdx();if(!I.freq){const c=new Map();I.xs.forEach(x=>new Set(x.name.split(/[^가-힣]+/)).forEach(w=>{if(w.length>1)c.set(w,(c.get(w)||0)+1)}));const f=I.freq=new Map(),k=w=>I.vset.has(w)||f.has(w);[...c].filter(e=>e[1]>9).map(e=>[normC(e[0]),e[1]]).sort((a,b)=>a[0].length-b[0].length).forEach(([w,n])=>{for(let i=2;i<w.length-1;i++)if(k(w.slice(0,i))&&k(w.slice(i)))return;f.set(w,n)})}return I.freq};   // 「냄비세트」처럼 다시 나뉘는 말은 뺌
+// 낱말 하나가 제품마다 얼마나 가까운지(0 = 안 맞음)
+const wHit=w=>{const I=sIdx();let H=I.hit.get(w);if(H)return H;const g=I.same.find(l=>l.includes(w)),V=g||[w],L=new Uint8Array(I.xs.length),tr=TRAP[w]&&new RegExp(TRAP[w],'g'),cut=t=>tr?t.replace(tr,''):t,sl=new Map(),bl=new Map(),one=w.length===1,re=one&&!isCho(w)?new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![가-힣])','i'):null;let n=0;
+ const kid=GEN.test(w),subLv=s=>{const o0=I.sn.get(s),o=tr?{...o0,n:cut(o0.n),p:o0.p.map(cut)}:o0;if(kid)return o.kid?2:0;if(isCho(w))return o.p.some(p=>cho(p)===w)?10:cho(o.n).startsWith(w)?6:0;return Math.max(...V.map(v=>o.n===v?11:o.p.includes(v)?10:o.p.some(p=>p.endsWith(v))?8:!one&&o.n.includes(v)?5:0))},
+  brLv=b=>{const v=I.bn.get(b)||normC(b);return kid?0:isCho(w)?(cho(v).startsWith(w)?5:0):v.split('|').some(q=>V.includes(q))?8:!one&&V.some(q=>v.includes(q))?6:0};
+ I.xs.forEach((x,i)=>{let a=sl.get(x.sub);if(a===undefined)sl.set(x.sub,a=subLv(x.sub));let b=bl.get(x.brand);if(b===undefined)bl.set(x.brand,b=brLv(x.brand));const m=isCho(w)?0:one?re.test(x.name):V.some(v=>cut((v.length<3?I.N2:I.N)[i]).includes(v));const l=Math.max(a?a+(m?1:0):0,b,m?4:0);if(l){L[i]=l;n++}});
+ if(n<10&&!kid&&!one&&!isCho(w)){const ms=new Set(I.subs.filter(s=>I.sn.get(s).m.some(m=>m===w||m===w.replace(/용품$/,''))));if(ms.size)I.xs.forEach((x,i)=>{if(!L[i]&&ms.has(x.sub)){L[i]=1;n++}})}
+ let mx=0;for(const l of sl.values())mx=Math.max(mx,l);for(const l of bl.values())if(l===8)mx=8;H={L,n,big:mx>4||n>9&&(I.vset.has(w)||w.length>3)};if(I.hit.size>400)I.hit.clear();I.hit.set(w,H);return H};
+// 붙여 쓴 말 나누기 — 아는 낱말로 가장 자연스럽게 나뉘는 자리(값이 작을수록 좋음). 모르는 조각은 비싸게, 조사는 버림
+const splitW=t=>{const I=sIdx();if(I.vset.has(t)||t.length<3||!/[가-힣]/.test(t))return [t];const F=sFreq(),n=t.length,B=[[0,[]]];
+ for(let e=1;e<=n;e++){let b=null;for(let a=0;a<e;a++){if(!B[a])continue;const w=t.slice(a,e),l=e-a;let c;if(l===n)c=2+l;else if(l>1&&I.vset.has(w))c=1;else if(l>1&&F.has(w))c=1.4;else if(l>1)c=2+l*.9;else if(e===n&&ONE.test(w))c=1.3;else if(e===n&&/^[을를이가은는의도용]$/.test(w))c=.9;else if(/^[큰긴돌밤새]$/.test(w))c=1.5;else c=4;c+=B[a][0];if(!b||c<b[0])b=[c,[...B[a][1],w]]}B[e]=b}
+ const o=B[n][1].filter((w,i,x)=>w.length>1||ONE.test(w)&&i===x.length-1);return o.length?o:[t]};
+const NEAR=new Set(['ㅐㅔ','ㅔㅐ','ㅅㅈ','ㅈㅅ','ㅅㅊ','ㅊㅅ','ㅈㅊ','ㅊㅈ','ㄷㅅ','ㅅㄷ','ㅌㅅ','ㅅㅌ','ㅂㅍ','ㅍㅂ','ㅂㅃ','ㅃㅂ','ㄱㅋ','ㅋㄱ','ㄱㄲ','ㄲㄱ','ㄷㅌ','ㅌㄷ','ㄷㄸ','ㄸㄷ','ㅅㅆ','ㅆㅅ','ㅓㅕ','ㅕㅓ','ㅗㅛ','ㅛㅗ','ㅜㅠ','ㅠㅜ','ㅏㅑ','ㅑㅏ','ㅈㅌ','ㅌㅈ']);
+const fixW=(t,live,raw,near)=>{const I=sIdx();if(/^[a-z]+$/.test(t)){const k=keyKo(raw||t)||keyKo(t);if(k&&k.length>1){const n=normC(k);if(splitW(n).every(w=>wHit(w).n))return n}return null}
+ if(!/[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(t))return null;const j=jamo(t);
+ if(live&&j.length>2){const c=I.voc.filter(w=>jamo(w).startsWith(j)&&wHit(w).n).sort((a,b)=>a.length-b.length||wHit(b).n-wHit(a).n)[0];if(c)return c}
+ if(!/^[가-힣]+$/.test(t))return null;
+ let best=null,bd=9;const m=t.length>4?2:1;for(const w of [...I.voc,...[...sFreq().keys()].filter(w=>w.length>2)]){if(w.length<2||Math.abs(w.length-t.length)>1)continue;const b=jamo(w),d=jd(j,b,m);if(d>m||d>=bd)continue;
+  if(t.length<4){if(d>1||b.length!==j.length&&!(t.length===3&&w.length===3&&I.vset.has(w)))continue;if(t.length<3||!I.vset.has(w)){let k=0;while(j[k]===b[k])k++;if(!NEAR.has(j[k]+b[k]))continue}}
+  if(near){let k=0;while(j[k]===b[k])k++;if(!NEAR.has(j[k]+b[k]))continue}
+  if(wHit(w).n){best=w;bd=d}}return best};
+function searchAll(q,live){q=String(q);const I=sIdx(),none={subs:[],brands:[],items:[],loose:false,ts:[],fixed:[],miss:[]};
+ const url=q.match(/products\/(\d{6,})/);if(url){const x=I.xs.filter(x=>x.pno===url[1]);return {...none,items:x,ts:[url[1]]}}   // 스토어 주소를 붙여 넣음
+ let raw=q.trim(),price=null,need=null;if(!raw)return none;
+ const pm=raw.match(/(\d+)\s*만\s*원?\s*(대|이하|미만|이상|아래|넘는)?/);if(pm&&(/원/.test(pm[0])||pm[2])){const a=+pm[1]*1e4,k=pm[2];price={t:pm[0].trim(),f:/이하|미만|아래/.test(k)?p=>p<=a:/이상|넘는/.test(k)?p=>p>=a:p=>p>=a&&p<a+(a>=1e5?1e5:1e4)};raw=raw.replace(pm[0],' ')}
+ const flat=raw.replace(/\s+/g,' ');for(const [re,cat] of NEEDS){const sq=flat.replace(/ /g,''),m=sq.match(re);if(m&&m[0].length<sq.length){need={t:m[0],cat,rest:sq.replace(m[0],' ')};break}}
+ const raws={},cut=s=>{const a=s.split(/[\s,\/|]+/).map(t=>{const n=normC(t);if(/^[a-z]+$/i.test(t))raws[n]=t;return n}).filter(Boolean),b=a.filter(t=>!FILL.test(t)).map(t=>t.replace(SUF,'')||t).map(t=>SLANG[t]||t);return b.length?b:a};
+ // 바라는 점은 원문 띄어쓰기에서 그 말이 차지한 낱말만 뺌(「안 새는 기저귀」 → 기저귀)
+ let ts=cut(raw),nts=null;if(need){const w=raw.trim().split(/\s+/);let o=null;for(let a=0;a<w.length&&!o;a++)for(let b=a+1;b<=w.length&&!o;b++){const j=w.slice(a,b).join('');if(j===need.t||j.startsWith(need.t)&&b===a+1)o=[...w.slice(0,a),j.slice(need.t.length),...w.slice(b)]}nts=cut((o||need.rest.split(' ')).join(' '))}
+ const fixed=[],miss=[];
+ const read=ts=>ts.map((t,i)=>{let ws=splitW(t);if(ws.length>1)ws=ws.filter((w,i,a)=>!/^(친구|아내|남편|와이프|조카|직장동료|동료|이웃)$/.test(w)||a.length<2);const hs=ws.map(w=>wHit(w)),ok=wHit(t).n||hs.every(h=>h.n)&&(ws.length<2||I.xs.some((x,i)=>hs.every(h=>h.L[i])));if(!ok){const f=fixW(t,live&&i===ts.length-1,raws[t],hs.every(h=>h.n));if(f){fixed.push([t,f]);t=f;ws=splitW(f)}else if(ws.length>1)ws=ws.flatMap(w=>{if(wHit(w).n)return [w];const g=fixW(w);if(g)fixed.push([w,g]);return [g||w]})}return {t,ws}});
+ let U=read(ts),lost='';
+ const words=u=>u.flatMap(x=>x.ws);
+ const subsOf=(W,nq)=>{const syn=SYN.filter(([s,x])=>x.test(nq)&&hasSub(s)).map(e=>e[0]),br=W.filter(w=>allBrands().some(b=>I.bn.get(b).split('|').includes(w))),core=W.filter(w=>!GEN.test(w)&&!br.includes(w)&&!FILL.test(w)),C0=core.length?core:W.filter(w=>!br.includes(w)),C1=C0.filter((w,i)=>i===C0.length-1||!MOD.test(w)),C=C1;
+  const sc=I.subs.map(s=>{const o=I.sn.get(s);let n=0;C.forEach(w=>{const V=I.same.find(l=>l.includes(w))||[w];if(isCho(w)){if(cho(o.n).includes(w))n+=cho(o.n).startsWith(w)?1.5:1}else if(V.some(v=>o.n===v||o.p.includes(v)))n+=2;else if(w.length>1?I.vset.has(w)&&!/^(제조기|메이커|용품|도구|정리|수납|보관|세트|선물|커버|제거제|이유식기)$/.test(w)&&V.some(v=>o.n.includes(v)):o.p.some(p=>p.endsWith(w)))n+=1});if(o.n===nq)n+=5;return [s,n]}).filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1]||(hasSub(b[0])?subCount(b[0]):0)-(hasSub(a[0])?subCount(a[0]):0));
+  const top=sc.length?sc[0][1]:0;let out=sc.filter(e=>C.length<2||e[1]>=Math.max(top-1,top>=3?2:1)).map(e=>e[0]);if(syn.length)out=out.filter(s=>sc.find(e=>e[0]===s)[1]>=2);
+  return {syn,core:C,subs:[...syn,...out.filter(s=>!syn.includes(s)).sort((a,b)=>hasSub(b)-hasSub(a))]}};
+ let nu=null;if(need){const save=fixed.length,Un=read(nts),R=subsOf(words(Un),nts.join('')),s=R.subs.find(hasSub);const c=s&&P.some(p=>p.sub===s)&&kcOf(s,'').find(c=>need.cat.test(c.name)&&allIn(s).some(x=>okK(x,c.k)));if(c&&R.core.some(w=>!NEEDS.some(e=>e[0].test(w)))){U=Un;ts=nts;nu={sub:s,k:c.k,name:c.name.replace(/\([^)]*\)/g,'').trim(),t:need.t}}else{fixed.length=save;if(R.core.length)lost=need.t}}
+ // 「주방용품」 「목욕용품」처럼 대분류 · 중분류 이름이면 그 안의 제품 전부와 많이 찾는 종류
+ {const g=normC(raw).replace(SUF,''),inG=o=>normC(o.dom)===g||/^(육아|(아기|유아|신생아|베이비|출산|육아)용품)$/.test(g)&&o.dom==='육아용품'||normC(o.mid)===g||g.endsWith('용품')&&o.mid.split('·').some(m=>normC(m)+'용품'===g);const gs=price?[]:I.subs.filter(s=>inG(midOf(s)));if(gs.length){const G=new Set(gs);return {...none,subs:gs.filter(hasSub).sort((a,b)=>REALTOP.indexOf(a)-REALTOP.indexOf(b)).slice(0,8),items:sortItems(I.xs.filter(x=>G.has(x.sub)),'rv'),ts:[g]}}}
+ let W=words(U),nq=U.map(u=>u.t).join('');const S1=subsOf(W,nq);let subs=S1.subs;const syn=S1.syn;
+ // 제품: 모두 맞는 것(붙여 쓴 말은 통째로 맞거나 나눈 낱말이 모두 맞으면)
+ const uL=U.map(u=>{const a=wHit(u.t);if(u.ws.length<2)return a.L;const hs=u.ws.map(w=>wHit(w).L);return {get:i=>{let m=9,s=0;for(const h of hs){if(!h[i])return a.L[i]?a.L[i]+1:0;s+=h[i];m=Math.min(m,h[i])}return a.L[i]?Math.max(a.L[i]+1,s/hs.length):s/hs.length}}}),at=(l,i)=>l.get?l.get(i):l[i];
+ const synS=new Set(syn),score=new Map(),add=(i,v)=>score.set(i,v+(synS.has(I.xs[i].sub)?6:0));let loose=false;const pOk=i=>!price||price.f(I.xs[i].price);
+ for(let i=0;i<I.xs.length;i++){let v=0,ok=1;for(const l of uL){const a=at(l,i);if(!a){ok=0;break}v+=a}if(ok&&pOk(i))add(i,v)}
+ // 종류로만 이어지는 말(「젖병세척기」 → 젖병소독기): 맞는 제품이 열 개가 안 되면 그 종류의 제품을 뒤에
+ if(score.size<10&&syn.length&&S1.core.length===W.filter(w=>!GEN.test(w)).length)I.xs.forEach((x,i)=>{if(!score.has(i)&&synS.has(x.sub)&&pOk(i))score.set(i,1)});
+ // 하나도 없으면 맞은 낱말만으로 — 종류 · 브랜드 이름이 먼저, 나머지는 드문 낱말일수록 무겁게
+ const full=score.size;let few=0;
+ if(full<5&&U.length&&(!full||words(lost?read(nts):U).filter(w=>!GEN.test(w)).length>1||lost)){const Z=lost?words(read(nts)):W,hs=Z.map(w=>[w,wHit(w)]).filter(([w,h])=>h.n),wt=hs.map(([w,h],k)=>GEN.test(w)?.3:Math.min(6,Math.log(I.xs.length/h.n))+(k===hs.length-1?3:0));   // 우리말은 끝 낱말이 물건 이름
+  if(hs.some(([w,h])=>!GEN.test(w)&&h.big)||hs.length>2){let mx=0;const v=I.xs.map((x,i)=>{if(!pOk(i)||score.has(i))return 0;let s=0;hs.forEach(([w,h],k)=>{const l=h.L[i];if(l)s+=l>7?10:wt[k]});if(s>mx)mx=s;return s}),add2=[];
+   v.forEach((s,i)=>{if(s&&s>=mx-1.2)add2.push([i,s])});if(full){if(add2.length)few=full;const by=new Map(sortItems(add2.map(e=>I.xs[e[0]]),'rv').slice(0,60).map(x=>[x.id,1]));add2.filter(e=>by.has(I.xs[e[0]].id)).forEach(([i,s])=>score.set(i,s/100))}else{add2.forEach(([i,s])=>add(i,s));loose=score.size>0;const top=[...score.keys()].slice(0,400);W.forEach(w=>{if(!GEN.test(w)&&!top.some(i=>wHit(w).L[i]))miss.push(w)})}}}
+ const exact=b=>I.bn.get(b).split('|').some(v=>v&&W.includes(v)),bw=W.filter(w=>w.length>1&&(!GEN.test(w)||W.length===1));
+ const brands=allBrands().filter(b=>exact(b)||bw.some(w=>isCho(w)?cho(I.bn.get(b)).startsWith(w):W.length<2||w.length>2?I.bn.get(b).includes(w):0)).sort((a,b)=>exact(b)-exact(a)).slice(0,8);
+ let items=[...score.keys()].map(i=>I.xs[i]);
+ const sc=new Map([...score].map(([i,v])=>[I.xs[i].id,v]));
+ items=nu?sortItems(items,'cat:'+nu.k).sort((a,b)=>(b.sub===nu.sub)-(a.sub===nu.sub)):sortItems(items,'rv').sort((a,b)=>sc.get(b.id)-sc.get(a.id));
+ // 종류 안내는 실제로 찾은 제품(앞 60개)에 맞춤 — 안 나온 종류는 빼고, 표에 없는 말도 한 종류에 몰려 있으면(셋 이상 · 70%) 그 종류로. 브랜드만 찾거나 선물 · 준비물처럼 여러 종류에 걸친 말은 뺌
+ if(items.length&&!nu&&!W.some(isCho)){const T=items.slice(0,full?Math.min(60,Math.max(full,1)):60),c={};T.forEach(x=>c[x.sub]=(c[x.sub]||0)+1);
+  if(S1.core.length>1)subs=subs.filter(s=>syn.includes(s)||(c[s]||0)>=T.length*.1).sort((a,b)=>syn.includes(b)-syn.includes(a)||(c[b]||0)-(c[a]||0));
+  const [k,n]=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];if(!loose&&n>2&&n/T.length>=(/냄비/.test(nq)?.8:.7)&&!subs.includes(k)&&S1.core.some(w=>!brands.some(b=>I.bn.get(b).split('|').includes(w)))&&!/선물|준비물|용품|옷/.test(nq))subs=subs.length?[...subs,k]:[k]}
  if(!subs.length&&/냄비/.test(nq))subs=POTS.filter(hasSub);
- // 일부 단어만 맞으면(‘건성 크림’) 비우지 않고 맞은 카테고리 전체를 보여주되 그 사실을 알림
- if(!items.length){const hs=subs.filter(hasSub);if(hs.length){items=hs.flatMap(allIn);loose=true}}
- // 12-22 검수 「젖병」 순서: 종류 이름이 검색어와 같은 제품 → 종류 이름에 검색어가 든 제품 → 이름에만 든 제품, 그 안에서 리뷰 많은 순
- const fit=x=>{const n=normC(x.sub);return ts.filter(t=>n===t).length*2+ts.filter(t=>tokHit(t,n)).length+(syn.includes(x.sub)?1:0)},sc=new Map(items.map(x=>[x.id,fit(x)]));
- return {subs:subs.slice(0,8),brands,items:sortItems(items,'rv').sort((a,b)=>sc.get(b.id)-sc.get(a.id)),loose,ts}}
+ if(lost&&loose&&!miss.length)miss.push(lost);
+ return {few,subs:subs.slice(0,8),brands,items,loose,ts:W,fixed,miss,need:nu,price}}
 const reqCount=q=>3+hashS(normC(q))%37;   // 가상 — 실제로는 같은 요청을 한 사람 수
 
 const preHTML=()=>`<div class="sblk">
@@ -3131,9 +3209,19 @@ const preReal=()=>DOMS().map((d,i)=>{const th=themeChips(d),top=REALTOP.filter(x
  ${th?`<div class="sdl">이런 고민으로 찾아보세요</div><div class="fchips">${th}</div>`:''}
  ${top.length?`<div class="sdl">많이 찾는 종류</div><div class="fchips">${top.map(x=>`<button class="chip" data-a="list:${x}">${x} <span class="num" style="color:var(--meta)">${nf(subCount(x))}</span></button>`).join('')}</div>`:''}</div>`}).join('');
 
-const sugHTML=q=>{const r=searchAll(q),items=r.loose?[]:r.items.slice(0,5);
+const JR=w=>{const c=w.charCodeAt(w.length-1)-0xAC00,j=c>=0&&c<11172?c%28:0;return j&&j!==8?'으로':'로'};
+// 찾는 말을 어떻게 읽었는지 한 줄 — 오타를 바로잡았거나, 모두 맞는 제품이 없거나 적을 때
+const howTxt=r=>{const q=t=>`<span style="white-space:nowrap">‘${escA(t)}’</span>`,o=[];
+ if(r.fixed.length)o.push(r.fixed.map(([a,b])=>`${q(a)} 대신 ${q(b)}${JR(b)}`).join(', ')+' 찾았어요.');
+ const ok=r.ts.filter(t=>!r.miss.includes(t)).join(' ');
+ if(r.loose)o.push(r.miss.length&&ok?`${q(r.miss.join(' '))}${J(r.miss.join(' '),'과','와')} 맞는 제품은 없어서, ${q(ok)}${JR(ok)} 찾은 제품을 보여 드려요.`:'모두 맞는 제품은 없어서, 가장 가까운 제품을 보여 드려요.');
+ else if(r.few)o.push(`모두 맞는 제품은 ${r.few}종이에요. 비슷한 제품을 이어서 보여 드려요.`);
+ return o.length?`<div class="snote" style="text-wrap:balance">${o.join(' ')}</div>`:''};
+const sugHTML=q=>{const r=searchAll(q,true),items=r.loose?[]:r.items.slice(0,5);
  const row=(a,main,side)=>`<button class="srow2" data-a="${a}">${main}<span class="t-cap num" style="flex-shrink:0">${side||''}</span></button>`;
  return `<div class="sblk" style="padding-top:6px">
+ ${r.fixed.length?howTxt({...r,loose:false,few:0}):''}
+ ${r.need?`<div class="sgh">바라는 점</div>${row('theme:'+r.need.sub+':'+r.need.k,`<span style="flex:1;min-width:0;text-align:left;font-weight:600">${r.need.sub} ‘${r.need.name}’ 평이 좋은 순</span>`,'')}`:''}
  ${r.subs.length?`<div class="sgh">카테고리</div>${r.subs.slice(0,4).map(s=>row(hasSub(s)?'list:'+s:'say:'+s+'은 아직 준비 중이에요',`<span style="flex:1;min-width:0;text-align:left"><b style="font-weight:600;${hasSub(s)?'':'color:var(--tiny)'}">${s}</b> <span class="t-cap">${midOf(s).dom} › ${midOf(s).mid}</span></span>`,hasSub(s)?nf(subCount(s))+'종':'준비 중')).join('')}`:''}
  ${r.brands.length?`<div class="sgh">브랜드</div>${r.brands.slice(0,3).map(b=>row('brand:'+escA(b),`<span style="flex:1;text-align:left;font-weight:600">${b}</span>`,ALL().filter(x=>x.brand===b).length+'종')).join('')}`:''}
  ${items.length?`<div class="sgh">제품</div>${items.map(x=>{const L=labOf(x);return `<button class="srow2" data-a="open:${x.id}">${thumb(x,40,40)}<span style="flex:1;min-width:0;text-align:left"><span class="t-cap" style="color:var(--sub)">${x.brand}</span>
@@ -3156,13 +3244,14 @@ const resHTML=(q,pc)=>{const r=searchAll(q),hs=r.subs.filter(hasSub);pgFor(JSON.
   ${r.subs.length?`<div class="shd" style="margin-top:24px"><span>이런 카테고리는 어때요?</span></div><div class="fchips">${r.subs.slice(0,6).map(s=>`<button class="chip" data-a="${hasSub(s)?'list:'+s:'say:'+s+'은 아직 준비 중이에요'}">${s}</button>`).join('')}</div>`:''}
   <div class="shd" style="margin-top:24px"><span>${S.real?'이런 종류는 어때요?':'지금 많이 찾는 말'}</span></div><div class="fchips">${(S.real?REALTOP.filter(x=>midOf(x).dom===DOMS()[0]):POPQ).slice(0,6).map(x=>`<button class="chip" data-a="${S.real?'list':'sgo'}:${escA(x)}">${x}</button>`).join('')}</div></div>`;
  return `<div class="sblk">
+ ${howTxt(r)}${r.need?`<button class="subcard" data-a="theme:${r.need.sub}:${r.need.k}"><div style="min-width:0;flex:1;text-align:left"><div class="t-cap">${midOf(r.need.sub).dom} › ${midOf(r.need.sub).mid}</div>
+  <div style="font-size:15px;font-weight:700;letter-spacing:-.02em;margin-top:1px">${r.need.sub}, ‘${r.need.name}’ 평이 좋은 순으로 보기</div></div>${ic('chev',20,'var(--brand)',2.2)}</button>`:''}
  ${hs.map(s=>{const xs=allIn(s);return `<button class="subcard" data-a="list:${s}"><div style="min-width:0;flex:1;text-align:left"><div class="t-cap">${midOf(s).dom} › ${midOf(s).mid}</div>
   <div style="font-size:15px;font-weight:700;letter-spacing:-.02em;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s} ${xs.length}종, 후기로 비교하기</div>
   <div class="bar" style="height:4px;margin-top:6px;max-width:220px">${LABS.map(l=>[l,xs.filter(x=>labOf(x)===l).length]).filter(x=>x[1]).map(([l,n])=>`<i style="width:${n/xs.length*100}%;background:${LDOT(l)}"></i>`).join('')}</div></div>
   ${ic('chev',20,'var(--brand)',2.2)}</button>`}).join('')}
  ${r.brands.length?`<div class="fchips" style="margin-top:12px"><span class="t-cap" style="align-self:center">브랜드</span>${r.brands.map(b=>`<button class="chip" data-a="brand:${escA(b)}">${b}</button>`).join('')}</div>`:''}
- ${r.loose?(()=>{const miss=r.ts.filter(t=>!hs.some(s=>normC(s).includes(t)||t.includes(normC(s)))).join(' ');return `<div class="snote">‘${escA(miss)}’${J(miss,'과','와')} 맞는 제품은 없어서, ${hs.join(' · ')} 전체를 보여 드려요.</div>`})():''}
- <div class="t-cap num" id="c-lstart" style="margin-top:16px;scroll-margin-top:90px">제품 ${nf(r.items.length)}종<i class="vb" aria-hidden="true"></i>검색어와 가까운 순</div></div>
+ <div class="t-cap num" id="c-lstart" style="margin-top:16px;scroll-margin-top:90px">제품 ${nf(r.items.length)}종<i class="vb" aria-hidden="true"></i>${r.need?`‘${r.need.name}’ 평이 좋은 순`:r.price?escA(r.price.t)+' 제품만':'검색어와 가까운 순'}</div></div>
  <div class="${pc?'sgrid':''}">${pgSlice(r.items,!pc).map(x=>lcard(x,'rv')).join('')}</div>${pager(r.items.length,pc)}
  <div class="sblk">${reqBlock(q,false)}</div>`};
 
