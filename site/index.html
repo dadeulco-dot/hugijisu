@@ -1952,7 +1952,7 @@ const pcPend=p=>pcProto()+pcGnb(p)+`<div class="wrap">
 const mostXs=(dom,pc)=>ALL().filter(x=>midOf(x.sub).dom===dom).sort((a,b)=>b.nv.c-a.nv.c).slice(0,pc?12:8);   // PC 는 6칸 두 줄을 꽉 채움(대표 12-16 10:42)
 const mostBody=(dom,xs,pad,big)=>`<div class="${pad}" style="margin-top:22px"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div ${big?'class="t-h"':'style="font-size:15px;font-weight:700"'}>리뷰가 많은 ${dom}</div>${scopeN(dom)?`<button data-a="allr:${dom}" style="display:flex;align-items:center;gap:2px;min-height:36px;font-size:14px;font-weight:700;color:var(--brand);white-space:nowrap">더 보기${ic('chev',15,'var(--brand)',2.2)}</button>`:''}</div><div class="${big?'t-sub':'t-cap'}" style="margin-top:2px">${big?'네이버 리뷰 수가 많은 순이에요.':'네이버 별점과 리뷰 수로 먼저 보여 드려요.'}</div></div>
  <div class="hs most">${xs.map(x=>miniCard(x,`별점 ${fr(x.nv.r)} · 리뷰 ${nf(x.nv.c)}건`)).join('')}</div>`;
-const mostSec=(dom,pc)=>{const xs=mostXs(dom,pc);return xs.length?`<section class="${pc?'':'hsec'}" style="${pc?'margin-top:44px':''}">${mostBody(dom,xs,pc?'':'pad',true).replace('style="margin-top:22px"','')}</section>`:''};
+const mostSec=(dom,pc)=>{const xs=mostXs(dom,pc);return xs.length?`<section data-sec="most" class="${pc?'':'hsec'}" style="${pc?'margin-top:44px':''}">${mostBody(dom,xs,pc?'':'pad',true).replace('style="margin-top:22px"','')}</section>`:''};
 const pendHome=(dom,pc)=>{const od=pendOrder(dom),xs=mostXs(dom,pc),pad=pc?'':'pad';
  return `<section class="${pc?'':'hsec'}" style="${pc?'margin-top:44px':''}"><div class="${pad}">
  <div class="t-h">${dom}${J(dom,'은','는')} ${prepD(dom)?'후기 분석을 준비하고 있어요':'후기를 분석하고 있어요'}</div>
@@ -2613,7 +2613,7 @@ const brkName=m=>m.replace(/(.)(메이크업)$/,'$1<wbr>$2').replace(/·/g,'\u20
 const midSub=(dom,m)=>S.real?TAX[dom].find(([k])=>k===m)[1].find(hasSub):MID2SUB[m];
 // PC: 대분류마다 한 줄에 다 들어가게(12칸 넘으면 줄마다 고르게) — 대표 12-22 「한 개 때문에 2줄」
 const midCols=n=>n<=12?n:Math.ceil(n/Math.ceil(n/12));
-const midTiles=dom=>`<div class="mids" style="--mc:${midCols(TAX[dom].length)};--mc2:${TAX[dom].length<=8?TAX[dom].length:Math.ceil(TAX[dom].length/2)}">${TAX[dom].map(([m])=>`<button class="mid" data-a="${midSub(dom,m)?'list:'+midSub(dom,m):'say:'+noSub(m)}">${micon(m,26)}<span>${brkName(m)}</span></button>`).join('')}</div>`;
+const midTiles=dom=>`<div class="mids" data-sec="cats" style="--mc:${midCols(TAX[dom].length)};--mc2:${TAX[dom].length<=8?TAX[dom].length:Math.ceil(TAX[dom].length/2)}">${TAX[dom].map(([m])=>`<button class="mid" data-a="${midSub(dom,m)?'list:'+midSub(dom,m):'say:'+noSub(m)}">${micon(m,26)}<span>${brkName(m)}</span></button>`).join('')}</div>`;
 const noSub=s=>S.real?`아직 ${s} 제품을 준비하고 있어요`:`샘플에는 ${s} 제품이 아직 없어요`;
 const newsBox=(favs,news)=>!LIVE&&favs.length?`<div class="newsb"><div style="display:flex;justify-content:space-between;align-items:baseline"><div style="font-size:15px;font-weight:700">찜한 제품 소식</div>
  <button class="num" data-a="favs" style="min-height:32px;display:flex;align-items:center;gap:2px;font-size:14px;font-weight:700;color:var(--brand)">찜 ${favs.length}개 전체${ic('chev',15,'var(--brand)',2.2)}</button></div>
@@ -2773,25 +2773,25 @@ const resumeSec=(h,pc)=>`<section class="${pc?'':'hsec'} rsm" ${pc?'style="margi
 // 순위 칸 아래 한 줄 — 맞춤이 순위를 고른 때만 「최근 보신 ○○부터」, 끈 때는 그 자리에서 「껐어요 · 켜기」
 const rankWhy=(I,sub)=>S.pOff?`<div class="why2"><span>맞춤을 껐어요 · 모든 분께 같은 순서로 보여 드려요</span><button data-a="poff" class="plink">맞춤 켜기</button></div>`
  :I.has?`<div class="why2"><span>${S.hrank!==sub&&topSubs(I).includes(sub)?`최근 보신 ${sub}부터 보여 드려요`:'최근 본 제품에 맞춰 골랐어요'}</span><button data-a="poff" class="plink">맞춤 끄기</button></div>`:'';
-/* 모바일 홈 */
+/* 모바일 홈 — data-sec: 홈 구간을 몇 번 봤는지 셀 때 쓰는 이름(12-26). 숫자가 이어지게 한 번 정한 이름은 바꾸지 않음 */
 const homeTop=()=>`<div class="top rtop"><button class="logo" data-a="home" aria-label="후기지수 홈">${logoMark(40)}</button><div class="rti" style="margin-left:auto">${bellBtn()}${meBtn()}</div></div>`;
 const homeBody=()=>{const h=homeParts(),sub=rankSub(),back=backUser(h);
  return `<div class="scr" id="scr" role="main"><div class="pad" style="padding-top:12px">
  <button class="hsearch" data-a="search">${ic('search',20,'var(--meta)')}<span data-ph>${PH[S.phI%PH.length]}</span></button>
  <div style="margin-top:22px">${heroText(h.st)}</div>
- <div style="margin-top:14px">${heroPair()}</div></div>
+ <div style="margin-top:14px" data-sec="pair">${heroPair()}</div></div>
  ${back?resumeSec(h)+instBar():''}${!back&&h.I.has&&entryOnlyU()?forYouSec(h.I):''}<div class="pad">
  <div style="margin-top:20px">${domSeg(h.dom)}</div>
  ${midTiles(h.dom)}</div>${back?'':instBar()}
- ${pdom(h.dom)?pendHome(h.dom,false)+homeMoa(false):` ${h.gaps.length?`<section class="hsec"><div class="pad"><div class="t-h">별점만 보면 놓치는 이야기</div>
+ ${pdom(h.dom)?pendHome(h.dom,false)+homeMoa(false):` ${h.gaps.length?`<section class="hsec" data-sec="gap"><div class="pad"><div class="t-h">별점만 보면 놓치는 이야기</div>
   <div class="t-sub" style="margin-top:2px">별점은 4.5 이상인데 후기지수는 75점 아래인 제품이에요.</div>
   <div style="margin-top:10px">${h.gaps.map(gapCard).join('')}</div></div></section>`:''}
- <section class="hsec"><div class="pad"><div class="t-h">모아보니 ${LB('만족')}인 제품</div>
+ <section class="hsec" data-sec="good"><div class="pad"><div class="t-h">모아보니 ${LB('만족')}인 제품</div>
   <div style="margin-top:12px">${rankTabs(sub)}</div>${swipe(rankOrder(),s=>`${rankWhy(h.I,s)}<div class="rbox" style="margin-top:4px">${rankBlock(s,3)}</div>`,sub,'hrank')}</div></section>
  ${mostSec(h.dom,false)}
  ${homeMoa(false)}
- ${(cn=>cn?`<section class="hsec cnsec"><div class="pad"><div class="t-h">비교해 보면 달라요</div><div class="t-sub" style="margin-top:2px">${cn.sub2}</div><div style="margin-top:12px">${cn.body}</div></div></section>`:'')(cmpNudge(h.dom))}`}
- ${!pdom(h.dom)&&h.newly.length?`<section class="hsec"><div class="pad"><div class="t-h">새로 모은 제품</div><div class="t-sub" style="margin-top:2px">이번 주에 올린 제품이에요.</div></div>
+ ${(cn=>cn?`<section class="hsec cnsec" data-sec="compare"><div class="pad"><div class="t-h">비교해 보면 달라요</div><div class="t-sub" style="margin-top:2px">${cn.sub2}</div><div style="margin-top:12px">${cn.body}</div></div></section>`:'')(cmpNudge(h.dom))}`}
+ ${!pdom(h.dom)&&h.newly.length?`<section class="hsec" data-sec="newly"><div class="pad"><div class="t-h">새로 모은 제품</div><div class="t-sub" style="margin-top:2px">이번 주에 올린 제품이에요.</div></div>
   <div class="hs">${h.newly.map(x=>miniCard(x,`모은 후기 ${nf(x.n)}건`)).join('')}</div></section>`:''}
  <div class="pad">${homeAsk()}${siteFoot()}</div></div>`};
 
@@ -2799,23 +2799,23 @@ const homeBody=()=>{const h=homeParts(),sub=rankSub(),back=backUser(h);
 const pcHome=()=>{const h=homeParts(),sub=rankSub(),back=backUser(h);
  return pcProto()+pcGnb({sub:null,mid:null})+`<div class="wrap" style="padding-bottom:60px">
  <div class="phero"><div style="flex:1;min-width:0">${heroText(h.st)}</div>
-  <div style="width:min(480px,46%);flex-shrink:0">${heroPair()}</div></div>
+  <div style="width:min(480px,46%);flex-shrink:0" data-sec="pair">${heroPair()}</div></div>
  ${back?resumeSec(h,true):''}
  ${!back&&h.I.has&&entryOnlyU()?forYouSec(h.I,true):''}
  <div style="display:flex;align-items:center;gap:16px;margin-top:36px">${domSeg(h.dom)}</div>
  ${midTiles(h.dom)}
  ${pdom(h.dom)?pendHome(h.dom,true)+homeMoa(true):` <div class="hgrid">
-  <section><div class="t-h">별점만 보면 놓치는 이야기</div><div class="t-sub" style="margin-top:2px">별점은 4.5 이상인데 후기지수는 75점 아래인 제품이에요.</div>
+  <section data-sec="gap"><div class="t-h">별점만 보면 놓치는 이야기</div><div class="t-sub" style="margin-top:2px">별점은 4.5 이상인데 후기지수는 75점 아래인 제품이에요.</div>
    <div style="margin-top:8px">${h.gaps.map(gapCard).join('')||'<div class="t-sub">지금은 없어요</div>'}</div></section>
-  ${(cn=>cn?`<section class="cnsec"><div class="t-h">비교해 보면 달라요</div><div class="t-sub" style="margin-top:2px">${cn.sub2}</div><div style="margin-top:14px">${cn.body}</div></section>`:'')(cmpNudge(h.dom,true))}
+  ${(cn=>cn?`<section class="cnsec" data-sec="compare"><div class="t-h">비교해 보면 달라요</div><div class="t-sub" style="margin-top:2px">${cn.sub2}</div><div style="margin-top:14px">${cn.body}</div></section>`:'')(cmpNudge(h.dom,true))}
  </div>
- <section style="margin-top:44px"><div class="t-h">모아보니 ${LB('만족')}인 제품</div>
+ <section style="margin-top:44px" data-sec="good"><div class="t-h">모아보니 ${LB('만족')}인 제품</div>
    <div style="margin-top:12px">${rankTabs(sub)}</div>${rankWhy(h.I,sub)}
   <div class="rgrid">${rankBlock(sub,6).replace(/<button class="more"/,'</div><button class="more"').replace(/^/,'<div class="rcols">')}</div></section>
  ${mostSec(h.dom,true)}
  ${homeMoa(true)}
  `}
- ${!pdom(h.dom)&&h.newly.length?`<section style="margin-top:44px"><div class="t-h">새로 모은 제품</div><div class="t-sub" style="margin-top:2px">이번 주에 올린 제품이에요.</div>
+ ${!pdom(h.dom)&&h.newly.length?`<section style="margin-top:44px" data-sec="newly"><div class="t-h">새로 모은 제품</div><div class="t-sub" style="margin-top:2px">이번 주에 올린 제품이에요.</div>
   <div class="hs">${h.newly.map(x=>miniCard(x,`모은 후기 ${nf(x.n)}건`)).join('')}</div></section>`:''}
  ${homeAsk()}${siteFoot()}</div>`};
 
@@ -3919,7 +3919,7 @@ const hmLive=()=>DEALS.filter(d=>!pend(dItem(d))&&(canBuy(d)||(d.state==='gather
 const homeMoa=pc=>{if(!S.moaOn)return '';const all=hmLive(),doms=DOMS().filter(d=>all.some(x=>dItem(x).dom===d));
  const dom=doms.includes(S.hmDom)?S.hmDom:'전체',inDom=all.filter(d=>dom==='전체'||dItem(d).dom===dom);
  const open=inDom.filter(canBuy).sort((a,b)=>leftMs(a)-leftMs(b)).slice(0,2),xs=S.real?[...open,...moaPick(inDom.filter(d=>!canBuy(d)),4-open.length).xs]:inDom.slice().sort((a,b)=>(canBuy(b)-canBuy(a))||(nearKey(a)+rnd('hm:'+a.id)*.5)-(nearKey(b)+rnd('hm:'+b.id)*.5)).slice(0,4),buy=all.filter(canBuy).length;   // 12-21: 열린 공동구매 최대 2칸 + 맞춤 고르기
- return `<section class="${pc?'':'hsec'} hmoa ${pc?'pc':''}"><div class="${pc?'':'pad'}"><div class="hmh"><div><div class="t-cap" style="color:var(--brand);font-weight:700">모여구매</div>
+ return `<section data-sec="moa" class="${pc?'':'hsec'} hmoa ${pc?'pc':''}"><div class="${pc?'':'pad'}"><div class="hmh"><div><div class="t-cap" style="color:var(--brand);font-weight:700">모여구매</div>
   <div class="t-h" style="margin-top:2px">좋은 후기를 받은 제품, 모여서 더 싸게</div>
   <div class="t-sub" style="margin-top:4px">${LB('만족')} 제품에 사람을 모아 브랜드에 할인을 제안해요. 지금 <b class="num" style="color:var(--ink)">${nf(all.length-buy)}종</b>을 모으고 있어요${buy?`. <b class="num" style="color:var(--ink)">${nf(buy)}종</b>은 바로 살 수 있어요`:''}.</div></div>
   ${pc?`<button class="tbtn" style="background:var(--brand);color:var(--surface);border-color:var(--brand);flex-shrink:0" data-a="moa">모여구매 전체 보기</button>`:''}</div>
